@@ -43,8 +43,8 @@ function mtBellBreak(){const e=MBL.e;MT.fight=0;for(const E of [...MBL.echo])mbE
     mtLine('ms_41'),mtLine('ms_42',{onStart:()=>{x4Talk('Kaen');try{KFW.a.setBase('Idle_Loop',.3)}catch(x){}}}),
     mtLine('ms_43',{onStart:()=>{x4Talk('@');sx('rush',.5,null,{fade:1.5});P.shake=.5}}),
     /* the yank: the whirlpool, the water tunnel, the magic tunnel */
-    ...vxShots(()=>portal)],
-    ()=>{try{vxClear()}catch(x){}mtEnd();x5White(.25,.5,()=>{if(portal)scene.remove(portal);for(const s of shards)scene.remove(s);CH2.st=33;ch2Save();plStart(false)})})}
+    ],
+    ()=>vxDrag(()=>portal,()=>{try{vxClear()}catch(x){}mtEnd();x5White(.25,.5,()=>{if(portal)scene.remove(portal);for(const s of shards)scene.remove(s);CH2.st=33;ch2Save();plStart(false)})}))}
 
 /* ================= the Pull ================= */
 const PL={on:0,g:null,t:0,v:240,ox:0,oy:9,vx:0,vy:0,obs:[],orbs:[],str:[],air:[],meter:100,qte:null,ev:[],evI:0,X:20000,ui:null,ts:1,dawn:0,T:72};

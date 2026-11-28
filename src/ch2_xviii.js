@@ -370,7 +370,7 @@ function mtRegister(){if(CS.active)return;MT.s.read=1;const lp=MT.lec.getWorldPo
     /* she touches the burnt edge: the lullaby floods in */
     {dur:5.2,fov:40,cut:true,cam:k=>({pos:headOf(MTL_(),1.5).add(V3(1.6-k*.6,.2,1.2+k*.5)),look:headOf(MTL_(),1.45)}),onStart:()=>{x4Talk('');MT.lw=1;lull=sx('lullaby',.95,null,{wet:.6,duck:5});MU.vd=1;
         flash(headOf(bp,.3),0xfff0d0,18);x5Impact(120,0);SP.emit(bp,{n:60,c0:0xffffff,c1:0xffd890,speed:3,up:2,life:2.2,s0:.4,s1:.04});for(let i=0;i<6;i++)after(i*.7,()=>{flash(headOf(bp,.5),0xffe0b0,6+i);SP.emit(headOf(MTL_(),1.5),{n:18,c0:0xfff4e0,c1:0xff90b0,speed:1.6,life:1.4,s0:.3,s1:.03})})},
-      update:(dt,k)=>{renderer.domElement.style.filter=`sepia(${.6*Math.sin(k*Math.PI)}) brightness(${1+.35*Math.sin(k*Math.PI)})`;if(k>.82&&!MT.faint){MT.faint=1;try{LYR.a.once('Death01',1.4)}catch(x){}sx('heart',.6)}}},
+      update:(dt,k)=>{renderer.domElement.style.filter=`sepia(${.6*Math.sin(k*Math.PI)}) brightness(${1+.35*Math.sin(k*Math.PI)})`;if(k>.74&&!MT.faint){MT.faint=1;mtLyraFaint();sx('heart',.6)}}},
     mtLine('ms_19',{fov:38,cam:sbTC(()=>P.pos,MTL_,2.4,.7),onStart:()=>{renderer.domElement.style.filter='';MT.lw=0;x4Talk('@');P.heroAnim='Idle_Talking_Loop'}}),
     mtLine('ms_20',{onStart:()=>{x4Talk('Kaen');if(KFW.a){const L=MTL_();KFW.a.g.position.set(L.x+.9,0,L.z+.5);x4Face(KFW.a,L);try{KFW.a.setBase('Crouch_Idle_Loop',.3)}catch(x){}}}}),
     {dur:3.2,fov:42,cut:true,cam:k=>({pos:V3(MTE.x+.5,1+k*.4,-1.5),look:V3(MTE.x+4,.4,-7)}),onStart:()=>{sx('toll',.85,null,{rate:.85,wet:.6});P.shake=.6;flash(V3(MTE.x+6,0,-10.5),0x60ffd0,10);MT.cglow.material.opacity=.8;MT.cdoor.material.emissive.setHex(0x0a3a30);for(const f of MT.cand)f.material.color.setHex(0x80ffd8)}},

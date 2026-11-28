@@ -12388,7 +12388,7 @@ function mtRegister(){if(CS.active)return;MT.s.read=1;const lp=MT.lec.getWorldPo
     /* she touches the burnt edge: the lullaby floods in */
     {dur:5.2,fov:40,cut:true,cam:k=>({pos:headOf(MTL_(),1.5).add(V3(1.6-k*.6,.2,1.2+k*.5)),look:headOf(MTL_(),1.45)}),onStart:()=>{x4Talk('');MT.lw=1;lull=sx('lullaby',.95,null,{wet:.6,duck:5});MU.vd=1;
         flash(headOf(bp,.3),0xfff0d0,18);x5Impact(120,0);SP.emit(bp,{n:60,c0:0xffffff,c1:0xffd890,speed:3,up:2,life:2.2,s0:.4,s1:.04});for(let i=0;i<6;i++)after(i*.7,()=>{flash(headOf(bp,.5),0xffe0b0,6+i);SP.emit(headOf(MTL_(),1.5),{n:18,c0:0xfff4e0,c1:0xff90b0,speed:1.6,life:1.4,s0:.3,s1:.03})})},
-      update:(dt,k)=>{renderer.domElement.style.filter=`sepia(${.6*Math.sin(k*Math.PI)}) brightness(${1+.35*Math.sin(k*Math.PI)})`;if(k>.82&&!MT.faint){MT.faint=1;try{LYR.a.once('Death01',1.4)}catch(x){}sx('heart',.6)}}},
+      update:(dt,k)=>{renderer.domElement.style.filter=`sepia(${.6*Math.sin(k*Math.PI)}) brightness(${1+.35*Math.sin(k*Math.PI)})`;if(k>.74&&!MT.faint){MT.faint=1;mtLyraFaint();sx('heart',.6)}}},
     mtLine('ms_19',{fov:38,cam:sbTC(()=>P.pos,MTL_,2.4,.7),onStart:()=>{renderer.domElement.style.filter='';MT.lw=0;x4Talk('@');P.heroAnim='Idle_Talking_Loop'}}),
     mtLine('ms_20',{onStart:()=>{x4Talk('Kaen');if(KFW.a){const L=MTL_();KFW.a.g.position.set(L.x+.9,0,L.z+.5);x4Face(KFW.a,L);try{KFW.a.setBase('Crouch_Idle_Loop',.3)}catch(x){}}}}),
     {dur:3.2,fov:42,cut:true,cam:k=>({pos:V3(MTE.x+.5,1+k*.4,-1.5),look:V3(MTE.x+4,.4,-7)}),onStart:()=>{sx('toll',.85,null,{rate:.85,wet:.6});P.shake=.6;flash(V3(MTE.x+6,0,-10.5),0x60ffd0,10);MT.cglow.material.opacity=.8;MT.cdoor.material.emissive.setHex(0x0a3a30);for(const f of MT.cand)f.material.color.setHex(0x80ffd8)}},
@@ -12667,8 +12667,8 @@ function mtBellBreak(){const e=MBL.e;MT.fight=0;for(const E of [...MBL.echo])mbE
     mtLine('ms_41'),mtLine('ms_42',{onStart:()=>{x4Talk('Kaen');try{KFW.a.setBase('Idle_Loop',.3)}catch(x){}}}),
     mtLine('ms_43',{onStart:()=>{x4Talk('@');sx('rush',.5,null,{fade:1.5});P.shake=.5}}),
     /* the yank: the whirlpool, the water tunnel, the magic tunnel */
-    ...vxShots(()=>portal)],
-    ()=>{try{vxClear()}catch(x){}mtEnd();x5White(.25,.5,()=>{if(portal)scene.remove(portal);for(const s of shards)scene.remove(s);CH2.st=33;ch2Save();plStart(false)})})}
+    ],
+    ()=>vxDrag(()=>portal,()=>{try{vxClear()}catch(x){}mtEnd();x5White(.25,.5,()=>{if(portal)scene.remove(portal);for(const s of shards)scene.remove(s);CH2.st=33;ch2Save();plStart(false)})}))}
 
 /* ================= the Pull ================= */
 const PL={on:0,g:null,t:0,v:240,ox:0,oy:9,vx:0,vy:0,obs:[],orbs:[],str:[],air:[],meter:100,qte:null,ev:[],evI:0,X:20000,ui:null,ts:1,dawn:0,T:72};
@@ -12966,7 +12966,7 @@ mtRegister=function(){if(CS.active)return;MT.s.read=1;const lp=MT.lec.getWorldPo
         if(k>.72&&!S.stag){S.stag=1;try{LYR.a.setBase('Hit_Chest',.15)}catch(x){}sx('heart',.55)}}},
     /* she drops; Kaen gets to her first */
     {dur:2.8,fov:46,cut:true,cam:k=>{const L=LP(),f=V3(lp.x-L.x,0,lp.z-L.z).normalize(),r=V3(f.z,0,-f.x);return{pos:V3(L.x,0,L.z).addScaledVector(r,3.1-k*.5).addScaledVector(f,-.6).add(V3(0,.9+k*.15,0)),look:V3(L.x,.75-k*.35,L.z).addScaledVector(r,-.3)}},
-      onStart:()=>{renderer.domElement.style.filter='saturate(.6) brightness(.9)';if(eyes)eyes.material.opacity=0;MW.ghost=0;if(ghost)ghost.g.visible=false;MT.lw=0;
+      onStart:()=>{try{mtLyraSafe()}catch(x){}renderer.domElement.style.filter='saturate(.6) brightness(.9)';if(eyes)eyes.material.opacity=0;MW.ghost=0;if(ghost)ghost.g.visible=false;MT.lw=0;
         const L=LP().clone(),f=V3(lp.x-L.x,0,lp.z-L.z).normalize(),r=V3(f.z,0,-f.x);S.kc=L.clone().addScaledVector(r,-.7).addScaledVector(f,-.2);S.k0=S.kc.clone().addScaledVector(r,-3.6).addScaledVector(f,-1.6);
         if(KFW.a){KFW.a.g.position.copy(S.k0);KFW.a.g.rotation.y=Math.atan2(L.x-S.k0.x,L.z-S.k0.z);try{KFW.a.setBase('Sprint_Loop',.1)}catch(x){}}
         try{LYR.a.setBase('Death01',.18,.8)}catch(x){}LYR.down='Death01';P.heroAnim='Idle_Loop';sx('wind',.5,null,{rate:1.4})},
@@ -14985,46 +14985,62 @@ function vxBuild(at){if(!VXP)VXP={};const F=VXP;if(F.fun){F.fun.parent&&F.fun.pa
   return F}
 function vxBodies(){return[{g:()=>W.g,p:()=>P.pos,me:1},{g:()=>KFW.a&&KFW.a.g},{g:()=>LYR.a&&LYR.a.g},{g:()=>MW.a&&MW.a.g}].filter(b=>b.me||b.g())}
 function vxAnim(a,n){try{a&&a.setBase(n,.25)}catch(x){}}
-/* the whirlpool shots: k runs 0..1 over the three shots, bodies lifted, spun, stretched toward the eye and swallowed */
-function vxShots(pg){const pc=V3(MTK.x,MT.cwl,MTK.z-1.5);let F=null,B=[],st=null,T=0;
-  const init=()=>{if(F)return;F=vxBuild(pc.clone().add(V3(0,.04,0)));B=vxBodies();st=B.map((b,i)=>{const p=b.me?P.pos:b.g().position;const dx=p.x-pc.x,dz=p.z-pc.z;return{a:Math.atan2(dz,dx),r:Math.max(2.5,Math.hypot(dx,dz)),y:p.y,lag:i*.06}});
-    P.heroAnim='Jump_Loop';for(const a of[KFW.a,LYR.a,MW.a])vxAnim(a,'Jump_Loop')};
-  const place=(K,dt)=>{T+=dt;F.fm.uniforms.uT.value=T;F.fun.rotation.y-=dt*(1.2+K*4.5);F.fun.scale.setScalar(.2+Math.min(1,K*3)*.8);F.fm.uniforms.uA.value=Math.min(1,K*4)*.95;F.fm.uniforms.uMix.value=.15+K*.5;
+/* the whirlpool: one controller shared by the playable drag and the cinematic that follows, so nothing jumps between them */
+function vxRing(){return new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform float uT,uA;varying vec2 vU;'+vxNoise()+'void main(){vec2 p=vU-.5;float r=length(p)*2.;float a=atan(p.y,p.x);float sp=sin(a*7.+r*14.-uT*4.5)*.5+.5;float n=vn(vec2(a*8.+uT,r*20.-uT*3.));float f=smoothstep(.55,.95,sp*.7+n*.5)*(1.-smoothstep(.55,1.,r))*smoothstep(.3,.42,r);vec3 c=mix(vec3(.05,.2,.24),vec3(.85,.97,1.),f);gl_FragColor=vec4(c,uA*(.25+f*.75)*(1.-smoothstep(.75,1.,r)));}'})}
+function vxCtl(pg){const pc=V3(MTK.x,MT.cwl,MTK.z-1.5);const C={pc,pg,F:null,B:[],st:[],T:0,K0:0};
+  C.init=()=>{if(C.F)return;const F=C.F=vxBuild(pc.clone().add(V3(0,.04,0)));try{vxHole(pc)}catch(x){console.warn(x)}const rg=new THREE.Mesh(new THREE.RingGeometry(2,16,96,6),vxRing());rg.rotation.x=-Math.PI/2;rg.position.copy(pc).add(V3(0,.06,0));rg.userData.mtK=1;scene.add(rg);F.ring=rg;
+    C.B=vxBodies();C.st=C.B.map((b,i)=>C.seat(b,i,i*.06));for(const a of[KFW.a,LYR.a,MW.a])vxAnim(a,'Jump_Loop')};
+  C.seat=(b,i,lag)=>{const p=b.me?P.pos:b.g().position;const dx=p.x-pc.x,dz=p.z-pc.z;return{a:Math.atan2(dz,dx),r:Math.max(2.2,Math.hypot(dx,dz)),y:p.y,lag,T0:C.T}};
+  C.place=(K,dt,skipMe)=>{const F=C.F;C.T+=dt;const T=C.T;F.fm.uniforms.uT.value=T;F.fun.rotation.y-=dt*(1.2+K*4.5);F.fun.scale.setScalar(.2+Math.min(1,K*3)*.8);VXH.r.value=F.fun.scale.x*5.75;F.fm.uniforms.uA.value=Math.min(1,K*4)*.95;F.fm.uniforms.uMix.value=.1+K*.55;
+    F.ring.material.uniforms.uT.value=T;F.ring.material.uniforms.uA.value=Math.min(.9,K*4);F.ring.rotation.z-=dt*(.6+K*2);
     F.rib.forEach((r,i)=>r.material.opacity=Math.min(1,K*2.2)*(.25+.45*K+.25*Math.sin(T*4+i)));F.eye.material.opacity=Math.min(1,K*2)*.9;F.eye.scale.setScalar(5+K*6+Math.sin(T*9)*.6);F.halo.material.opacity=Math.min(.55,K*1.5);F.pl.intensity=K*3.2;
-    {const portal=pg&&pg();if(portal){portal.visible=K<.35;portal.scale.setScalar(1+K*2)}}
-    B.forEach((b,i)=>{const s=st[i];const k=clamp((K-s.lag)/(1-s.lag),0,1);
-      /* lifted off the stone, swung round the rim, then dragged down the wall into the eye */
+    {const portal=pg&&pg();if(portal){portal.visible=K<.3;portal.scale.setScalar(1+K*2)}}
+    C.B.forEach((b,i)=>{if(b.me&&skipMe)return;const s=C.st[i];const k=clamp((K-s.lag)/(1-s.lag),0,1);const tt=T-s.T0;
       const lift=Math.sin(Math.min(1,k*2.2)*Math.PI*.5)*1.6*(1-smoothK(k,.45,.8));const r=lerp(s.r,5.2,smoothK(k,0,.35))*(1-smoothK(k,.4,1))+.3*smoothK(k,.4,1);
-      const sDepth=clamp(1-(r-.35)/5.6,0,1);const yWall=-9.5*Math.pow(Math.max(0,1-Math.sqrt(Math.max(0,(r-.35)/5.6))),1.25);const y=pc.y+lift+(k>.42?yWall:0);
-      const a=s.a+T*(1.4+k*6)+k*k*9;const x=pc.x+Math.cos(a)*r,z=pc.z+Math.sin(a)*r;
-      if(b.me){P.pos.set(x,y,z);P.face=-a;W.g.rotation.z=Math.sin(T*3+i)*.4*k+k*1.1;W.g.rotation.x=-k*.9}else{const g=b.g();g.position.set(x,y,z);g.rotation.set(-k*.9,-a+Math.PI*.5,Math.sin(T*3+i)*.4*k+k*1.1);g.visible=y>pc.y-8.5}
-      if(Math.random()<.5)SP.emit(V3(x,y+.6,z),{n:2,c0:0xffffff,c1:0x60d8ff,speed:3,life:.5,s0:.35,s1:.03,up:1});void sDepth});
+      const yWall=-9.5*Math.pow(Math.max(0,1-Math.sqrt(Math.max(0,(r-.35)/5.6))),1.25);const y=lerp(s.y,pc.y+lift+(k>.42?yWall:0),smoothK(k,0,.18));
+      const a=s.a+tt*(.6+k*6)*Math.min(1,tt*.8)+k*k*9;const x=pc.x+Math.cos(a)*r,z=pc.z+Math.sin(a)*r;const tw=Math.min(1,k*3);
+      if(b.me){P.pos.set(x,y,z);P.face=-a;W.g.rotation.z=(Math.sin(T*3+i)*.4*k+k*1.1)*tw;W.g.rotation.x=-k*.9*tw}else{const g=b.g();g.position.set(x,y,z);g.rotation.set(-(.45+k*.6)*tw,-a+Math.PI*.5,(Math.sin(T*3+i)*.5+k*1.1)*tw);g.visible=y>pc.y-8.5}
+      if(Math.random()<.4)SP.emit(V3(x,y+.6,z),{n:2,c0:0xffffff,c1:0x60d8ff,speed:3,life:.5,s0:.35,s1:.03,up:1})});
     if(Math.random()<.9)for(let q=0;q<3;q++){const a=Math.random()*TAU,r=F.fun.scale.x*5.4;SP.emit(V3(pc.x+Math.cos(a)*r,pc.y+.2,pc.z+Math.sin(a)*r),{n:2,c0:0xffffff,c1:0x7ad0e0,speed:4,up:5,grav:10,life:.8,s0:.5,s1:.05})}
-    P.shake=Math.max(P.shake||0,.25+K*.9)};
-  const ph=(k0,k1)=>(dt,k)=>{init();place(lerp(k0,k1,k),dt)};
-  /* the water tunnel and the magic tunnel: the four of them tumble down a tube that changes nature around them */
+    if(Math.random()<.25)SM.emit(V3(pc.x+rand(-6,6),pc.y+.4,pc.z+rand(-6,6)),{n:1,c0:0xa8d8e0,c1:0x204048,s0:1.5,s1:4,life:1.6,a:.25,up:1.2});
+    P.shake=Math.max(P.shake||0,.15+K*.8)};
+  return C}
+/* a few playable seconds: the others are already gone round the rim, Maëlle can run against the pull, then it wins */
+function vxDrag(pg,fin){const C=vxCtl(pg);C.init();const D={t:0,on:1};VXP.drag=D;P.heroAnim=null;sx('portal',1,null,{rate:.5});sx('whale',.7,null,{rate:.8,wet:1});sxLoop('vxRush','rush',.5,{fade:1});
+  try{x5Hint('The water is pulling you in. RUN!')}catch(x){}
+  const go=()=>{if(!D.on)return;D.on=0;VXP.drag=null;try{x5Hint('')}catch(x){}try{sxStop('vxRush',.8)}catch(x){}const me=C.B.findIndex(b=>b.me);if(me>=0){C.K0=.3;C.st[me]=C.seat(C.B[me],me,0)}P.heroAnim='Jump_Loop';
+    playCutscene(vxShots(C),fin)};
+  D.tick=dt=>{if(!D.on||CS.active)return;D.t+=dt;const K=.3*smoothK(D.t,0,4.6);C.place(K,dt,true);
+    const dx=C.pc.x-P.pos.x,dz=C.pc.z-P.pos.z,d=Math.hypot(dx,dz)||1;const pull=lerp(2.2,13,smoothK(D.t,.4,4.6));
+    try{const wy=Math.atan2(-dx,-dz);yaw=lerpAngle(yaw,wy+.35,Math.min(1,dt*1.6))}catch(x){}P.pos.x+=(dx/d*pull+(-dz/d)*pull*.45)*dt;P.pos.z+=(dz/d*pull+(dx/d)*pull*.45)*dt;P.shake=Math.max(P.shake||0,.2+D.t*.12);
+    if(Math.random()<.6)SP.emit(V3(P.pos.x,P.pos.y+.2,P.pos.z),{n:2,c0:0xffffff,c1:0x7ad0e0,speed:2.5,up:2,life:.5,s0:.35,s1:.04});
+    if(d<2.4||D.t>5.2)go()}}
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{if(VXP&&VXP.drag)VXP.drag.tick(Math.min(dt,.05))}catch(x){console.warn(x)}}}
+function vxShots(C){if(C&&!C.place){C=null}if(!C){C=vxCtl(null)}const pc=C.pc;let F=null;const K0=C.K0||0;
+  const init=()=>{C.init();F=C.F};const ph=(k0,k1)=>(dt,k)=>{init();C.place(lerp(k0,k1,k),dt)};
   const TC=()=>F.tg.position;const form=[[0,0,0],[2.2,.9,2.4],[-2.4,.4,3.4],[.6,-1.6,5]];
-  const tunnel=(m0,m1,sp0,sp1)=>(dt,k)=>{init();if(!F.tg.visible){F.tg.visible=true;F.fun.visible=false;{const portal=pg&&pg();if(portal)portal.visible=false}sx('rush',.9,null,{rate:.7});sx('whale',.5,null,{rate:.7,wet:1})}
-    T+=dt;const u=F.tm.uniforms;u.uT.value=T;u.uMix.value=lerp(m0,m1,k*k*(3-2*k));u.uA.value=1;u.uSp.value=lerp(sp0,sp1,k);F.end.material.opacity=m1>.9?k*k:0;F.end.scale.setScalar(10+k*k*60);
+  const tunnel=(m0,m1,sp0,sp1)=>(dt,k)=>{init();if(!F.tg.visible){F.tg.visible=true;F.fun.visible=false;F.ring.visible=false;{const portal=C.pg&&C.pg();if(portal)portal.visible=false}sx('rush',.9,null,{rate:.7});sx('whale',.5,null,{rate:.7,wet:1})}
+    C.T+=dt;const T=C.T;const u=F.tm.uniforms;u.uT.value=T;u.uMix.value=lerp(m0,m1,k*k*(3-2*k));u.uA.value=1;u.uSp.value=lerp(sp0,sp1,k);F.end.material.opacity=m1>.9?k*k:0;F.end.scale.setScalar(10+k*k*60);
     F.tl.color.setRGB(lerp(.25,.3,u.uMix.value),lerp(.75,1,u.uMix.value),lerp(1,.8,u.uMix.value));
-    B.forEach((b,i)=>{const o=form[i]||[0,0,i*2];const w=T*(1.1+i*.3);const x=TC().x+o[0]+Math.sin(w)*.7,y=TC().y+o[1]+Math.cos(w*1.3)*.6,z=TC().z+o[2];
+    C.B.forEach((b,i)=>{const o=form[i]||[0,0,i*2];const w=T*(1.1+i*.3);const x=TC().x+o[0]+Math.sin(w)*.7,y=TC().y+o[1]+Math.cos(w*1.3)*.6,z=TC().z+o[2];
       if(b.me){P.pos.set(x,y,z);P.face=Math.PI;W.g.rotation.x=-1.1+Math.sin(T*1.7)*.25;W.g.rotation.z=T*(1.6+u.uMix.value)}else{const g=b.g();g.visible=true;g.position.set(x,y,z);g.rotation.set(-1.1+Math.sin(w)*.3,Math.PI,T*(1.3+i*.4)*(i%2?-1:1))}});
     for(let q=0;q<(m1<.5?4:2);q++){const a=Math.random()*TAU,r=rand(1,7);SP.emit(V3(TC().x+Math.cos(a)*r,TC().y+Math.sin(a)*r,TC().z-rand(5,30)),m1<.5?{n:1,c0:0xffffff,c1:0x7ad8ff,speed:2,life:.7,s0:.3,s1:.12}:{n:1,c0:0xffffff,c1:0x60ffd0,speed:1,life:.4,s0:.5,s1:.02})}
-    P.shake=Math.max(P.shake||0,.5)};
+    P.shake=Math.max(P.shake||0,.45)};
   const tcam=(ox,oy,oz,lx,ly,lz)=>k=>({pos:V3(TC().x+ox(k),TC().y+oy(k),TC().z+oz(k)),look:V3(TC().x+lx,TC().y+ly,TC().z+lz)});
+  const kA=Math.max(K0,0),kB=lerp(kA,1,.45);
   return[
-    /* the water starts to turn */
-    {dur:2.8,fov:52,cut:true,snap:true,cam:k=>({pos:V3(pc.x+9-k*2,pc.y+7+k*1.5,pc.z+8-k*3),look:V3(pc.x,pc.y-1,pc.z)}),onStart:()=>{x4Talk('');sx('portal',1,null,{rate:.5});sx('whale',.7,null,{rate:.8,wet:1});sx('rush',.6,null,{fade:1})},update:ph(0,.32)},
-    /* Maëlle dragged round the rim */
-    {dur:2.6,fov:46,cut:true,snap:true,cam:k=>{const p=P.pos;const a=T*.5+1;return{pos:V3(pc.x+Math.cos(a)*10,pc.y+4.2,pc.z+Math.sin(a)*10),look:V3(p.x*.6+pc.x*.4,p.y+.2,p.z*.6+pc.z*.4)}},onStart:()=>{sx('sonic',.6,null,{rate:.7});P.heroAnim='Jump_Loop'},update:ph(.32,.64)},
-    /* straight down the throat of the whirlpool */
-    {dur:2.8,fov:62,cut:true,snap:true,cam:k=>({pos:V3(pc.x+.4,pc.y+11-k*3,pc.z+.6),look:V3(pc.x,pc.y-9,pc.z)}),onStart:()=>{sx('portal',1,null,{rate:1.2})},update:(dt,k)=>{ph(.64,1)(dt,k);if(k>.92&&!F.fl){F.fl=1;flash(V3(pc.x,pc.y-6,pc.z),0x60ffd8,30)}}},
-    /* the water tunnel */
-    {dur:3.2,fov:70,cut:true,snap:true,cam:tcam(k=>Math.sin(k*3)*1.2,k=>1.4,k=>11-k*2,0,0,-30),update:tunnel(0,.35,1,1.6)},
+    /* no cut: the camera lifts off Maëlle's shoulder and swings round the whirlpool as she is torn off her feet */
+    {dur:3,fov:50,cam:k=>{const p=P.pos;const a=C.T*.45+.6;return{pos:V3(pc.x+Math.cos(a)*(11-k*2),pc.y+4.6+k*1.2,pc.z+Math.sin(a)*(11-k*2)),look:V3(p.x*.55+pc.x*.45,p.y,p.z*.55+pc.z*.45)}},onStart:()=>{x4Talk('');sx('sonic',.6,null,{rate:.7});P.heroAnim='Jump_Loop'},update:ph(kA,kB)},
+    /* rising over the eye, then looking straight down its throat as they spiral in */
+    {dur:3.2,fov:60,cam:k=>({pos:V3(pc.x+.5,pc.y+12-k*2.5,pc.z+.8+(1-k)*3),look:V3(pc.x,pc.y-9,pc.z)}),onStart:()=>{sx('portal',1,null,{rate:1.2})},update:(dt,k)=>{ph(kB,1)(dt,k);if(k>.9&&!F.fl){F.fl=1;flash(V3(pc.x,pc.y-6,pc.z),0x60ffd8,34)}}},
+    /* the water tunnel: a hard cut hidden in the flash */
+    {dur:3.4,fov:70,cam:tcam(k=>Math.sin(k*3)*1.2,k=>1.4,k=>11-k*2,0,0,-30),onStart:()=>{CS.snapNext=true},update:tunnel(0,.35,1,1.6)},
     /* it turns to magic and the light at the end rushes up */
-    {dur:3,fov:78,cut:true,snap:true,cam:tcam(k=>Math.sin(k*4)*.8,k=>1+Math.sin(k*6)*.4,k=>9-k*3,0,.5,-40),onStart:()=>{sx('sonic',1,null,{rate:.8});sx('portal',.8,null,{rate:1.8})},update:(dt,k)=>{tunnel(.35,1,1.6,4.5)(dt,k);if(k>.85&&!F.fl2){F.fl2=1;flash(V3(TC().x,TC().y,TC().z-20),0xffffff,60)}}}]}
+    {dur:3,fov:78,cam:tcam(k=>Math.sin(k*4)*.8,k=>1+Math.sin(k*6)*.4,k=>9-k*3,0,.5,-40),onStart:()=>{sx('sonic',1,null,{rate:.8});sx('portal',.8,null,{rate:1.8})},update:(dt,k)=>{tunnel(.35,1,1.6,4.5)(dt,k);if(k>.85&&!F.fl2){F.fl2=1;flash(V3(TC().x,TC().y,TC().z-20),0xffffff,60)}}}]}
 function smoothK(k,a,b){const t=clamp((k-a)/(b-a),0,1);return t*t*(3-2*t)}
-function vxClear(){const F=VXP;if(!F)return;if(F.fun){F.fun.parent&&F.fun.parent.remove(F.fun);F.fun=null}if(F.tg)F.tg.visible=false;F.fl=F.fl2=0;W.g.rotation.set(0,W.g.rotation.y,0);for(const a of[KFW.a,LYR.a,MW.a])if(a)a.g.rotation.set(0,a.g.rotation.y,0)}
+function vxClear(){VXH.r.value=0;const F=VXP;if(!F)return;F.drag=null;try{sxStop('vxRush',.5)}catch(x){}if(F.ring){F.ring.parent&&F.ring.parent.remove(F.ring);F.ring=null}if(F.fun){F.fun.parent&&F.fun.parent.remove(F.fun);F.fun=null}if(F.tg)F.tg.visible=false;F.fl=F.fl2=0;W.g.rotation.set(0,W.g.rotation.y,0);for(const a of[KFW.a,LYR.a,MW.a])if(a)a.g.rotation.set(0,a.g.rotation.y,0)}
 
 /* ---------- bursting out of the magic tunnel over the open ocean; the pull starts slow and builds ---------- */
 function plIntroShots(){const mouth=new THREE.Group();mouth.position.copy(plW(0,9,22));PL.g.parent.add(mouth);mouth.userData.mtK=1;
@@ -15068,6 +15084,21 @@ function mtTag(m,tex){try{const T=MTX;if(!m||!T)return m;
   else if(tex===T.rock){phTag(m,'aerial_grass_rock',{m:6,s:.55,c:.15,n:.8})}}catch(x){}return m}
 /* a cutscene title given as a plain string used to show its first two letters ("M", "o"): always a [name, subtitle] pair */
 {const _pc=playCutscene;playCutscene=function(shots){try{for(const s of shots||[])if(s&&typeof s.title==='string')s.title=[s.title,'']}catch(x){}return _pc.apply(this,arguments)}}
+
+/* Lyra faints in Saint-Pierre: she turns and steps clear of the pew behind her, then falls into the aisle */
+function mtLyraFaint(){const a=LYR.a;if(!a)return;const g=a.g;const z0=g.position.z,x0=g.position.x,ry0=g.rotation.y;const tz=Math.min(z0,MTE.z-5.25),tx=Math.min(x0,MTE.x+3.3);
+  addFx(null,.5,(F,k)=>{const e=k*k*(3-2*k);g.rotation.y=lerpAngle(ry0,Math.PI/2,e);g.position.z=lerp(z0,tz,e);g.position.x=lerp(x0,tx,e)},()=>{try{a.once('Death01',1.4)}catch(x){}})}
+
+/* the crypt floor and its pool open where the whirlpool is, so you look down a real throat of water */
+var VXH={r:{value:0},c:{value:new THREE.Vector2()},done:new Set()};
+function vxHole(pc){VXH.c.value.set(pc.x,pc.z);const root=MT.crypt||MT.g;if(!root)return;root.updateMatrixWorld(true);const bb=new THREE.Box3();
+  root.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||VXH.done.has(o))return;bb.setFromObject(o);if(bb.max.y>MT.cwl+.35||bb.min.y<-3)return;if(pc.x<bb.min.x||pc.x>bb.max.x||pc.z<bb.min.z||pc.z>bb.max.z)return;
+    VXH.done.add(o);const m=o.material.clone();const prev=m.onBeforeCompile;m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);sh.uniforms.vxR=VXH.r;sh.uniforms.vxC=VXH.c;
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vVxW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvVxW=(modelMatrix*vec4(transformed,1.)).xyz;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vVxW;uniform float vxR;uniform vec2 vxC;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vxR>.01&&distance(vVxW.xz,vxC)<vxR)discard;')};
+    const pk=m.customProgramCacheKey;m.customProgramCacheKey=function(){return 'vxhole'+(pk?pk.call(this):'')};o.material=m})}
+/* the fall itself happens on a cut: set her where a backward fall lands in the clear strip between the lectern and the first pew, toward the aisle */
+function mtLyraSafe(){const a=LYR.a;if(!a)return;const g=a.g;g.position.x=MTE.x+3.3;g.position.z=MTE.z-5.3;g.rotation.y=Math.PI/2}
 /* ---------- pickups ---------- */
 const stones=[],potions=[];
 function spawnStones(n){for(const s of stones)scene.remove(s.g);stones.length=0;const base=Math.random()*TAU;

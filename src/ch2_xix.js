@@ -88,7 +88,7 @@ mtRegister=function(){if(CS.active)return;MT.s.read=1;const lp=MT.lec.getWorldPo
         if(k>.72&&!S.stag){S.stag=1;try{LYR.a.setBase('Hit_Chest',.15)}catch(x){}sx('heart',.55)}}},
     /* she drops; Kaen gets to her first */
     {dur:2.8,fov:46,cut:true,cam:k=>{const L=LP(),f=V3(lp.x-L.x,0,lp.z-L.z).normalize(),r=V3(f.z,0,-f.x);return{pos:V3(L.x,0,L.z).addScaledVector(r,3.1-k*.5).addScaledVector(f,-.6).add(V3(0,.9+k*.15,0)),look:V3(L.x,.75-k*.35,L.z).addScaledVector(r,-.3)}},
-      onStart:()=>{renderer.domElement.style.filter='saturate(.6) brightness(.9)';if(eyes)eyes.material.opacity=0;MW.ghost=0;if(ghost)ghost.g.visible=false;MT.lw=0;
+      onStart:()=>{try{mtLyraSafe()}catch(x){}renderer.domElement.style.filter='saturate(.6) brightness(.9)';if(eyes)eyes.material.opacity=0;MW.ghost=0;if(ghost)ghost.g.visible=false;MT.lw=0;
         const L=LP().clone(),f=V3(lp.x-L.x,0,lp.z-L.z).normalize(),r=V3(f.z,0,-f.x);S.kc=L.clone().addScaledVector(r,-.7).addScaledVector(f,-.2);S.k0=S.kc.clone().addScaledVector(r,-3.6).addScaledVector(f,-1.6);
         if(KFW.a){KFW.a.g.position.copy(S.k0);KFW.a.g.rotation.y=Math.atan2(L.x-S.k0.x,L.z-S.k0.z);try{KFW.a.setBase('Sprint_Loop',.1)}catch(x){}}
         try{LYR.a.setBase('Death01',.18,.8)}catch(x){}LYR.down='Death01';P.heroAnim='Idle_Loop';sx('wind',.5,null,{rate:1.4})},
