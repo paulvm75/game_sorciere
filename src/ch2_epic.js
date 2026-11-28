@@ -186,16 +186,6 @@ const TQ=[['How many ravens must stay at the Tower, or the kingdom falls?',['Six
     for(const l of NZQ.links){l.material=l.material.clone();l.userData.p0=l.position.clone()}if(CH2.st>=6)epFreeKaen(true)}return a}}
 {const _no=nzObj;nzObj=function(){if(CH2.zone==='north'&&CH2.st>=6)return 'Kaen is free · Lyra\'s red door by the Tower gate leads home';if(CH2.zone==='north'&&CH2.st===5&&NZ.green){const d=Math.round(Math.hypot(P.pos.x-NZ.green.x,P.pos.z-NZ.green.z));
     return NZQ.stage>=1?`Answer <b>the Tower's questions</b> beside Kaen · ${d}m`:`Break the Crown's <b>chains</b> holding Kaen · ${d}m`}return _no.apply(this,arguments)}}
-function epTowerSpirit(){if(NZQ.spirit)return NZQ.spirit;const g=new THREE.Group();g.position.set(226,-12,-9864);NZ.g.add(g);
-  const gm=new THREE.MeshBasicMaterial({color:0x22d070,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide});const dk=new THREE.MeshBasicMaterial({color:0x02140a,transparent:true,opacity:.7,depthWrite:false});
-  const head=new THREE.Mesh(new THREE.SphereGeometry(3,28,20),gm);head.scale.set(1,1.2,.95);g.add(head);const jaw=new THREE.Mesh(new THREE.BoxGeometry(3.2,1.6,2.6),gm);jaw.position.set(0,-2.8,.6);g.add(jaw);
-  const helm=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.1,1.4,28,1,true),gm);helm.position.y=1.6;g.add(helm);for(let k=0;k<10;k++){const a=k/10*TAU;const sp=new THREE.Mesh(new THREE.ConeGeometry(.35,2.4,6),gm);sp.position.set(Math.sin(a)*3.1,3.3,Math.cos(a)*3.1);g.add(sp)}
-  const eyes=[];for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.SphereGeometry(.75,14,10),dk);h.position.set(s*1.15,.1,2.45);g.add(h);const e=glowSprite(0x9affb0,2.2,.95,false);e.position.set(s*1.15,.1,2.9);g.add(e);eyes.push(e)}
-  const mouth=new THREE.Mesh(new THREE.BoxGeometry(2,.35,.4),dk);mouth.position.set(0,-2.2,2.7);g.add(mouth);const aura=glowSprite(0x60ff90,16,.25,false);g.add(aura);
-  const sp={g,eyes,mouth,aura,y:-12,ty:-12,charge:0};NZ.anim.push(dt=>{sp.y+=(sp.ty-sp.y)*Math.min(1,dt*1.2);const t=performance.now()*.001;g.position.y=sp.y+Math.sin(t*1.1)*.5;g.visible=sp.y>-11;
-    g.rotation.y=Math.atan2(P.pos.x-g.position.x,P.pos.z-g.position.z)*.6;gm.opacity=.45+Math.sin(t*3)*.08;mouth.scale.y=1+Math.max(0,Math.sin(t*9))*(VO.src?1.6:0);
-    for(const e of eyes){e.scale.setScalar(2.2+sp.charge*5+Math.sin(t*20)*sp.charge*.6)}if(g.visible&&Math.random()<.35)SM.emit(V3(g.position.x+rand(-3,3),g.position.y-3,g.position.z+rand(-2,2)),{c0:0x60ff90,c1:0x02140a,s0:1.5,s1:4,life:1.4,a:.25,up:-1,speed:.6})});
-  NZQ.spirit=sp;return sp}
 const epEyes=()=>{const s=NZQ.spirit;return s?s.g.position.clone().add(V3(0,.1,2.6)):V3(226,14,-9862)};
 function epChains(){if(NZQ.stage>=1||CS.active)return;NZQ.stage=1;const c=NZ.green;const kS=sd=>()=>({pos:headOf(c,1.3).add(V3(sd||2.2,.2,3.2)),look:headOf(c,.9)});const gk=a=>{try{if(NZ.ghost)NZ.ghost.setBase(a,.3)}catch(x){}};let sq=0;
   const squeeze=dt=>{sq=Math.min(1,sq+dt*.8);for(const l of NZQ.links){const p0=l.userData.p0;if(!p0)continue;l.position.lerpVectors(p0,V3(c.x,p0.y-.2,c.z+.1),.35*sq+Math.sin(time*30)*.01);l.material.emissive&&l.material.emissive.setHex(0x40ff80);l.material.emissiveIntensity=sq*1.5}};

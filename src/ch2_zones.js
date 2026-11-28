@@ -346,14 +346,6 @@ function nzTowerBridge(G,x){const M=nzM();const blue=std({color:0x6a9ad0,roughne
   c2box(G,12,2.6,7,x,23.6,TH_Z,blue,false);for(const s of[-1,1]){const a=V3(x+s*4.6,22,TH_Z+s*10.5),b=V3(x+s*4.6,4,TH_Z+s*24);for(const sx of[-1,1]){const A=V3(x+sx*4.6,22,TH_Z+s*10.5),B=V3(x+sx*4.6,4,TH_Z+s*24);
     const cu=new THREE.QuadraticBezierCurve3(A,V3(A.x,8,(A.z+B.z)/2),B);G.add(new THREE.Mesh(new THREE.TubeGeometry(cu,12,.35,6),blue))}}
   NZ.mapP.push([x,TH_Z])}
-function nzTower(G){const M=nzM();const cx=224,cz=-9870;NZ.green=V3(206,0,-9852);
-  for(const[w,d,x,z]of[[56,2.4,cx,cz+27],[56,2.4,cx,cz-27],[2.4,56,cx-27,cz],[2.4,56,cx+27,cz]]){if(z===cz+27){nzBox(G,22,7,d,cx-17,0,z,M.stone,true);nzBox(G,22,7,d,cx+17,0,z,M.stone,true)}else nzBox(G,w,7,d,x,0,z,M.stone,true)}
-  for(const a of[-1,1])for(const b of[-1,1])nzCyl(G,3,3.4,11,cx+a*27,0,cz+b*27,M.stone,12);for(const s of[-1,1])nzCyl(G,2.2,2.4,10,cx+s*5.5,0,cz+27,M.stone,10);
-  c2plane(G,50,50,cx,.03,cz,M.lawn);nzBox(G,20,20,17,cx+8,0,cz-6,M.white,true);for(const a of[-1,1])for(const b of[-1,1]){nzCyl(G,1.6,1.6,25,cx+8+a*10,0,cz-6+b*8.5,M.white,10);const cu=new THREE.Mesh(new THREE.SphereGeometry(1.9,12,8,0,TAU,0,Math.PI/2),M.lead);cu.position.set(cx+8+a*10,25,cz-6+b*8.5);G.add(cu)}
-  const rv=std({color:0x0c0c10,roughness:.6});for(let k=0;k<7;k++){const r=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.3,6,5),rv);b.scale.set(.7,.6,1.4);r.add(b);for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,.4),std({color:0x0c0c10,side:THREE.DoubleSide}));w.position.x=s*.5;w.rotation.x=-Math.PI/2;r.add(w);r.userData['w'+s]=w}
-    r.userData.a=k/7*TAU;r.userData.r=rand(9,16);r.userData.y=rand(22,32);r.userData.s=rand(.4,.7);G.add(r);NZ.ravens.push(r)}
-  NZ.anim.push(dt=>{const t=performance.now()*.001;for(const r of NZ.ravens){const u=r.userData;u.a+=dt*u.s*(NZ.scatter?3:1);if(NZ.scatter)u.r=Math.min(60,u.r+dt*8);r.position.set(cx+8+Math.cos(u.a)*u.r,u.y+Math.sin(t*2+u.a)*1.5,cz-6+Math.sin(u.a)*u.r);r.rotation.y=-u.a;const f=Math.sin(t*14+u.a*5)*.6;u['w-1'].rotation.z=f;u['w1'].rotation.z=-f}});
-  NZ.mapP.push([cx,cz])}
 
 /* ---------- the whole north, built once ---------- */
 function nzBuild(){if(NZ.built)return;NZ.built=true;const G=NZ.g=new THREE.Group();scene.add(G);nzCalais(G);nzSea(G);nzCountry(G);nzLondon(G);

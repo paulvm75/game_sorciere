@@ -87,30 +87,6 @@ function instanced(geo,mat,items,fn){const im=new THREE.InstancedMesh(geo,mat,it
 const lampList=[],treeList=[];let CITY_PARENT=null;const IL={group:null,keys:[],lamps:[]};
 /* cells that are Kaen's illusion: they vanish when the prison breaks (Trocadéro, Invalides, Orsay) */
 function ilCell(cx,cz){return (cx>=-162&&cx<=-90&&cz>=-126&&cz<=-54)||((cx===90||cx===126)&&cz>=54&&cz<=270)||((cx===162||cx===198)&&cz===54)}
-function stCell(cx,cz,i,j,A){const {bGeos,mans,chims,lamps,walks,dormers,awnings,columns}=A;
-    if(Math.abs(cx-ECOLE.x)<40&&cz===270)return;
-    if(cz===270&&(cx===-162||cx===-90))return;
-    if(!(cx===-126&&cz>=54&&cz<=234))for(const sx of[-1,1])for(const sz of[-1,1])lamps.push([cx+sx*15.6,cz+sz*15.6]);
-    if(isPark(cx,cz)){return}
-    if(cx===ARC.x&&cz===ARC.z)return;
-    walks.push([cx,cz]);
-    if(Math.random()<.35)columns.push([cx+(Math.random()<.5?-1:1)*16.8,cz+rand(-8,8)]);
-    boxes.push({x0:cx-14,x1:cx+14,z0:cz-14,z1:cz+14,h:25,block:true,il:A.il||0});blocks.push([cx,cz,A.il||0]);
-    const nx=Math.random()<.5?2:3,xs=[0];
-    if(nx===2)xs.push(rand(.38,.62)*28);else{xs.push(rand(.26,.38)*28);xs.push(rand(.6,.74)*28)}xs.push(28);
-    const split=rand(.4,.6)*28,zs=[0,split,28];const lots=[];
-    for(let a=0;a<xs.length-1;a++)for(let b=0;b<2;b++){
-      const w=xs[a+1]-xs[a],d=zs[b+1]-zs[b],x=cx-14+xs[a]+w/2,z=cz-14+zs[b]+d/2,h=rand(13.5,19.5);
-      bGeos[(Math.random()*3)|0].push(buildingGeo(w,h,d,x,z));
-      const hm=rand(2.6,3.8);mans.push({x,z,w,d,y:h,hm});lots.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,x,z,W:(w+.5)/2,D:(d+.5)/2,h,hm});
-      const nc=1+((Math.random()*2)|0);for(let k=0;k<nc;k++)chims.push({x:x+rand(-.25,.25)*w,z:z+rand(-.25,.25)*d,y:h+hm-.2});
-      // dormers on street-facing sides
-      const sides=[];if(a===0)sides.push([-1,0]);if(a===xs.length-2)sides.push([1,0]);if(b===0)sides.push([0,-1]);if(b===1)sides.push([0,1]);
-      for(const[sx,sz]of sides){const len=sx?d:w;const n=Math.max(1,Math.floor(len/4));for(let k=0;k<n;k++){const t=(k+.5)/n-.5;dormers.push({x:x+(sx?sx*(w/2+.05):t*w),z:z+(sz?sz*(d/2+.05):t*d),y:h+hm*.35,r:sx?Math.PI/2*sx:(sz>0?0:Math.PI),lit:Math.random()<.35})}
-        if(Math.random()<.3){awnings.push({x:x+(sx?sx*(w/2+1.2):rand(-.2,.2)*w),z:z+(sz?sz*(d/2+1.2):rand(-.2,.2)*d),r:sx?Math.PI/2*sx:(sz>0?0:Math.PI),w:Math.min(len*.7,8)})}}
-    }
-    blockLots.set(i*1000+j,lots);if(A.keys)A.keys.push(i*1000+j);
-}
 function lampFlush(lamps,parent){if(!lamps.length)return;const P0=parent||scene;CITY_PARENT=P0;
   // lamps
   const lampM=std({color:0x1a1624,roughness:.4,metalness:.7});
@@ -207,15 +183,6 @@ function roofH(l,x,z){const b=l.base||0;if(l.roof==='flat')return b+l.h+.45;if(l
 function stBridge(x,z){return Math.abs(z)<RIVER+.5&&BRIDGES.some(b=>Math.abs(x-b)<BRW)}
 function stWater(x,z){return Math.abs(z)<RIVER-.15&&!BRIDGES.some(b=>Math.abs(x-b)<BRW)}
 function groundAt(x,z,y){if(MODE==='open')return owGround(x,z,y);const l=lotAt(x,z);if(l)return roofH(l,x,z);if(stBridge(x,z))return .5;if(stWater(x,z))return -.85;return 0}
-function collide(p,r,ghost,skipBlocks){if(MODE==='open'){owCollideAll(p,r,ghost,skipBlocks,p===P.pos);return}
-  for(const b of boxes){if(skipBlocks&&b.block)continue;if(p.y>b.h)continue;const cx=clamp(p.x,b.x0,b.x1),cz=clamp(p.z,b.z0,b.z1);const dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
-    if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x=cx+dx/d*r;p.z=cz+dz/d*r}
-      else{const l=p.x-b.x0,rr=b.x1-p.x,t=p.z-b.z0,bt=b.z1-p.z,m=Math.min(l,rr,t,bt);if(m===l)p.x=b.x0-r;else if(m===rr)p.x=b.x1+r;else if(m===t)p.z=b.z0-r;else p.z=b.z1+r}}}
-  if(!ghost&&p!==P.pos&&Math.abs(p.z)<RIVER+r){const br=BRIDGES.find(b=>Math.abs(p.x-b)<BRW);
-    if(br!==undefined){if(Math.abs(p.z)<RIVER)p.x=clamp(p.x,br-BRW+r,br+BRW-r)}
-    else p.z=p.z>=0?RIVER+r:-(RIVER+r)}
-  p.x=clamp(p.x,WB.x0+2,WB.x1-2);p.z=clamp(p.z,WB.z0+2,WB.z1-2);
-}
 function boxAt(x,z){for(const b of boxes)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return b;return null}
 function validSpot(x,z,m=1.5){if(MODE==='open')return owValidSpot(x,z,m);if(x<WB.x0+8||x>WB.x1-8||z<WB.z0+8||z>WB.z1-8||Math.abs(z)<RIVER+2)return false;for(const b of boxes)if(x>b.x0-m&&x<b.x1+m&&z>b.z0-m&&z<b.z1+m)return false;return true}
 function findSpot(cx,cz,dmin,dmax,ang){for(let k=0;k<40;k++){const a=ang!==undefined?ang+rand(-.5,.5):Math.random()*TAU,d=rand(dmin,dmax),x=cx+Math.sin(a)*d,z=cz+Math.cos(a)*d;if(validSpot(x,z))return V3(x,0,z)}return null}
