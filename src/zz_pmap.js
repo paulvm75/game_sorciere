@@ -54,7 +54,7 @@ function pmCorners(o){const c=Math.cos(o.r),s=Math.sin(o.r),hw=o.w/2,hd=o.d/2;re
 function pmSat(A,B){const pa=pmCorners(A),pb=pmCorners(B);for(const P of[pa,pb])for(let i=0;i<4;i++){const p1=P[i],p2=P[(i+1)%4];const nx=p2[1]-p1[1],nz=p1[0]-p2[0];let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
     for(const q of pa){const v=q[0]*nx+q[1]*nz;a0=Math.min(a0,v);a1=Math.max(a1,v)}for(const q of pb){const v=q[0]*nx+q[1]*nz;b0=Math.min(b0,v);b1=Math.max(b1,v)}if(a1<b0||b1<a0)return false}return true}
 function pmFree(o,WBx,street){const cs=pmCorners(o);const pts=[...cs,[o.x,o.z]];
-  for(const [x,z] of pts){if(x<WBx.x0+5||x>WBx.x1-5||z<WBx.z0+5||z>WBx.z1-5)return false;if(Math.abs(z)<40)return false;if(pmOnStreet(x,z,null,1.8))return false;
+  for(const [x,z] of pts){if(x<WBx.x0+5||x>WBx.x1-5||z<WBx.z0+5||z>WBx.z1-5)return false;if(Math.abs(z)<38)return false;if(pmOnStreet(x,z,null,1.8))return false;
     for(const r of PM.RESV)if(pmIn(r,x,z,1))return false;for(const p of PM.prot)if(Math.hypot(x-p[0],z-p[1])<p[2])return false;if(Math.hypot(x-EIFFEL.x,z-EIFFEL.z)<34)return false}
   const k=((o.x/24)|0)+','+((o.z/24)|0);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=PM.hash.get((((o.x/24)|0)+a)+','+(((o.z/24)|0)+b));if(L)for(const q of L)if(pmSat(o,{x:q.x,z:q.z,w:q.w-.15,d:q.d-.15,r:q.r}))return false}return true}
 function pmLot(x0,x1,z0,z1,h){const L={x0,x1,z0,z1,x:(x0+x1)/2,z:(z0+z1)/2,W:(x1-x0)/2,D:(z1-z0)/2,h,hm:0,roof:'flat'};
@@ -66,7 +66,12 @@ function pmRows(WBx,inArea){const out=[];
     for(const side of[-1,1])for(let row=0;row<2;row++){let t=3+Math.random()*2;while(t<L-3){const w=rand(5.5,8.5),d=row?rand(6,8):rand(7.5,10);const off=s.w/2+2.8+(row?10.5+rand(0,1.5):0)+d/2;
         const o={x:ax+dx*(t+w/2)+nx*side*off,z:az+dz*(t+w/2)+nz*side*off,w,d,r,row,side,h:row?rand(11,14.5):rand(14,19.5)};
         if(inArea(o.x,o.z)&&pmFree(o,WBx)){pmAdd(o);out.push(o)}t+=w+(Math.random()<.06?rand(2,5):0)}}}}
-  return out}
+  pmFill(WBx,inArea,out);return out}
+/* the inside of each block: courtyard buildings fill what the street rows leave, so no empty plazas show between the facades */
+function pmFill(WBx,inArea,out){const S=9.5;for(let x=WBx.x0+9;x<WBx.x1-9;x+=S)for(let z=WBx.z0+9;z<WBx.z1-9;z+=S){const jx=x+rand(-1.5,1.5),jz=z+rand(-1.5,1.5);if(!inArea(jx,jz))continue;
+    let best=1e9,ang=0;for(const s of PM.streets){const P=s.p;for(let i=0;i<P.length-1;i++){const d=pmSegDist(jx,jz,P[i][0],P[i][1],P[i+1][0],P[i+1][1])-s.w/2;if(d<best){best=d;ang=Math.atan2(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1])-Math.PI/2}}}
+    if(best<3)continue;const r=Math.abs(jz)<46||best>45?0:ang;
+    for(const sz of[[rand(8.5,11),rand(8.5,11)],[rand(5.5,7),rand(5.5,7)]]){const o={x:jx,z:jz,w:sz[0],d:sz[1],r,row:1,side:1,h:rand(12,16.5),fill:1};if(pmFree(o,WBx)){pmAdd(o);out.push(o);break}}}}
 /* ---------- building meshes: facades, mansards, balconies, shopfronts ---------- */
 function pmBuild(list,parent,il){if(!list.length)return;const P0=parent||scene;const geos=[[],[],[]];const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V3(0,1,0),S=V3(),T=V3();
   const roofs=[],bal=[],shops=[],aw=[],chim=[],dorm=[],corn=[];
@@ -162,7 +167,7 @@ function pmRegion(key,WBx,inArea,parent,ilTest,stArea){if(PM.built[key])return;P
   let wf=0;for(const q of corners){const a=Math.random()*TAU;const x=q[0]+Math.cos(a)*9,z=q[1]+Math.sin(a)*9;if(!inArea(x,z)||pmOnStreet(x,z,null,.2)||PM.obbs.some(o=>Math.hypot(o.x-x,o.z-z)<o.w*.7))continue;
     if(wf++%2===0)pmWallace(parent||scene,x,z)}
   pmLampFlush(lamps,parent||scene);for(const l of lamps)lampList.push(l);try{pmDress(parent||scene)}catch(x){console.warn(x)}
-  const tr=trees.filter(t=>!PM.obbs.some(o=>Math.abs(o.x-t[0])<o.w/2+1&&Math.abs(o.z-t[1])<o.w/2+1));for(const t of tr)treeList.push(t);try{ptrPlant(tr,parent)}catch(x){}
+  const tr=trees.filter(t=>!PM.obbs.some(o=>Math.abs(o.x-t[0])<o.w/2+1&&Math.abs(o.z-t[1])<o.w/2+1));for(const t of tr)treeList.push(t);try{ptrPlant(tr,parent,true)}catch(x){console.warn(x)}
   PM.bld.push(...list);drawWorldMap()}
 /* map: streets and building footprints */
 WMX.push((x,X,Z)=>{x.fillStyle='#8a7f92';for(const o of PM.bld){if(o.il&&CH2&&CH2.expanded)continue;const cs=pmCorners(o);x.beginPath();x.moveTo(X(cs[0][0]),Z(cs[0][1]));for(let i=1;i<4;i++)x.lineTo(X(cs[i][0]),Z(cs[i][1]));x.fill()}

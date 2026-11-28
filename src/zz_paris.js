@@ -37,26 +37,7 @@ try{const rw=scene.getObjectByName('riverWater');if(rw&&rw.material.isMeshStanda
 /* ---------- trees: Quaternius trees and bushes join the plane trees, some turned for autumn ---------- */
 const PTR={types:[['q_tree1',6],['q_tree3',6.4],['q_tree1',5.2],['q_tree3',5.6]],leaf:[0x2c5428,0x36602a,0x22442a,0x7a5e1c,0x8a4e1a,0x6a3418,0x3e5e2a],done:new Set()};
 function ptrHash(x,z){const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)}
-function ptrPlant(items,parent){if(!items.length)return;const by=PTR.types.map(()=>[]);for(const it of items)by[Math.floor(ptrHash(it[0],it[1])*by.length)%by.length].push(it);
-  PTR.types.forEach(([key,H],ti)=>{const list=by[ti];if(!list.length)return;asLoad(key).then(root=>{if(!root)return;root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root),sz=bb.getSize(V3());const k=H/Math.max(.001,sz.y);
-    const base=new THREE.Matrix4().makeTranslation(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);const M=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=V3(0,1,0),S=V3(),T=V3(),C=new THREE.Color();
-    root.traverse(m=>{if(!m.isMesh)return;const leaf=/leaf|leaves/i.test(m.material.name||'');const mt=m.material.clone();mt.roughness=leaf?.85:.95;mt.metalness=0;mt.envMapIntensity=.4;
-      if(leaf){mt.color.setRGB(1,1,1);mt.emissive=new THREE.Color(0x040804);mt.flatShading=false}else mt.color.multiplyScalar(.75);
-      const im=new THREE.InstancedMesh(m.geometry,mt,list.length);const local=new THREE.Matrix4().multiplyMatrices(base,m.matrixWorld);
-      list.forEach((it,i)=>{const h=ptrHash(it[1],it[0]);const s=k*(it[2]||1)*(.85+h*.3);q.setFromAxisAngle(Y,h*TAU);M.compose(T.set(it[0],typeof groundAt==='function'&&MODE==='open'?groundAt(it[0],it[1]):0,it[1]),q,S.set(s,s,s));M.multiply(local);im.setMatrixAt(i,M);
-        if(leaf){C.setHex(PTR.leaf[Math.floor(ptrHash(it[0]*3.1,it[1]*1.7)*PTR.leaf.length)%PTR.leaf.length]);C.multiplyScalar(.7+h*.3);im.setColorAt(i,C)}});
-      if(im.instanceColor)im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;(parent||scene).add(im)})})})}
 /* find the blob trees built from a tree list and hand ~60% of them to the new models; bushes fill the park edges */
-function ptrSwap(list,parent){if(!list||!list.length||PTR.done.has(list))return;PTR.done.add(list);const P0=parent||scene;const keep=[],swap=[];
-  list.forEach((t,i)=>{(ptrHash(t[0]*.7,t[1]*1.3)<.62?swap:keep).push(i)});const ims=[];for(const o of P0.children){if(o.isInstancedMesh&&o.count===list.length&&o.geometry&&/^(Cylinder|Icosahedron)(Buffer)?Geometry$/.test(o.geometry.type))ims.push(o)}
-  if(!ims.length)return;const Z=new THREE.Matrix4().makeScale(0,0,0);for(const im of ims){for(const i of swap)im.setMatrixAt(i,Z);im.instanceMatrix.needsUpdate=true}
-  ptrPlant(swap.map(i=>list[i]),parent);
-  const bushes=[];for(const i of swap){const t=list[i];if(ptrHash(t[0]*5.1,t[1]*2.3)<.45){const a=ptrHash(t[1],t[0])*TAU;bushes.push([t[0]+Math.cos(a)*1.6,t[1]+Math.sin(a)*1.6,.9+ptrHash(t[0],t[0])*.5])}}
-  for(const [key,H] of [['q_bush1',1.1],['q_bush2',.8]]){const L=bushes.filter((b,i)=>(i%2===0)===(key==='q_bush1'));if(!L.length)continue;
-    asLoad(key).then(root=>{if(!root)return;root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root),sz=bb.getSize(V3());const k=H/Math.max(.001,sz.y);const base=new THREE.Matrix4().makeTranslation(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);const M=new THREE.Matrix4(),q=new THREE.Quaternion(),C=new THREE.Color();
-      root.traverse(m=>{if(!m.isMesh)return;const leaf=/leaf|leaves/i.test(m.material.name||'');const mt=m.material.clone();mt.roughness=.9;mt.metalness=0;if(leaf)mt.color.setRGB(1,1,1);const im=new THREE.InstancedMesh(m.geometry,mt,L.length);const local=new THREE.Matrix4().multiplyMatrices(base,m.matrixWorld);
-        L.forEach((b,i)=>{const s=k*b[2];q.setFromAxisAngle(V3(0,1,0),ptrHash(b[0],b[1])*TAU);M.compose(V3(b[0],0,b[1]),q,V3(s,s,s));M.multiply(local);im.setMatrixAt(i,M);if(leaf){C.setHex(PTR.leaf[i%3]).multiplyScalar(.8);im.setColorAt(i,C)}});
-        if(im.instanceColor)im.instanceColor.needsUpdate=true;im.instanceMatrix.needsUpdate=true;im.receiveShadow=true;im.frustumCulled=false;(parent||scene).add(im)})})}}
 if(MODE!=='open')try{const tr=scene.children.find(o=>o.isInstancedMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.radiusTop===.18&&o.geometry.parameters.height===2.8);if(tr)ptrSwap(treeList.slice(0,tr.count),scene)}catch(x){console.warn(x)}
 /* the chapter-two Paris blocks plant their own trees later */
 {const _ct=c2trees;c2trees=function(P0,list){const r=_ct.apply(this,arguments);try{if(MODE!=='open')ptrSwap(list,P0)}catch(x){}return r}}

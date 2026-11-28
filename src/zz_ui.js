@@ -70,3 +70,64 @@ try{if(typeof renderBar==='function')renderBar()}catch(x){}
 try{const b=document.getElementById('blinkBtn')||(typeof blinkEl!=='undefined'&&blinkEl);if(b){const s=b.querySelector('svg');if(s)s.innerHTML=ICON.blink}}catch(x){}
 try{const j=document.getElementById('jumpBtn');if(j){const s=j.querySelector('svg');if(s)s.innerHTML=ICON.jump}}catch(x){}
 try{const pb=document.getElementById('pauseBtn');if(pb){pb.textContent='';pb.setAttribute('aria-label','Pause')}}catch(x){}
+
+/* ================= HUD v3: hexagonal rune-stone spells, icon-only phone CTAs, a pause menu that fits a phone ================= */
+{const ico=s=>`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+s+'</svg>')}")`;
+  const BOOK=ico('<path d="M4 3.5A2.5 2.5 0 0 1 6.5 1H20v18H6.5a1.5 1.5 0 0 0 0 3H20v1H6.5A3.5 3.5 0 0 1 3 19.5V4z"/><path d="M12 5l1.2 2.6 2.8.4-2 2 .5 2.8L12 11.5l-2.5 1.3.5-2.8-2-2 2.8-.4z" fill="#000" fill-opacity=".55"/>'),
+    BOLT=ico('<path d="M13.5 1L4 13.5h6.5L9 23l11-13.5h-6.8z"/>'),PAUSE=ico('<rect x="5" y="3.5" width="5" height="17" rx="1.6"/><rect x="14" y="3.5" width="5" height="17" rx="1.6"/>');
+  const st=document.createElement('style');st.textContent=`
+:root{--hx:polygon(50% 0,93.3% 25%,93.3% 75%,50% 100%,6.7% 75%,6.7% 25%)}
+#spells .spell{border-radius:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 55%,transparent)) drop-shadow(0 4px 4px rgba(0,0,0,.65))}
+#spells .spell::before{content:"";position:absolute;inset:0;clip-path:var(--hx);background:linear-gradient(155deg,#fbe9b8 0%,#c29450 26%,#5c4020 50%,#e0b874 70%,#3a2812 100%);z-index:0}
+#spells .spell::after{content:"";position:absolute;inset:3px;clip-path:var(--hx);border-radius:0;z-index:0;
+  background:radial-gradient(ellipse 70% 40% at 50% 12%,rgba(255,255,255,.32),transparent 72%),radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--c) 46%,#2a2050) 0%,#140f2a 58%,#07050f 100%)}
+#spells .spell svg{z-index:1}
+#spells .spell .cd{inset:3px;border-radius:0;clip-path:var(--hx)}
+#spells .spell:first-child::before{background:linear-gradient(155deg,#fff2c8 0%,#e0b060 24%,#6a4818 48%,#f2cc80 68%,#4a3010 100%)}
+#spells .spell:first-child::after{inset:4px}
+#spells .spell.locked{filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+#spells .spell.locked::before{background:linear-gradient(155deg,#7a6c52,#3a3222 55%,#5a4e38)}
+#spells .spell.locked::after{background:radial-gradient(circle at 50% 40%,#1e1a30,#0a0814)}
+#spells .spell.empty{filter:none;opacity:.55}#spells .spell.empty::before{background:rgba(242,212,150,.28)}#spells .spell.empty::after{background:rgba(10,8,22,.85)}
+#spells .spell.dry{filter:saturate(.35) brightness(.8) drop-shadow(0 4px 4px rgba(0,0,0,.6))}
+#spells .spell.pop::before{animation:hxFlash .5s}@keyframes hxFlash{0%{filter:brightness(2.2)}100%{filter:none}}
+body:not(.touch) #spells .spell{width:54px;height:54px}body:not(.touch) #spells .spell.sec{width:46px;height:46px}
+.touch #spells .spell{width:58px!important;height:58px!important}.touch #spells .spell:first-child{width:86px!important;height:86px!important}.touch #spells .spell svg{width:26px!important;height:26px!important}.touch #spells .spell:first-child svg{width:38px!important;height:38px!important}
+.touch #spells .spell.empty{display:none!important}
+/* movement stays round so the thumb tells the two apart */
+#moveBtns .spell{border-radius:50%!important}
+/* phone: three round icon buttons under the health bars, nothing to overlap */
+.touch #mapWrap .row{left:calc(14px + env(safe-area-inset-left,0px))!important;top:calc(84px + env(safe-area-inset-top,0px))!important;gap:9px!important;width:auto!important;flex-wrap:nowrap!important}
+.touch.ow #mapWrap .row{top:calc(124px + env(safe-area-inset-top,0px))!important}
+.touch #mapWrap .row .mini{width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;padding:0!important;border-radius:50%!important;font-size:0!important;letter-spacing:0!important;flex:none!important;order:0!important;margin:0!important;position:relative;display:grid!important;place-items:center}
+.touch #mapWrap .row .mini>*{display:none!important}
+.touch #mapWrap .row .mini::before{content:"";display:block;width:19px;height:19px;background:#f2d496;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat;filter:drop-shadow(0 0 4px rgba(242,180,90,.6))}
+#spellBtn{--ico:${BOOK}}#autoBtn{--ico:${BOLT}}#pauseBtn{--ico:${PAUSE}}
+.touch #pauseBtn::before{width:17px!important;height:17px!important}
+.touch #mapWrap .row #autoBtn.on::before{background:#9dffb4;filter:drop-shadow(0 0 6px rgba(125,255,154,.9))}
+.touch #mapWrap .row #autoBtn::after{content:"AUTO";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);font:700 8px/1 Outfit,system-ui,sans-serif;letter-spacing:.12em;color:rgba(242,212,150,.75)}
+.touch #mapWrap .row #autoBtn.on::after{color:#9dffb4}
+.touch #owBtns .mini{height:32px!important;padding:0 11px!important;font-size:11px!important;white-space:nowrap}
+.touch #owBtns{top:calc(178px + env(safe-area-inset-top,0px))!important}
+.touch #toast{left:calc(50% - 50px)!important;width:min(380px,60vw)!important;top:calc(132px + env(safe-area-inset-top,0px))!important}
+.touch #toast b,.touch #toast strong{font-size:21px!important}
+/* pause: a centred panel, two columns, three on a landscape phone, scrolls if it must */
+#pause{background:radial-gradient(ellipse at 50% 40%,rgba(22,16,44,.78),rgba(4,3,10,.94))!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);justify-content:flex-start!important;overflow-y:auto}
+#pause>h2{margin-top:auto!important}
+#pause .btns.col{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(560px,92vw);margin-bottom:auto;align-items:stretch}
+#pause #resumeBtn,#pause #carnetInfo{grid-column:1/-1}
+#pause .btn{padding:12px 16px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;margin:0!important}
+@media (max-height:520px){#pause{padding-top:calc(10px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}#pause>h2{font-size:34px!important;margin-bottom:8px!important}
+  #pause .btns.col{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:min(720px,94vw)}#pause .btn{padding:9px 10px;font-size:12.5px}}
+@media (max-width:520px){#pause .btns.col{grid-template-columns:1fr 1fr;gap:8px}#pause .btn{font-size:12.5px;padding:11px 8px}}
+/* title menu on a landscape phone: everything fits on one screen */
+@media (max-height:500px) and (orientation:landscape){#mm{top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;max-height:96vh!important}
+  #mm h1{font-size:40px!important;margin:0!important;line-height:1!important}#mm .mmOver{font-size:9px!important}#mm .mmTag{font-size:12.5px!important;margin-top:2px!important;line-height:1.35!important}#mm .mmRule{margin:6px 0 0!important}
+  .mi{padding:5px 8px 5px 2px!important}.mi b{font-size:16px!important}.mi small{font-size:11.5px!important}.mi .mnum{font-size:15px!important}.mi .mic{width:30px!important;height:30px!important}
+  .mmPilot{padding:3px 10px!important;margin:3px 0!important}.mmPilot b{font-size:11px!important}.mmPilot small{font-size:10px!important}.mmPilot svg{width:14px!important;height:14px!important}}`;document.head.appendChild(st)}
+/* phone spell wheel spaced for the hexagons: no two stones touch */
+function layoutSpells(){if(!isTouch)return;const cx=43,cy=43;const put=(el,R,deg,sz)=>{const a=deg*Math.PI/180;el.style.right=(cx+R*Math.cos(a)-sz/2)+'px';el.style.bottom=(cy+R*Math.sin(a)-sz/2)+'px'};
+  spellEls.forEach((el,k)=>{if(k>=10){el.style.display='none';return}if(k===0){el.style.right='0px';el.style.bottom='0px';return}if(k<=4)put(el,110,[2,30,58,86][k-1],58);else put(el,184,[4,24,44,64,84][k-5],58)})}
+try{layoutSpells()}catch(x){}
+{const st=document.createElement('style');st.textContent=`.touch #spells{width:262px!important;height:262px!important}.touch #moveBtns{right:calc(286px + env(safe-area-inset-right,0px))!important}@media (orientation:portrait){.touch #moveBtns{right:calc(14px + env(safe-area-inset-right,0px))!important;bottom:calc(250px + env(safe-area-inset-bottom,0px))!important}}`;document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent=`@media (max-height:520px){.overlay h2{font-size:40px!important;margin:0 0 6px!important;line-height:1!important}.overlay>.sub{font-size:13px!important;margin:0 0 10px!important;max-width:640px}#chapters{justify-content:flex-start!important;overflow-y:auto;padding-top:calc(12px + env(safe-area-inset-top,0px))!important}}`;document.head.appendChild(st)}

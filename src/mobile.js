@@ -25,8 +25,6 @@ function mobileCSS(){const st=document.createElement('style');st.textContent=`
 #combo small{display:block;font:600 12px Outfit,system-ui,sans-serif;color:#e8dfcc;text-align:right}.touch #combo{top:30%;right:auto;left:calc(18px + env(safe-area-inset-left,0px))}
 #rotHint{position:fixed;inset:auto 0 40% 0;text-align:center;color:#e8dfcc;font:600 14px Outfit,system-ui,sans-serif;pointer-events:none;display:none}
 @media (orientation:portrait){.touch.playing #rotHint{display:block;animation:rotFade 5s forwards}}@keyframes rotFade{0%,70%{opacity:1}100%{opacity:0}}`;document.head.appendChild(st)}
-function layoutSpells(){if(!isTouch)return;const cx=40,cy=40;const put=(el,R,deg,sz)=>{const a=deg*Math.PI/180;el.style.right=(cx+R*Math.cos(a)-sz/2)+'px';el.style.bottom=(cy+R*Math.sin(a)-sz/2)+'px'};
-  spellEls.forEach((el,k)=>{if(k>=10){el.style.display='none';return}if(k===0){el.style.right='0px';el.style.bottom='0px';return}if(k<=4)put(el,100,[0,30,60,90][k-1],54);else put(el,170,[3,24,45,66,87][k-5],52)})}
 function mobileInit(){mobileCSS();document.body.insertAdjacentHTML('beforeend','<div id="rotHint">Turn your phone sideways for the best view</div>');
   $('hud').insertAdjacentHTML('beforeend','<div id="objTrack"></div><div id="combo"></div>');layoutSpells();applyMobileGfx();
   if(isTouch){const go=()=>{document.body.classList.add('playing');try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}};
