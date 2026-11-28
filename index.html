@@ -9144,7 +9144,8 @@ function x4Finish(){x4CmpOff();KFW.pin=0;LYR.pin=0;P.heroAnim=null;x4Talk('');X4
 
 /* ---------- objectives, Lyra's own wings, chapter select ---------- */
 {const _xo=xiiObj;xiiObj=function(){const st=CH2.st;if(st<13)return _xo.apply(this,arguments);if(CH2.zone==='paris')return 'Ask <b>Lyra</b> for the door to Calais, then fly back to London';
-  if(st===13)return 'Talk with Kaen and Lyra · press <b>E</b>';if(st===14){const d=Math.round(Math.hypot(P.pos.x-NH_PUB.door.x,P.pos.z-NH_PUB.door.z));return NH.shown?'Enter <b>The Last Lantern</b> · press <b>E</b> at the door':`Find Alfred's hidden pub on <b>Portobello Road</b> · ${d}m`}
+  if(st===13)return 'Talk with Kaen and Lyra · press <b>E</b>';if(st===14){const d=Math.round(Math.hypot(P.pos.x-NH_PUB.door.x,P.pos.z-NH_PUB.door.z));const inNH=P.pos.x<-404&&P.pos.z<-9800;
+    if(!inNH)return `Fly west to <b>Notting Hill</b> · ${d}m`;if(NH.shown)return d<12?'Enter <b>The Last Lantern</b> · press <b>E</b> at the door':`Go to <b>The Last Lantern</b> on Portobello Road · ${d}m`;return `Find Alfred's hidden pub on <b>Portobello Road</b> · ${d}m`}
   if(st===15)return 'Step back out onto <b>Portobello Road</b>';if(st===16)return X4.fight?'Defeat <b>Desmond Mumbash</b>':`Return to <b>Portobello Road</b> · ${Math.round(Math.hypot(P.pos.x-NH_PUB.door.x,P.pos.z-NH_PUB.door.z))}m`;return 'Chapter XV is coming'}}
 CHAPTERS.push({id:'smoke',n:'XIV',title:'The Smoke of Portobello',desc:'What the Crown really is, an old man in a cloaked pub, and a brother made of smoke.'});
 {const _cb=chapBoss;chapBoss=function(c){if(c.id==='smoke')return null;return _cb(c)}}
@@ -15074,6 +15075,12 @@ function gsBronze(tex){if(!tex||!tex.image||tex.__bronze)return;tex.__bronze=1;t
 {const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){if(key==='maelle')try{T.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image&&o.material.map.image.width>=1024)gsBronze(o.material.map)})}catch(e){}return _pl.apply(this,arguments)}}
 /* open world crowd: never draw before the crowd instancing exists (it threw every frame and froze the rest of the update) */
 {const _up=updatePeople;updatePeople=function(){if(!NPI)return;return _up.apply(this,arguments)}}
+/* in a cutscene Kaen never keeps walking toward his follow spot: he is pinned and stands still unless the shot itself animates him */
+{const CSK={on:0};const _mt=muTick;muTick=function(dt){_mt(dt);try{if(typeof KFW==='undefined')return;
+  if(CS.active){if(!CSK.on&&KFW.a&&!KFW.pin&&KFW.mode!=='ride'){CSK.on=1;KFW.pin=2;if(/Walk|Sprint|Run/.test(KFW.an||'')){KFW.an='Idle_Loop';try{KFW.a.setBase('Idle_Loop',.25)}catch(x){}}}}
+  else if(CSK.on){CSK.on=0;if(KFW.pin===2)KFW.pin=0}}catch(x){}}}
+/* a pose a cutscene left on Maëlle (idle, kneeling, crouch) never survives you moving: she runs instead of gliding in that pose */
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{if(!CS.active&&P.heroAnim&&!P.stairs&&!P.sitting&&(P.moveAmt||0)>.15&&/_Loop$|Kneel|Crouch|Idle/.test(P.heroAnim))P.heroAnim=null}catch(x){}}}
 /* ================= UI v2: discreet combo chips, combo indicator setting ================= */
 var CMBUI={on:true,n:{},t:{}};try{CMBUI.on=localStorage.getItem('sorc_cmbui')!=='0'}catch(x){}
 {const st=document.createElement('style');st.textContent=`

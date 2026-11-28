@@ -68,3 +68,9 @@ function gsBronze(tex){if(!tex||!tex.image||tex.__bronze)return;tex.__bronze=1;t
 {const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){if(key==='maelle')try{T.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image&&o.material.map.image.width>=1024)gsBronze(o.material.map)})}catch(e){}return _pl.apply(this,arguments)}}
 /* open world crowd: never draw before the crowd instancing exists (it threw every frame and froze the rest of the update) */
 {const _up=updatePeople;updatePeople=function(){if(!NPI)return;return _up.apply(this,arguments)}}
+/* in a cutscene Kaen never keeps walking toward his follow spot: he is pinned and stands still unless the shot itself animates him */
+{const CSK={on:0};const _mt=muTick;muTick=function(dt){_mt(dt);try{if(typeof KFW==='undefined')return;
+  if(CS.active){if(!CSK.on&&KFW.a&&!KFW.pin&&KFW.mode!=='ride'){CSK.on=1;KFW.pin=2;if(/Walk|Sprint|Run/.test(KFW.an||'')){KFW.an='Idle_Loop';try{KFW.a.setBase('Idle_Loop',.25)}catch(x){}}}}
+  else if(CSK.on){CSK.on=0;if(KFW.pin===2)KFW.pin=0}}catch(x){}}}
+/* a pose a cutscene left on Maëlle (idle, kneeling, crouch) never survives you moving: she runs instead of gliding in that pose */
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{if(!CS.active&&P.heroAnim&&!P.stairs&&!P.sitting&&(P.moveAmt||0)>.15&&/_Loop$|Kneel|Crouch|Idle/.test(P.heroAnim))P.heroAnim=null}catch(x){}}}

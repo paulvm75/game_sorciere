@@ -522,7 +522,8 @@ function x4Finish(){x4CmpOff();KFW.pin=0;LYR.pin=0;P.heroAnim=null;x4Talk('');X4
 
 /* ---------- objectives, Lyra's own wings, chapter select ---------- */
 {const _xo=xiiObj;xiiObj=function(){const st=CH2.st;if(st<13)return _xo.apply(this,arguments);if(CH2.zone==='paris')return 'Ask <b>Lyra</b> for the door to Calais, then fly back to London';
-  if(st===13)return 'Talk with Kaen and Lyra · press <b>E</b>';if(st===14){const d=Math.round(Math.hypot(P.pos.x-NH_PUB.door.x,P.pos.z-NH_PUB.door.z));return NH.shown?'Enter <b>The Last Lantern</b> · press <b>E</b> at the door':`Find Alfred's hidden pub on <b>Portobello Road</b> · ${d}m`}
+  if(st===13)return 'Talk with Kaen and Lyra · press <b>E</b>';if(st===14){const d=Math.round(Math.hypot(P.pos.x-NH_PUB.door.x,P.pos.z-NH_PUB.door.z));const inNH=P.pos.x<-404&&P.pos.z<-9800;
+    if(!inNH)return `Fly west to <b>Notting Hill</b> · ${d}m`;if(NH.shown)return d<12?'Enter <b>The Last Lantern</b> · press <b>E</b> at the door':`Go to <b>The Last Lantern</b> on Portobello Road · ${d}m`;return `Find Alfred's hidden pub on <b>Portobello Road</b> · ${d}m`}
   if(st===15)return 'Step back out onto <b>Portobello Road</b>';if(st===16)return X4.fight?'Defeat <b>Desmond Mumbash</b>':`Return to <b>Portobello Road</b> · ${Math.round(Math.hypot(P.pos.x-NH_PUB.door.x,P.pos.z-NH_PUB.door.z))}m`;return 'Chapter XV is coming'}}
 CHAPTERS.push({id:'smoke',n:'XIV',title:'The Smoke of Portobello',desc:'What the Crown really is, an old man in a cloaked pub, and a brother made of smoke.'});
 {const _cb=chapBoss;chapBoss=function(c){if(c.id==='smoke')return null;return _cb(c)}}
