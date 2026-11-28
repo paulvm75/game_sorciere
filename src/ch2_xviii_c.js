@@ -42,11 +42,9 @@ function mtBellBreak(){const e=MBL.e;MT.fight=0;for(const E of [...MBL.echo])mbE
     {who:'Morwen',text:XL8.ms_40,fov:34,cam:k=>({pos:headOf(mwP(),1).add(V3(1.6,.2,.9)),look:headOf(mwP(),.85)}),onStart:()=>{x4Talk('');try{MW.a.setBase('Idle_Loop',.5)}catch(x){}MW.a.g.position.y=1.2}},
     mtLine('ms_41'),mtLine('ms_42',{onStart:()=>{x4Talk('Kaen');try{KFW.a.setBase('Idle_Loop',.3)}catch(x){}}}),
     mtLine('ms_43',{onStart:()=>{x4Talk('@');sx('rush',.5,null,{fade:1.5});P.shake=.5}}),
-    /* the yank */
-    {dur:2.2,fov:58,cut:true,cam:k=>({pos:V3(MTK.x+6-k*2,5+k*2,MTK.z+6),look:V3(MTK.x,1,MTK.z-1.5)}),onStart:()=>{x4Talk('');sx('portal',1,null,{rate:1.6});sx('sonic',.8);P.heroAnim='Jump_Loop';P.shake=1.5;
-        const pc=V3(MTK.x,MT.cwl,MTK.z-1.5),who=[()=>P.pos,()=>KFW.a&&KFW.a.g.position,()=>LYR.a&&LYR.a.g.position,()=>MW.a&&MW.a.g.position];
-        addFx(null,2.1,(F,k)=>{for(const f of who){const p=f();if(!p)continue;p.lerp(V3(pc.x,pc.y+(1-k)*2,pc.z),Math.min(1,k*k*.22));}W.g.position.copy(P.pos);if(Math.random()<.8)SP.emit(V3(pc.x+rand(-3,3),pc.y+rand(0,3),pc.z+rand(-3,3)),{c0:0xffffff,c1:0x40ffd0,speed:6,life:.4,s0:.4,s1:.03})})}}],
-    ()=>{mtEnd();x5White(.25,.5,()=>{if(portal)scene.remove(portal);for(const s of shards)scene.remove(s);CH2.st=33;ch2Save();plStart(false)})})}
+    /* the yank: the whirlpool, the water tunnel, the magic tunnel */
+    ...vxShots(()=>portal)],
+    ()=>{try{vxClear()}catch(x){}mtEnd();x5White(.25,.5,()=>{if(portal)scene.remove(portal);for(const s of shards)scene.remove(s);CH2.st=33;ch2Save();plStart(false)})})}
 
 /* ================= the Pull ================= */
 const PL={on:0,g:null,t:0,v:240,ox:0,oy:9,vx:0,vy:0,obs:[],orbs:[],str:[],air:[],meter:100,qte:null,ev:[],evI:0,X:20000,ui:null,ts:1,dawn:0,T:72};
@@ -136,9 +134,7 @@ function plStart(short){plBuild();plUI();MT.g.visible=false;for(let i=boxes.leng
   CH2.zone='pull';CH2.obj=()=>null;P.heroAnim='NinjaJump_Idle_Loop';PL.g.visible=true;WB.x0=PL.X-400;WB.x1=PL.X+400;WB.z0=-2000;WB.z1=600;KFW.pin=1;LYR.pin=1;const m=mwBuild();if(m)m.g.visible=true;
   scene.fog.color.setHex(0x0a1424);scene.fog.density=.0016;setDawn(0);MU.xb=1;sxLoop('plRush','rush',.38,{fade:1});plAdd(plMont());plAdd(plLight());
   plPos(0);const c=plW(0,9,0);
-  playCutscene([{dur:2.6,fov:50,cut:true,cam:k=>({pos:plW(-60+k*10,6,-40),look:plW(-30,30,300)}),onStart:()=>{sx('sonic',1);P.shake=1;flash(plW(0,9,0),0xffffff,30);PL.coneK=1}},
-    {dur:2.8,fov:40,cut:true,cam:k=>({pos:plW(-16,14,-20+k*6),look:plW(0,9,0)}),onStart:()=>{PL.ts=.12;sx('portal',.4,null,{rate:.5});PL.coneK=1},update:(dt,k)=>{if(k>.6&&!PL.sb){PL.sb=1;PL.ts=1;sx('sonic',1,null,{rate:.85});PL.coneK=1.3;P.shake=1.2;x5Impact(120,0)}}},
-    {dur:1.8,fov:66,cut:true,cam:k=>{const a=lerp(-1.2,0,k*k*(3-2*k));return{pos:plW(Math.sin(a)*11,11+k*.6,Math.cos(a)*11),look:plW(0,9.5,-24)}},onStart:()=>{PL.sb=0}}],
+  playCutscene(plIntroShots(),
     ()=>{PL.ts=1;plUI().d.classList.add('on');document.body.classList.add('plOn');plKin((typeof isTouch!=='undefined'&&isTouch)?'STEER<small>drag the left side of the screen</small>':'STEER <span class="kc">W</span><span class="kc">A</span><span class="kc">S</span><span class="kc">D</span><small>up, left, down, right</small>',3)})}
 function plPos(dt){const px=PL.ox,py=PL.oy;P.pos.set(PL.X+px,py,0);P.face=Math.PI;P.vy=0;P.flying=false;const roll=-PL.vx*.025,pitch=-.95+PL.vy*.018;
   W.g.position.copy(P.pos);W.g.rotation.set(pitch,Math.PI,roll);W.broom.visible=false;W.g.visible=true;W.body.rotation.x=0;W.body.position.y=0;
