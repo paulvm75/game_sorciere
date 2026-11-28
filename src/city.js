@@ -99,7 +99,7 @@ function lampFlush(lamps,parent){if(!lamps.length)return;const P0=parent||scene;
   // volumetric light cones
   const coneTex=canvasTex(4,64,(x)=>{const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,4,64)});
   const cg=new THREE.CylinderGeometry(.3,2.6,4.3,16,1,true);cg.translate(0,-2.15,0);
-  instanced(cg,new THREE.MeshBasicMaterial({map:coneTex,color:0x2e1c0c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),lamps,(o,l)=>{o.position.set(l[0],4.4,l[1])});
+  instanced(cg,new THREE.MeshBasicMaterial({map:coneTex,color:0x150c05,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),lamps,(o,l)=>{o.position.set(l[0],4.4,l[1])});
   instanced(new THREE.PlaneGeometry(9,9),new THREE.MeshBasicMaterial({map:glowTex,color:0x4a2c12,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}),lamps,(o,l)=>{o.position.set(l[0],.3,l[1]);o.rotation.set(-Math.PI/2,0,0)});
   CITY_PARENT=null}
 function cityArrs(il){return{bGeos:[[],[],[]],mans:[],chims:[],lamps:[],walks:[],dormers:[],awnings:[],columns:[],keys:[],il:il||0}}

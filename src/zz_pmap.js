@@ -1,7 +1,33 @@
 /* ================= PARIS v3 (story): the 7th and the 16th laid out on the real street plan around the Eiffel Tower =================
    Scale about 1:5 in plan. x runs downstream along the Seine, +z is the 7th (Champ de Mars side), -z the 16th (Trocadéro side).
    The old grid of square blocks is gone: every building now fronts a real avenue, quay or street. */
-function stCell(){/* the grid is replaced by PM (below) */}
+function stCell(cx,cz,i,j,A){/* Paris uses the real plan (PM below); London still uses the block grid */if(cz<-1000)return stCellGrid(cx,cz,i,j,A)}
+/* the block grid, kept for London */
+function stCellGrid(cx,cz,i,j,A){const {bGeos,mans,chims,lamps,walks,dormers,awnings,columns}=A;
+    if(Math.abs(cx-ECOLE.x)<40&&cz===270)return;
+    if(cz===270&&(cx===-162||cx===-90))return;
+    if(!(cx===-126&&cz>=54&&cz<=234))for(const sx of[-1,1])for(const sz of[-1,1])lamps.push([cx+sx*15.6,cz+sz*15.6]);
+    if(isPark(cx,cz)){return}
+    if(cx===ARC.x&&cz===ARC.z)return;
+    walks.push([cx,cz]);
+    if(Math.random()<.35)columns.push([cx+(Math.random()<.5?-1:1)*16.8,cz+rand(-8,8)]);
+    boxes.push({x0:cx-14,x1:cx+14,z0:cz-14,z1:cz+14,h:25,block:true,il:A.il||0});blocks.push([cx,cz,A.il||0]);
+    const nx=Math.random()<.5?2:3,xs=[0];
+    if(nx===2)xs.push(rand(.38,.62)*28);else{xs.push(rand(.26,.38)*28);xs.push(rand(.6,.74)*28)}xs.push(28);
+    const split=rand(.4,.6)*28,zs=[0,split,28];const lots=[];
+    for(let a=0;a<xs.length-1;a++)for(let b=0;b<2;b++){
+      const w=xs[a+1]-xs[a],d=zs[b+1]-zs[b],x=cx-14+xs[a]+w/2,z=cz-14+zs[b]+d/2,h=rand(13.5,19.5);
+      bGeos[(Math.random()*3)|0].push(buildingGeo(w,h,d,x,z));
+      const hm=rand(2.6,3.8);mans.push({x,z,w,d,y:h,hm});lots.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,x,z,W:(w+.5)/2,D:(d+.5)/2,h,hm});
+      const nc=1+((Math.random()*2)|0);for(let k=0;k<nc;k++)chims.push({x:x+rand(-.25,.25)*w,z:z+rand(-.25,.25)*d,y:h+hm-.2});
+      // dormers on street-facing sides
+      const sides=[];if(a===0)sides.push([-1,0]);if(a===xs.length-2)sides.push([1,0]);if(b===0)sides.push([0,-1]);if(b===1)sides.push([0,1]);
+      for(const[sx,sz]of sides){const len=sx?d:w;const n=Math.max(1,Math.floor(len/4));for(let k=0;k<n;k++){const t=(k+.5)/n-.5;dormers.push({x:x+(sx?sx*(w/2+.05):t*w),z:z+(sz?sz*(d/2+.05):t*d),y:h+hm*.35,r:sx?Math.PI/2*sx:(sz>0?0:Math.PI),lit:Math.random()<.35})}
+        if(Math.random()<.3){awnings.push({x:x+(sx?sx*(w/2+1.2):rand(-.2,.2)*w),z:z+(sz?sz*(d/2+1.2):rand(-.2,.2)*d),r:sx?Math.PI/2*sx:(sz>0?0:Math.PI),w:Math.min(len*.7,8)})}}
+    }
+    blockLots.set(i*1000+j,lots);if(A.keys)A.keys.push(i*1000+j);
+}
+
 const PM={streets:[],bld:[],obbs:[],lots:[],ilLots:[],ilBoxes:[],hash:new Map(),hashN:-1,built:{},prot:[]};
 /* ---------- the plan ---------- */
 PM.STREETS=[
@@ -50,7 +76,7 @@ function pmBuild(list,parent,il){if(!list.length)return;const P0=parent||scene;c
     const c=Math.cos(o.r),s=Math.sin(o.r);const fnX=o.side*s,fnZ=o.side*c;
     const fd=o.d/2+.18;if(o.row===0){for(const y of[6.2,15.3])bal.push({x:o.x+fnX*fd,z:o.z+fnZ*fd,y,w:o.w*.96,r:o.r});
       if(Math.random()<.42)shops.push({x:o.x+fnX*(o.d/2+.03),z:o.z+fnZ*(o.d/2+.03),w:o.w*.8,r:o.r+(o.side>0?0:Math.PI),c:Math.random()});
-      if(Math.random()<.22)aw.push({x:o.x+fnX*(o.d/2+1.1),z:o.z+fnZ*(o.d/2+1.1),w:Math.min(o.w*.75,6),r:o.r+(o.side>0?0:Math.PI)});
+      if(Math.random()<.22){aw.push({x:o.x+fnX*(o.d/2+1.1),z:o.z+fnZ*(o.d/2+1.1),w:Math.min(o.w*.75,6),r:o.r+(o.side>0?0:Math.PI)});(PM.terr=PM.terr||[]).push({x:o.x+fnX*(o.d/2+1.25),z:o.z+fnZ*(o.d/2+1.25),r:o.r+(o.side>0?0:Math.PI),w:o.w,c,s,P:parent||scene})}
       const nd=Math.max(1,Math.floor(o.w/3.2));for(let k=0;k<nd;k++){const t=(k+.5)/nd-.5;dorm.push({x:o.x+c*t*o.w+fnX*(o.d/2-.55),z:o.z-s*t*o.w+fnZ*(o.d/2-.55),y:o.h+hm*.42,r:o.r+(o.side>0?0:Math.PI),lit:Math.random()<.3})}}
     for(let k=0;k<1+(Math.random()*2|0);k++)chim.push({x:o.x+rand(-.3,.3)*o.w*c,z:o.z-rand(-.3,.3)*o.w*s,y:o.h+hm-.3,r:o.r})}
   const add=m=>{m.receiveShadow=true;P0.add(m);return m};
@@ -135,7 +161,7 @@ function pmRegion(key,WBx,inArea,parent,ilTest,stArea){if(PM.built[key])return;P
   const corners=[];for(const s of PM.streets)for(const q of s.p){if(!inArea(q[0],q[1])||Math.abs(q[1])<44)continue;corners.push(q)}
   let wf=0;for(const q of corners){const a=Math.random()*TAU;const x=q[0]+Math.cos(a)*9,z=q[1]+Math.sin(a)*9;if(!inArea(x,z)||pmOnStreet(x,z,null,.2)||PM.obbs.some(o=>Math.hypot(o.x-x,o.z-z)<o.w*.7))continue;
     if(wf++%2===0)pmWallace(parent||scene,x,z)}
-  lampFlush(lamps,parent||scene);for(const l of lamps)lampList.push(l);
+  pmLampFlush(lamps,parent||scene);for(const l of lamps)lampList.push(l);try{pmDress(parent||scene)}catch(x){console.warn(x)}
   const tr=trees.filter(t=>!PM.obbs.some(o=>Math.abs(o.x-t[0])<o.w/2+1&&Math.abs(o.z-t[1])<o.w/2+1));for(const t of tr)treeList.push(t);try{ptrPlant(tr,parent)}catch(x){}
   PM.bld.push(...list);drawWorldMap()}
 /* map: streets and building footprints */

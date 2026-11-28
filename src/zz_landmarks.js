@@ -22,7 +22,7 @@ if(MODE!=='open')for(const o of scene.children)if(o.isGroup&&o.position.x===EIFF
 /* ---------- Big Ben ---------- */
 function lmBigBen(G){const T=NZ.bbT,at=NZ.bb;if(!T||!at||T.userData.lm)return;T.userData.lm=1;
   asLoad('lm_bigben').then(src=>{if(!src)return;const root=src.parent?src.clone(true):src;const H=74,w=lmFit(root,H);w.position.set(at.x,0,at.z);
-    root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material=o.material.clone();m.color.setHex(0xa89a80);m.roughness=.8;m.metalness=0;m.emissive=new THREE.Color(0xffd890);if(m.map)m.emissiveMap=m.map;LMK.em.push({m,b:.2})});
+    root.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;const m=o.material=o.material.clone();m.color.setHex(0xb4a68c);m.roughness=.85;m.metalness=0;m.emissive=new THREE.Color(0xffd890);if(m.map)m.emissiveMap=m.map;LMK.em.push({m,b:.07})});
     w.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(w);const cy=H*.7,hw=Math.max(bb.max.x-at.x,at.x-bb.min.x);
     for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]]){const gl=glowSprite(0xffe8b0,7,.55);gl.position.set(at.x+dx*(hw*.78+.4),cy,at.z+dz*(hw*.78+.4));G.add(gl)}
     lmApply();G.add(w);T.visible=false})}
