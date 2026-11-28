@@ -101,3 +101,11 @@ function bloodLanding(){let d=document.getElementById('bloodV');if(!d){const st=
     if(!hold&&P.hp<target)P.hp=Math.min(target,P.hp+maxHP()*.62*dt/6.5)},
   ()=>{d.style.transition='opacity 1s';d.style.opacity='0';d.classList.remove('beat');cv.style.filter='';if(P.hp<target)P.hp=target})}
 {const _ne=nlEnter;nlEnter=function(crash){const r=_ne.apply(this,arguments);if(crash)try{bloodLanding()}catch(x){console.warn(x)}return r}}
+
+/* ---------- Mont-Saint-Michel: real cobbles on the Grande Rue, granite blocks on the walls ---------- */
+function mtTag(m,tex){try{const T=MTX;if(!m||!T)return m;
+  if(tex===T.cobble){if(!mtTag.w){mtTag.w=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);mtTag.w.needsUpdate=true}m.map=mtTag.w.clone();m.map.needsUpdate=true;m.color.setHex(0x6c6458);m.roughness=.7;phTag(m,'cobblestone_floor_04',{m:2.4,s:1,c:.35,n:1.1})}
+  else if(tex===T.granite){phTag(m,'castle_brick_02_red',{m:3.2,s:.75,c:.06,n:.9})}
+  else if(tex===T.rock){phTag(m,'aerial_grass_rock',{m:6,s:.55,c:.15,n:.8})}}catch(x){}return m}
+/* a cutscene title given as a plain string used to show its first two letters ("M", "o"): always a [name, subtitle] pair */
+{const _pc=playCutscene;playCutscene=function(shots){try{for(const s of shots||[])if(s&&typeof s.title==='string')s.title=[s.title,'']}catch(x){}return _pc.apply(this,arguments)}}

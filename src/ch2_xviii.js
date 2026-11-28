@@ -85,7 +85,7 @@ function mtTex(){if(MTX.ok)return MTX;MTX.ok=1;const R=(a,b)=>a+Math.random()*(b
   MTX.torn=sbCanvas(256,256,(x,w,h)=>{x.fillStyle='#d8c8a0';x.fillRect(0,0,w,h);x.fillStyle='rgba(40,24,10,.75)';for(let y=24;y<60;y+=13){let X=16;while(X<w-20){const L=R(8,30);x.fillRect(X,y,L,2.2);X+=L+R(4,8)}}
     x.fillStyle='#0a0604';x.beginPath();x.moveTo(0,76);for(let X=0;X<=w;X+=10)x.lineTo(X,76+R(-8,10));x.lineTo(w,h);x.lineTo(0,h);x.fill();x.strokeStyle='#ff7a20';x.lineWidth=2.5;x.beginPath();x.moveTo(0,74);for(let X=0;X<=w;X+=10)x.lineTo(X,74+R(-8,8));x.stroke()});
   return MTX}
-const mtM=(tex,rx,ry,o)=>sbMat(tex,rx,ry,o);
+const mtM=(tex,rx,ry,o)=>mtTag(sbMat(tex,rx,ry,o),tex);
 function mtPrism(){const g=new THREE.BufferGeometry();const v=[-.5,0,-.5,.5,0,-.5,0,1,-.5, -.5,0,.5,0,1,.5,.5,0,.5, -.5,0,-.5,0,1,-.5,0,1,.5, -.5,0,-.5,0,1,.5,-.5,0,.5, .5,0,-.5,.5,0,.5,0,1,.5, .5,0,-.5,0,1,.5,0,1,-.5];
   const uv=[];for(let i=0;i<v.length/3;i++){uv.push(v[i*3+2]+.5,v[i*3+1]+(v[i*3]+.5)*.5)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g}
 const MTS=8.5/3;
@@ -347,7 +347,7 @@ function mtIntro(){if(CS.active||MT.s.intro)return;MT.s.intro=1;x5Hint('');const
 /* ---------- arrival on the flats ---------- */
 function mtArrive(){if(CS.active)return;const c=V3(MTC.x+2,0,448);mtStage(c,Math.PI,[1.2,1.8],[1.2,-1.8]);const top=V3(MTC.x,60,MTC.z);
   sxLoop('mtTide','tide',.42);
-  playCutscene([{dur:6,fov:40,cut:true,title:'Mont-Saint-Michel',cam:k=>({pos:V3(MTC.x-60+k*30,3+k*9,520-k*40),look:V3(MTC.x,40+k*10,MTC.z)}),onStart:()=>{P.heroAnim='Idle_Loop';sx('wind',.4,null,{rate:.6})}},
+  playCutscene([{dur:6,fov:40,cut:true,title:['Mont-Saint-Michel','Normandie'],cam:k=>({pos:V3(MTC.x-60+k*30,3+k*9,520-k*40),look:V3(MTC.x,40+k*10,MTC.z)}),onStart:()=>{P.heroAnim='Idle_Loop';sx('wind',.4,null,{rate:.6})}},
     {dur:3.2,fov:30,cut:true,cam:k=>({pos:V3(MTC.x+6,148-k*3,MTC.z+28-k*4),look:V3(MTC.x-8,145,MTC.z-6)}),onStart:()=>sx('chan',.3,null,{rate:.6})},
     mtLine('ms_05',{fov:40,cam:k=>({pos:headOf(c,1.5).add(V3(-1.2,0,-2.6)),look:headOf(c,1.6)})}),mtLine('ms_06'),mtLine('ms_07')],
     ()=>{mtEnd();MT.s.tideOn=1;toast('Follow the stakes. Stay off the shiny sand. The tide is coming in behind you.','Chapter XVIII: The Tide Door',true)})}
