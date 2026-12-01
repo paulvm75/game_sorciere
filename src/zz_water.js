@@ -24,7 +24,7 @@ function swmTick(dt){swmRingTick(dt);
   const bob=Math.sin(SWM.t*1.9)*.055+(mv>.12?Math.sin(SWM.t*6.4)*.035*mv:0);SWM.mv=lerp(SWM.mv||0,clamp(mv,0,1),Math.min(1,dt*2.5));const tgt=wy-SWM_DEPTH+SWM.mv*.09+bob;
   if(!SWM.on){SWM.on=1;SWM.cur=P.pos.y;SWM.ring=0;SWM.stroke=.2;
     /* the plunge */const sp=V3(P.pos.x,wy+.1,P.pos.z);SP.emit(sp,{n:46,c0:0xffffff,c1:0x9ab8d0,s0:.55,s1:.06,life:1.1,up:5.5,speed:3.5,grav:9,jitter:.6});swmRing(sp.x,wy,sp.z,.6,4.2,1.5,.7);swmRing(sp.x,wy,sp.z,.3,2.4,1,.5);
-    try{noise(.55,.16,700,'lowpass');thud(.22,60)}catch(x){}}
+    try{sx('oplunge',.85,()=>{noise(.55,.16,700,'lowpass');thud(.22,60)})}catch(x){}}
   SWM.cur=lerp(SWM.cur,tgt,Math.min(1,dt*(SWM.cur>tgt+.5?3.2:5)));P.pos.y=SWM.cur;P.vy=0;W.g.position.y=P.pos.y;
   const fx=Math.sin(P.face),fz=Math.cos(P.face),sx=Math.cos(P.face),sz=-Math.sin(P.face);
   /* rings on the surface around her shoulders */
@@ -35,7 +35,7 @@ function swmTick(dt){swmRingTick(dt);
     /* strokes: one hand then the other cuts the water */
     SWM.stroke-=dt*(.8+mv*.6);if(SWM.stroke<=0){SWM.stroke=.5;SWM.side*=-1;const hx=P.pos.x+fx*.75+sx*SWM.side*.38,hz=P.pos.z+fz*.75+sz*SWM.side*.38;
       SP.emit(V3(hx,wy+.08,hz),{n:12,c0:0xffffff,c1:0xa8c4dc,s0:.32,s1:.04,life:.7,up:2.2,speed:1.6,grav:7,jitter:.12});swmRing(hx,wy,hz,.25,1.1,.8,.45);
-      try{noise(.16,.035,1500+Math.random()*500,'bandpass')}catch(x){}}}
+      try{sx('ostroke',.4,null,{rate:rand(.9,1.12)})}catch(x){}}}
   else if(Math.random()<dt*2)SP.emit(V3(P.pos.x+rand(-.5,.5),wy+.04,P.pos.z+rand(-.5,.5)),{n:1,c0:0xeaf2ff,c1:0x7f9ab8,s0:.22,s1:.04,life:1,speed:.2,flat:true})}
 {const _up=updatePlayer;updatePlayer=function(dt){const r=_up.apply(this,arguments);try{swmTick(dt)}catch(x){}return r}}
 

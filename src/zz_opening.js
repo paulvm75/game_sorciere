@@ -44,6 +44,7 @@ function opnRoom(){if(OPN.R)return OPN.R;opnPickHome();const g=new THREE.Group()
     x.fillStyle='rgba(90,60,30,.18)';for(let i=0;i<256;i+=32)x.fillRect(i,0,2,256)});paper.repeat.set(3,1.2);
   const wallM=std({map:paper,roughness:.9,color:0xf0e2c8});try{phTag(wallM,'plastered_wall_02',{m:2.5,s:.35,c:.1,n:.6})}catch(x){}
   const woodM=std({color:0x5a3a22,roughness:.6}),darkW=std({color:0x2c1a10,roughness:.55}),floorM=std({color:0x8a5a34,roughness:.55});try{phTag(floorM,'herringbone_pavement',{m:1.6,s:.9,c:.55,n:1})}catch(x){}
+  R.mats={wallM,floorM,woodM,darkW,paper};
   /* shell: slate outside, papered walls inside, a tall French window on the river side */
   const W=R.W,D=R.D,H=R.H,t=.22;
   B(W*2+.5,.3,D*2+.5,slate,0,-.15,0);const fl=new THREE.Mesh(new THREE.PlaneGeometry(W*2,D*2),floorM);fl.rotation.x=-Math.PI/2;fl.position.y=.02;fl.receiveShadow=true;g.add(fl);
@@ -83,14 +84,14 @@ function opnRoom(){if(OPN.R)return OPN.R;opnPickHome();const g=new THREE.Group()
   hat.position.set(-.85,1.95,-D+.32);hat.rotation.x=-1.25;g.add(hat);R.hat=hat;B(.06,.06,.18,woodM,-.85,1.9,-D+.12);
   /* bed, quilt, pillow */
   const quilt=tex(128,128,x=>{const c=['#7a2a3a','#c89a5a','#3a5a7a','#e8dcc0','#5a7a4a','#a85a3a'];for(let j=0;j<8;j++)for(let i=0;i<8;i++){x.fillStyle=c[(i*3+j*5)%6];x.fillRect(i*16,j*16,16,16);x.strokeStyle='rgba(40,20,10,.4)';x.strokeRect(i*16+1,j*16+1,14,14)}});
-  B(1.5,.4,2.3,woodM,3.55,.3,-2.6);B(1.5,.9,.1,woodM,3.55,.55,-3.78);const mat=B(1.42,.22,2.15,std({map:quilt,roughness:.9}),3.55,.6,-2.58);B(.9,.16,.45,std({color:0xf0ead8,roughness:.9}),3.55,.78,-3.4);
+  R.bedP=[B(1.5,.4,2.3,woodM,3.55,.3,-2.6),B(1.5,.9,.1,woodM,3.55,.55,-3.78),B(1.42,.22,2.15,std({map:quilt,roughness:.9}),3.55,.6,-2.58),B(.9,.16,.45,std({color:0xf0ead8,roughness:.9}),3.55,.78,-3.4)];
   /* table, chairs, candle, teapot, the grimoire */
-  const tb=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.06,28),woodM);tb.position.set(1.4,.76,-.2);tb.castShadow=tb.receiveShadow=true;g.add(tb);B(.1,.74,.1,darkW,1.4,.38,-.2);const tfoot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,.06,16),darkW);tfoot.position.set(1.4,.03,-.2);g.add(tfoot);
-  for(const [cx,cz,ry]of[[.45,-.2,Math.PI/2],[2.35,-.2,-Math.PI/2]]){B(.45,.05,.45,woodM,cx,.48,cz);for(const[a,b]of[[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])B(.04,.46,.04,darkW,cx+a,.24,cz+b);B(.05,.55,.45,woodM,cx+(cx<1.4?-.2:.2),.78,cz)}
+  const tb=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.06,28),woodM);tb.position.set(1.4,.76,-.2);tb.castShadow=tb.receiveShadow=true;g.add(tb);R.tableP=[tb,B(.1,.74,.1,darkW,1.4,.38,-.2)];const tfoot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,.06,16),darkW);tfoot.position.set(1.4,.03,-.2);g.add(tfoot);R.tableP.push(tfoot);R.chairP=[];
+  for(const [cx,cz,ry]of[[.45,-.2,Math.PI/2],[2.35,-.2,-Math.PI/2]]){R.chairP.push(B(.45,.05,.45,woodM,cx,.48,cz));for(const[a,b]of[[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])R.chairP.push(B(.04,.46,.04,darkW,cx+a,.24,cz+b));R.chairP.push(B(.05,.55,.45,woodM,cx+(cx<1.4?-.2:.2),.78,cz))}
   const rug=tex(128,128,x=>{const gr=x.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'#8a2a2a');gr.addColorStop(.6,'#5a1a2a');gr.addColorStop(.62,'#c8a050');gr.addColorStop(.68,'#3a1020');gr.addColorStop(1,'#2a0a18');x.fillStyle=gr;x.fillRect(0,0,128,128)});
   const rg=new THREE.Mesh(new THREE.CircleGeometry(1.6,32),std({map:rug,roughness:.95}));rg.rotation.x=-Math.PI/2;rg.position.set(1.4,.03,-.2);rg.receiveShadow=true;g.add(rg);
   const wax=std({color:0xf2e8d2,roughness:.6,emissive:0x221408});for(const[cx,cz,h]of[[1.25,-.35,.22],[1.6,-.05,.16]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,h,10),wax);c.position.set(cx,.79+h/2,cz);g.add(c);const f=glowSprite(0xffb050,.35,.95);f.position.set(cx,.79+h+.07,cz);g.add(f);const f2=glowSprite(0xffffff,.12,1);f.add(f2);R.flames.push({s:f,y:.79+h+.07,x:cx,z:cz})}
-  const pot=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),std({color:0x3a5a8a,roughness:.3,metalness:.1}));pot.scale.y=.8;pot.position.set(1.7,.9,-.45);g.add(pot);
+  const pot=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),std({color:0x3a5a8a,roughness:.3,metalness:.1}));pot.scale.y=.8;pot.position.set(1.7,.9,-.45);g.add(pot);R.pot=pot;
   const book=B(.34,.07,.26,std({color:0x3a1a4a,roughness:.5,emissive:0x2a0a5a,emissiveIntensity:.6}),1.05,.83,0,.3);R.book=book;
   /* the clock wall: seven clocks on the east wall, a grandfather clock by the window */
   const face=(n)=>canvasTex(128,128,x=>{x.fillStyle=['#f4ecd8','#e8dcc0','#f0e6d0','#1a1a22','#efe2c4','#f6f0e0','#e0d2b0'][n%7];x.beginPath();x.arc(64,64,62,0,7);x.fill();x.strokeStyle=n%7===3?'#c8a050':'#3a2a1a';x.lineWidth=3;x.stroke();
@@ -100,14 +101,14 @@ function opnRoom(){if(OPN.R)return OPN.R;opnPickHome();const g=new THREE.Group()
     const rim=new THREE.Mesh(new THREE.CylinderGeometry(r+.04,r+.04,.06,28),rimM);rim.rotation.x=Math.PI/2;cg.add(rim);const fc=new THREE.Mesh(new THREE.CircleGeometry(r,28),std({map:face(i),roughness:.5}));fc.position.z=.032;cg.add(fc);
     const handM=new THREE.MeshBasicMaterial({color:i%7===3?0xc8a050:0x120a06});const mk=(len,w)=>{const p=new THREE.Group();const h=new THREE.Mesh(new THREE.BoxGeometry(w,len,.01),handM);h.position.y=len/2;p.add(h);p.position.z=.045;cg.add(p);return p};
     const hh=mk(r*.5,.02),mm=mk(r*.78,.014),ss=mk(r*.85,.006);hh.rotation.z=-rand(0,6.28);mm.rotation.z=-rand(0,6.28);ss.rotation.z=-rand(0,6.28);R.clocks.push({h:hh,m:mm,s:ss,rate:1+i*.013})});
-  const gc=new THREE.Group();gc.position.set(-W+.45,0,D-.9);g.add(gc);const gcase=new THREE.Mesh(new THREE.BoxGeometry(.55,2.25,.42),darkW);gcase.position.y=1.12;gcase.castShadow=true;gc.add(gcase);const gtop=new THREE.Mesh(new THREE.BoxGeometry(.65,.18,.5),woodM);gtop.position.y=2.3;gc.add(gtop);
+  const gc=new THREE.Group();gc.position.set(-W+.45,0,D-.9);g.add(gc);R.gc=gc;const gcase=new THREE.Mesh(new THREE.BoxGeometry(.55,2.25,.42),darkW);gcase.position.y=1.12;gcase.castShadow=true;gc.add(gcase);const gtop=new THREE.Mesh(new THREE.BoxGeometry(.65,.18,.5),woodM);gtop.position.y=2.3;gc.add(gtop);
   const gf=new THREE.Mesh(new THREE.CircleGeometry(.2,24),std({map:face(1),roughness:.5}));gf.position.set(.23,1.95,0);gf.rotation.y=Math.PI/2;gc.add(gf);
   const gw=new THREE.Mesh(new THREE.PlaneGeometry(.32,1.1),glass);gw.position.set(.225,1.05,0);gw.rotation.y=Math.PI/2;gc.add(gw);
   const pend=new THREE.Group();pend.position.set(.15,1.6,0);gc.add(pend);const rod=new THREE.Mesh(new THREE.BoxGeometry(.015,.8,.015),rimM);rod.position.y=-.4;pend.add(rod);const bob=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.02,20),rimM);bob.rotation.z=Math.PI/2;bob.position.y=-.82;pend.add(bob);R.pend=pend;
   /* shelves of books, jars and plants, herbs drying under the beams */
-  const shelf=new THREE.Group();shelf.position.set(-W+.25,0,-.3);g.add(shelf);for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(.4,.04,2),woodM);s.position.set(0,.5+k*.55,0);shelf.add(s);
+  const shelf=new THREE.Group();shelf.position.set(-W+.25,0,-.3);g.add(shelf);R.shelf=shelf;R.wplants=[];for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.BoxGeometry(.4,.04,2),woodM);s.position.set(0,.5+k*.55,0);shelf.add(s);
     let z=-.95;while(z<.9){const w=rand(.05,.11),h=rand(.28,.44);const bk=new THREE.Mesh(new THREE.BoxGeometry(.28,h,w),std({color:[0x5a1a1a,0x1a3a5a,0x3a5a2a,0x6a4a1a,0x3a1a4a,0x8a6a3a][(Math.random()*6)|0],roughness:.7}));bk.position.set(.02,.52+k*.55+h/2,z+w/2);bk.rotation.x=rand(-.05,.05);shelf.add(bk);z+=w+.012;if(Math.random()<.12){const j=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.18,10),std({color:0x9ad0a0,transparent:true,opacity:.6,roughness:.1}));j.position.set(.02,.61+k*.55,z+.07);shelf.add(j);z+=.16}}}
-  const leaf=std({color:0x2a4a22,roughness:.8});for(const px of[wx-.8,wx+.8]){const pt=new THREE.Mesh(new THREE.CylinderGeometry(.13,.1,.22,10),std({color:0xa0502a,roughness:.8}));pt.position.set(px,.58,D-.2);g.add(pt);for(let k=0;k<5;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.12,0),leaf);l.position.set(px+rand(-.1,.1),.75+rand(0,.15),D-.2+rand(-.08,.08));g.add(l)}}
+  const leaf=std({color:0x2a4a22,roughness:.8});for(const px of[wx-.8,wx+.8]){const pt=new THREE.Mesh(new THREE.CylinderGeometry(.13,.1,.22,10),std({color:0xa0502a,roughness:.8}));pt.position.set(px,.58,D-.2);g.add(pt);R.wplants.push(pt);for(let k=0;k<5;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.12,0),leaf);l.position.set(px+rand(-.1,.1),.75+rand(0,.15),D-.2+rand(-.08,.08));g.add(l);R.wplants.push(l)}}
   for(let k=0;k<9;k++){const hb=new THREE.Mesh(new THREE.ConeGeometry(.08,.35,6),std({color:[0x4a6a2a,0x7a5a2a,0x5a3a5a][k%3],roughness:.9}));hb.position.set(-3.2+k*.8,H-.42,-1.6+(k%2)*.4);hb.rotation.x=Math.PI;g.add(hb)}
   /* no roof found under the flat: give it a building of its own */
   if(base){const fac=std({color:0xd8c8a8,roughness:.85});try{phTag(fac,'plastered_wall_02',{m:3,s:.5,c:.2,n:.8})}catch(x){}B(W*2+.3,fy,D*2+.3,fac,0,-fy/2,0);for(let fl=1;fl<5;fl++)for(let i=-3;i<=3;i++)for(const sz of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,1.6),std({color:0x1a1a24,emissive:Math.random()<.35?0xffb060:0x000000,emissiveIntensity:.6}));w.position.set(i*1.2,-fy+fl*3-.6,sz*(D+.16));if(sz<0)w.rotation.y=Math.PI;g.add(w)}}
@@ -153,7 +154,7 @@ function opnLightsOff(){OPN.lit=0;for(const l of lampLights){l.color.setHex(0xff
 
 /* ---------- per-frame: clocks, pendulum, candles, curtains, the child's light, controls ---------- */
 {const _mt=muTick;muTick=function(dt){_mt(dt);try{opnTick(dt)}catch(x){if(!OPN.err){OPN.err=1;console.warn(x)}}}}
-function opnTick(dt){OPN.clk=(OPN.clk||0)+dt;const time=OPN.clk;const R=OPN.R;{const K=OPN.fox;if(K&&K.anim&&K.g.visible&&(CS.active||!OPN.chase)){K.fe.t+=dt;try{K.anim(K.fe,dt,0,0)}catch(x){}}}if(OPN.on)try{for(const w of PB.walls)w.visible=false}catch(x){}if(OPN.on!==OPN.pbOn){OPN.pbOn=OPN.on;try{for(const w of PB.walls)w.visible=!OPN.on}catch(x){}}if(OPN.gran)try{OPN.gran.update(dt)}catch(x){}if(R){opnLights(dt);if(OPN.tick){OPN.tt=(OPN.tt||0)+dt;if(OPN.tt>=1){OPN.tt-=1;OPN.tk=!OPN.tk;try{tone(OPN.tk?1650:1380,.025,'square',.022);if(Math.random()<.35)tone(2100,.02,'square',.012,1,.33)}catch(x){}}
+function opnTick(dt){try{if(OPN.tick&&OPN.R&&!OPN.tickL){if(sxLoop('opnTicks','oticks',.6,{fade:.5}))OPN.tickL=1}else if(!OPN.tick&&OPN.tickL){OPN.tickL=0;sxStop('opnTicks',.06)}}catch(x){}OPN.clk=(OPN.clk||0)+dt;const time=OPN.clk;const R=OPN.R;{const K=OPN.fox;if(K&&K.anim&&K.g.visible&&(CS.active||!OPN.chase)){K.fe.t+=dt;try{K.anim(K.fe,dt,0,0)}catch(x){}}}if(OPN.on)try{for(const w of PB.walls)w.visible=false}catch(x){}if(OPN.on!==OPN.pbOn){OPN.pbOn=OPN.on;try{for(const w of PB.walls)w.visible=!OPN.on}catch(x){}}if(OPN.gran)try{OPN.gran.update(dt)}catch(x){}if(R){opnLights(dt);if(OPN.tick){OPN.tt=(OPN.tt||0)+dt;if(OPN.tt>=1){OPN.tt-=1;OPN.tk=!OPN.tk;}
     for(const c of R.clocks){c.s.rotation.z-=dt*Math.PI*2/60*c.rate*60/60*6;c.m.rotation.z-=dt*.0017*c.rate;c.h.rotation.z-=dt*.00015}R.pend.rotation.x=Math.sin(time*Math.PI)*.22}
     for(const f of R.flames){const bend=OPN.bend||0;f.s.position.set(f.x+bend*.05,f.y+Math.sin(time*17+f.x)*.01,f.z+bend*.12);f.s.scale.setScalar((OPN.dark?0:.35)*(OPN.frozenF?1:1+Math.sin(time*23+f.z)*.12))}
     for(const c of R.curt){c.rotation.x=OPN.wind?Math.sin(time*9+c.position.x)*.25-OPN.wind*.6:Math.sin(time*.7+c.position.x)*.02}
@@ -192,7 +193,7 @@ function opnGift(next){const R=OPN.R,G=OPN.gran;const mid=()=>P.pos.clone().lerp
   playCutscene([
     {dur:2.8,fov:38,cut:true,cam:k=>{const m=mid(),s=V3(G.g.position.z-P.pos.z,0,-(G.g.position.x-P.pos.x)).normalize();return{pos:m.clone().addScaledVector(s,1.6).add(V3(0,.95+k*.1,0)),look:m.clone().add(V3(0,.85,0))}},
       onStart:()=>{try{G.fire('Interact',1.6)}catch(x){}after(.7,()=>{const L=glowSprite(0xfff0c8,.1,1);L.position.copy(headOf(G.g.position,1.15));scene.add(L);OPN.light=L;OPN.lightAt=headOf(G.g.position,1.15).lerp(P.pos,.25);try{sfx.blink()}catch(x){}
-        SP.emit(L.position.clone(),{n:30,c0:0xffffff,c1:0xb58cff,speed:1.2,life:.8,s0:.25,s1:.02});after(.9,()=>{OPN.lightAt=null;try{tone(880,.4,'sine',.05);tone(1320,.6,'sine',.035,1,.1)}catch(x){}})})}},
+        SP.emit(L.position.clone(),{n:30,c0:0xffffff,c1:0xb58cff,speed:1.2,life:.8,s0:.25,s1:.02});after(.9,()=>{OPN.lightAt=null;try{sx('olightborn',.9)}catch(x){}})})}},
     {who:'Grandma',text:'Your very first light. Hold it close, and never let it go out.',cam:()=>({pos:headOf(P.pos,1.3).addScaledVector(V3(Math.sin(P.face),0,Math.cos(P.face)),-1.1),look:headOf(G.g.position,1.25)})},
     {who:'@',text:'It\'s warm!',cam:()=>({pos:headOf(G.g.position,1.2).addScaledVector(V3(Math.sin(P.face),0,Math.cos(P.face)),-.4).add(V3(.3,0,0)),look:headOf(P.pos,.6)})},
     {who:'Grandma',text:'It always finds its way home. Just like you.',cam:()=>({pos:R.L(.2,1.5,1.6),look:mid().add(V3(0,.9,0))})}
@@ -200,16 +201,16 @@ function opnGift(next){const R=OPN.R,G=OPN.gran;const mid=()=>P.pos.clone().lerp
 /* the clocks stop */
 function opnStop(next){const R=OPN.R,G=OPN.gran;const pc=V3(OPN_F.x-6,-2.3,4);OPN.pc=pc;
   playCutscene([
-    {dur:3.4,fov:34,cut:true,cam:k=>({pos:R.L(2.6-k*.3,1.95,.4),look:R.L(4.5,2,.4)}),onStart:()=>{after(1.6,()=>{OPN.tick=0;R.pend.userData.stop=1;try{sxStop('opnLull',.15)}catch(x){}try{noise(.3,.05,300)}catch(x){}})}},
+    {dur:3.4,fov:34,cut:true,cam:k=>({pos:R.L(2.6-k*.3,1.95,.4),look:R.L(4.5,2,.4)}),onStart:()=>{after(1.6,()=>{OPN.tick=0;R.pend.userData.stop=1;try{sxStop('opnLull',.15)}catch(x){}try{sx('oclockstop',1)}catch(x){}})}},
     {dur:2.6,fov:30,cut:true,cam:k=>({pos:R.L(1.0,1.15,-.9),look:R.L(1.4,1.0,-.2)}),onStart:()=>{OPN.frozenF=1},update:(dt,k)=>{OPN.bend=Math.min(1,k*1.6)}},
     {who:'Grandma',text:'...No. Not tonight. Not her.',cam:()=>({pos:headOf(G.g.position,1.45).add(V3(.9,0,1.2)),look:headOf(G.g.position,1.45)}),onStart:()=>{G.g.rotation.y=0;G.setBase('Idle_Loop')}},
     /* out of the window: the Seine boils green, something made of smoke climbs out of it */
-    {dur:5.2,fov:52,cut:true,cam:k=>({pos:R.L(.3,1.55,2.3+k*.6),look:V3(pc.x,lerp(2,10,k),pc.z+6)}),onStart:()=>{OPN.green=1;OPN.wind=.3;sx('whale',.9,null,{rate:.7,wet:1});sx('thunder',.5);P.shake=.6;const F=xcFig(3.2);F.g.position.set(pc.x,pc.y-3,pc.z+2);F.set('king');F.cyc=0;OPN.fig=F},
+    {dur:5.2,fov:52,cut:true,cam:k=>({pos:R.L(.3,1.55,2.3+k*.6),look:V3(pc.x,lerp(2,10,k),pc.z+6)}),onStart:()=>{OPN.green=1;OPN.wind=.3;sx('oriverboil',1);sx('thunder',.3);P.shake=.6;const F=xcFig(3.2);F.g.position.set(pc.x,pc.y-3,pc.z+2);F.set('king');F.cyc=0;OPN.fig=F},
       update:(dt,k)=>{const F=OPN.fig;if(F){F.tick(dt);F.g.position.y=lerp(pc.y-3,pc.y+13,k*k*(3-2*k));F.g.scale.setScalar(3.2+k*1.4)}for(let i=0;i<3;i++)SP.emit(V3(pc.x+rand(-14,14),-2.2,pc.z+rand(-6,6)),{n:1,c0:0xb0ffe0,c1:0x20a070,speed:1.5,up:3,life:.8,s0:.5,s1:.05});
         if(Math.random()<.6)SM.emit(V3(pc.x+rand(-4,4),pc.y+rand(0,8)*k,pc.z+rand(-2,4)),{c0:0x0c1e22,c1:0x010304,s0:3,s1:9,life:2.4,a:.75,up:2,speed:1})}},
     {who:'Grandma',text:'Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.',cam:()=>({pos:headOf(G.g.position,1.4).add(V3(-1,0,-1.4)),look:headOf(P.pos,.7)}),
       onStart:()=>{const h=R.hat;R.g.remove(h);scene.add(h);try{const w=V3();G.head.getWorldPosition(w);h.position.copy(w).add(V3(0,.16,0))}catch(x){h.position.copy(headOf(G.g.position,1.62))}h.rotation.set(0,0,0);h.scale.setScalar(.85);OPN.hatOn=1;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
-  ],()=>{OPN.door=1.25;OPN.wind=.5;P.shake=.4;opnHint('Hide in the wardrobe',()=>P.pos.distanceTo(R.wardFront)<1.5,()=>opnCloset(next));try{sxLoop('opnRumble','wind',.5,{fade:1})}catch(x){}
+  ],()=>{OPN.door=1.25;try{sx('ocreak',.8)}catch(x){}OPN.wind=.5;P.shake=.4;opnHint('Hide in the wardrobe',()=>P.pos.distanceTo(R.wardFront)<1.5,()=>opnCloset(next));try{sxLoop('opnRumble','wind',.5,{fade:1})}catch(x){}
     OPN.panic=setInterval(()=>{if(!OPN.R)return clearInterval(OPN.panic);P.shake=Math.max(P.shake||0,.25);if(OPN.fig)OPN.fig.tick(.1);SM.emit(R.L(rand(-.4,1.6),rand(1,2.6),3.8),{c0:0x0c1e22,c1:0x010304,s0:.6,s1:2.2,life:1.4,a:.5,speed:.6});if(Math.random()<.2)sx('thunder',.25)},100)})}
 /* inside the wardrobe: the whole fight through a crack between two doors */
 function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSetChild(false);OPN.child=0;W.g.visible=false;P.pos.copy(R.L(.6,-30,-3.4));OPN.lightAt=R.L(.6,.78,-3.12);OPN.door=.34;OPN.doorL=0;
@@ -222,14 +223,23 @@ function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSe
     {who:'The Crown',text:'Hello, old witch. You kept me waiting a very long time.',cam:slit,update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {who:'Grandma',text:'You can\'t have her. You can\'t have any of them.',cam:slit,update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {who:'The Crown',text:'All of them... all of them will be mine.',cam:slit,onStart:()=>{try{if(F)F.set('claw')}catch(x){}P.shake=.5;OPN.purple=3.2},update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
-    {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('skyshatter',.9);sx('impact',1);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
+    {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('owinburst',1);sx('impact',.45);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
         if(F){F.set('claw');F.burst(2)}OPN.purple=6;opnFlash(350,'#c8a8ff')},
       update:(dt,k)=>{if(F){F.tick(dt);F.g.position.lerp(R.L(.6,1.4,4.4),Math.min(1,dt*1.5))}if(OPN.hatOn)R.hat.position.copy(hatP());for(let i=0;i<4;i++)SM.emit(R.L(rand(-1,2.2),rand(.3,2.8),rand(1.5,4)),{c0:0x0c1e22,c1:0x010304,s0:1.5,s1:5,life:1.6,a:.8,speed:2.5});
-        OPN.purple=k<.55?6*(1-k):0;if(k>.55&&G.g.visible){G.g.visible=false;OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('shbreak',.6);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
+        OPN.purple=k<.55?6*(1-k):0;if(k>.55&&G.g.visible){G.g.visible=false;OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
     {dur:4,fov:40,cam:slit,onStart:()=>{xcFigOff();OPN.fig=null;OPN.wind=.2;sx('heart',.35)},update:(dt,k)=>{if(Math.random()<.3)SM.emit(R.L(rand(-1,2),rand(.2,2),rand(1,3.6)),{c0:0x101418,c1:0x020304,s0:1,s1:3,life:2,a:.35*(1-k),speed:.3});OPN.lightFlick=k<.7}},
     {who:'@',text:'...Grandma?',cam:slit,onStart:()=>{OPN.lightFlick=0}}
-  ],()=>{opnBlack(true,2.4);after(2.6,()=>opnTitle(next))})}
+  ],()=>opnMemory(next))}
 
+/* ---------- 2. she remembers: the light in the child's hands fills the screen and the whole film plays as her memory ---------- */
+function opnMemory(next){const R=OPN.R,cv=renderer.domElement;const lt=OPN.lightAt?OPN.lightAt.clone():R.L(.6,.78,-3.12);const eye=R.L(.6,1.05,-3.45);
+  cv.style.transition='filter 2.6s ease-in';try{sx('olightborn',.8,null,{rate:.85})}catch(x){}try{sx('riser',.6,null,{rate:.7})}catch(x){}
+  playCutscene([{dur:2.8,fov:40,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:eye.clone().lerp(lt.clone().add(V3(0,.12,.25)),e*.85),look:R.L(.6,1.3,3.6).lerp(lt,Math.min(1,e*1.6))}},
+    onStart:()=>{OPN.lightFlick=0;requestAnimationFrame(()=>{cv.style.filter='sepia(.85) saturate(.7) brightness(1.9) contrast(.85) blur(1.5px)'});after(1.7,()=>opnFlash(1600,'#fff2d6'))},
+    update:(dt,k)=>{if(OPN.light)OPN.light.scale&&OPN.light.scale.setScalar(1+k*3)}}],
+  ()=>{OPN.tick=0;OPN.door=0;OPN.doorL=null;if(OPN.light){scene.remove(OPN.light);OPN.light=null}opnGranOff();opnLightsOff();P.pos.copy(R.L(0,-40,0));W.g.visible=false;
+    playFilm(()=>{cv.style.transition='none';cv.style.filter='';opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Tonight</span>','',2.2)}catch(x){}after(2.4,()=>opnRoof(next))},{xfade:true});
+    setTimeout(()=>{cv.style.transition='none';cv.style.filter='';opnBlack(true,0)},1400)})}
 /* ---------- 2. the crane out of the window and the title ---------- */
 function opnTitle(next){const R=OPN.R;W.g.visible=false;OPN.door=1.2;OPN.doorL=null;OPN.light&&(scene.remove(OPN.light),OPN.light=null);OPN.dark=1;OPN.wind=.35;opnGranOff();P.pos.copy(R.L(0,-40,0));
   const eif=V3(EIFFEL.x,48,EIFFEL.z);
@@ -263,7 +273,7 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
     {who:'Hakuko',text:'Finders keepers, little witch. Run, if you want it back.',cam:k=>({pos:headOf(K.g.position,2.6).addScaledVector(V3(P.pos.x-K.g.position.x,0,P.pos.z-K.g.position.z).normalize(),2.3).add(V3(-.6,0,0)),look:headOf(K.g.position,2.5)}),onStart:()=>{sx('cackle',.9)}},
     /* she vaults the rail: fifteen metres down, the broom flares under her at the last instant */
     {dur:1.05,fov:46,cut:true,cam:k=>({pos:RR?RR.L(1.25,1.5-k*.2,RR.D-1.7):headOf(P.pos,2.4).addScaledVector(f(),-3),look:headOf(P.pos,.9)}),
-      onStart:()=>{const a=P.pos.clone(),b=V3(P.pos.x+Math.sin(P.face)*4,0,-(RIVER+6.5));b.y=groundAt(b.x,b.z);OPN.leap={a,b,t:0};P.heroAnim='Jump_Loop';try{sfx.jump()}catch(x){}sx('wind',.5);try{K.g.position.copy(OPN.route[1])}catch(x){}},update:dt=>opnLeapUpd(dt)},
+      onStart:()=>{const a=P.pos.clone(),b=V3(P.pos.x+Math.sin(P.face)*4,0,-(RIVER+6.5));b.y=groundAt(b.x,b.z);OPN.leap={a,b,t:0};P.heroAnim='Jump_Loop';try{sfx.jump()}catch(x){}sx('oleap',.9);try{K.g.position.copy(OPN.route[1])}catch(x){}},update:dt=>opnLeapUpd(dt)},
     /* under the plane trees: she drops through the leaves, the broom flares, she lands running */
     {dur:1.8,fov:58,cut:true,cam:k=>{const L=OPN.leap,b=L?L.b:P.pos,n=OPN.route&&OPN.route[1]?V3(OPN.route[1].x-b.x,0,OPN.route[1].z-b.z).normalize():r();return{pos:V3(b.x,b.y+1.15,b.z).addScaledVector(n,4.4-k*.5),look:headOf(P.pos,1.1)}},update:dt=>opnLeapUpd(dt)}
   ],()=>{document.body.classList.remove('opnHide');P.vy=0;P.onGround=true;const R1=OPN.route[2]||OPN.route[1];P.face=Math.atan2(R1.x-P.pos.x,R1.z-P.pos.z);yaw=P.face+Math.PI;opnChase(next)});void pg}
@@ -340,7 +350,7 @@ function opnAbort(){if(!OPN.on&&!OPN.chase&&!OPN.child&&!OPN.hint)return;OPN.ab=
   try{opnSetChild(false)}catch(x){}OPN.child=0;try{x5Hint('')}catch(x){}try{$('opnChase').classList.remove('on')}catch(x){}
   document.body.classList.remove('opnHide');try{opnBlack(false,0)}catch(x){}try{$('opnCard').classList.remove('on')}catch(x){}
   try{opnLightsOff()}catch(x){}try{opnGranOff()}catch(x){}try{opnFoxOff()}catch(x){}try{if(OPN.fig){xcFigOff();OPN.fig=null}}catch(x){}
-  try{sxStop('opnRumble',.2)}catch(x){}try{sxStop('opnRun',.2)}catch(x){}
+  try{sxStop('opnRumble',.2)}catch(x){}try{sxStop('opnRun',.2)}catch(x){}try{sxStop('opnTicks',.1)}catch(x){}OPN.tickL=0;
   if(OPN.watch){scene.remove(OPN.watch);OPN.watch=null}if(OPN.light){scene.remove(OPN.light);OPN.light=null}
   OPN.door=0;OPN.dark=0;OPN.purple=0;OPN.green=0;OPN.wind=0;OPN.bend=0;OPN.lightFlick=0;OPN.leap=null;
   try{W.g.visible=true;W.g.scale.setScalar(1)}catch(x){}P.heroAnim=null;try{renderer.domElement.style.filter=''}catch(x){}
@@ -348,4 +358,4 @@ function opnAbort(){if(!OPN.on&&!OPN.chase&&!OPN.child&&!OPN.hint)return;OPN.ab=
 {const _ac=applyChapter;applyChapter=function(){try{opnAbort()}catch(x){console.warn(x)}return _ac.apply(this,arguments)}}
 /* a stale timer from an aborted run never restarts a stage */
 {const _c=opnCold;opnCold=function(){OPN.ab=0;return _c.apply(this,arguments)}}
-{const G=f=>function(){if(OPN.ab)return;return f.apply(this,arguments)};opnGift=G(opnGift);opnStop=G(opnStop);opnCloset=G(opnCloset);opnTitle=G(opnTitle);opnFilm=G(opnFilm);opnRoof=G(opnRoof);opnChase=G(opnChase);opnFaceoff=G(opnFaceoff)}
+{const G=f=>function(){if(OPN.ab)return;return f.apply(this,arguments)};opnGift=G(opnGift);opnStop=G(opnStop);opnCloset=G(opnCloset);opnTitle=G(opnTitle);opnFilm=G(opnFilm);opnRoof=G(opnRoof);opnChase=G(opnChase);opnFaceoff=G(opnFaceoff);opnMemory=G(opnMemory)}
