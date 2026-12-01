@@ -24,20 +24,20 @@ async function atcBuild(R){if(R.atc)return;R.atc=1;const P=await atcPack();if(!P
   if(S.wooden_bookshelf_worn){hide([R.shelf]);atcPut(R,C('wooden_bookshelf_worn'),-W+.32,0,-.3,Math.PI/2,1.05);atcPut(R,C('wooden_bookshelf_worn'),-W+.32,0,-1.75,Math.PI/2,1.05)}
   if(S.round_wooden_table_01){hide(R.tableP);atcPut(R,C('round_wooden_table_01'),1.4,0,-.2,0,.78)}
   if(S.tea_set_01){hide([R.pot]);atcPut(R,C('tea_set_01'),1.62,.78,-.45,.4,.55)}
-  if(S.vintage_day_bed){hide(R.bedP);atcPut(R,C('vintage_day_bed'),3.98,0,-2.55,-Math.PI/2,1.12)}
-  if(S.Rockingchair_01){hide(R.chairP);atcPut(R,C('Rockingchair_01'),-2.35,0,2.45,2.4,1);atcPut(R,C('Rockingchair_01'),3.1,0,2.4,-2.5,1)}
+  if(S.vintage_day_bed){hide(R.bedP);atcPut(R,C('vintage_day_bed'),W-.52,0,-2.55,-Math.PI/2,1.12)}
+  if(S.Rockingchair_01){hide(R.chairP);atcPut(R,C('Rockingchair_01'),-2.35,0,2.45,2.4,1);atcPut(R,C('Rockingchair_01'),W-1.4,0,2.4,-2.5,1)}
   if(S.potted_plant_02){hide(R.wplants);atcPut(R,C('potted_plant_02'),-1.05,0,D-.45,.6,.95);atcPut(R,C('potted_plant_01'),2.45,0,D-.45,2.2,.85)}
-  atcPut(R,C('potted_plant_04'),-W+.32,2.06,-.6,0,1.2);atcPut(R,C('potted_plant_04'),2.9,.62,-1.05,0,1);
+  atcPut(R,C('potted_plant_04'),-W+.32,2.06,-.6,0,1.2);atcPut(R,C('potted_plant_04'),W-1.6,.62,-1.05,0,1);
   atcPut(R,C('vintage_cabinet_01'),-W+.4,0,1.55,Math.PI/2,.92);atcPut(R,C('mantel_clock_01'),-W+.42,2.06,1.55,Math.PI/2,1.1);
-  atcPut(R,C('treasure_chest'),3.95,0,-1.05,-Math.PI/2,.95);atcPut(R,C('vintage_oil_lamp'),3.95,.59,-1.25,0,.55);atcPut(R,C('wicker_basket_01'),3.05,0,-3.45,.4,1.3);
-  atcPut(R,C('fancy_picture_frame_01'),2.45,1.75,-D+.02,0,1.15);atcPut(R,C('fancy_picture_frame_01'),-2.35,1.55,-D+.02,0,.9);atcPut(R,C('ornate_mirror_01'),-3.3,1.75,-D+.02,0,1.2);
+  atcPut(R,C('treasure_chest'),W-.55,0,-1.05,-Math.PI/2,.95);atcPut(R,C('vintage_oil_lamp'),W-.55,.59,-1.25,0,.55);atcPut(R,C('wicker_basket_01'),W-1.45,0,-3.45,.4,1.3);
+  atcPut(R,C('fancy_picture_frame_01'),2.45,1.75,-D+.02,0,1.15);atcPut(R,C('fancy_picture_frame_01'),-1.55,1.55,-D+.02,0,.9);atcPut(R,C('ornate_mirror_01'),-4.35,1.75,-D+.02,0,1.2);
   atcPut(R,C('wooden_broom'),-.55,0,-D+.22,0,1.15,{rx:-.16});
   /* the piles of books from the film */
-  for(const[x,z,n,r]of[[-3.55,-2.95,4,.3],[-3.1,-3.35,3,-.5],[-2.6,-3.05,2,1.1],[2.05,3.55,3,.2],[-3.6,2.85,2,-.3]])for(let i=0;i<n;i++)atcPut(R,C('book_encyclopedia_set_01'),x+rand(-.04,.04),i*.24,z+rand(-.04,.04),r+rand(-.25,.25),1);
+  for(const[x,z,n,r]of[[-4.55,-2.95,4,.3],[-4.1,-3.35,3,-.5],[-1.3,-3.05,2,1.1],[2.05,3.55,3,.2],[-3.6,2.85,2,-.3]])for(let i=0;i<n;i++)atcPut(R,C('book_encyclopedia_set_01'),x+rand(-.04,.04),i*.24,z+rand(-.04,.04),r+rand(-.25,.25),1);
   for(const[x,z]of[[1.12,-.5],[1.75,.1]])atcPut(R,C('wooden_candlestick'),x,.78,z,0,.9);
   /* new footprints for the furniture that moved */
   const ox=OPN_F.x,oz=OPN_F.z,fy=R.fy;const cb=(x0,x1,z0,z1,h)=>{const b={x0:ox+x0,x1:ox+x1,z0:oz+z0,z1:oz+z1,h:fy+h,opn:1};boxes.push(b);try{camWalls.push(b)}catch(x){}R.box.push(b)};
-  cb(-W,-W+.75,.5,2.6,2.3);cb(-W,-W+.65,-2.5,.45,2.2);cb(3.5,4.45,-3.6,-.5,1);cb(2.75,3.45,2,2.8,1.1);ATC.done=1}
+  cb(-W,-W+.75,.5,2.6,2.3);cb(-W,-W+.65,-2.5,.45,2.2);cb(W-1,W-.05,-3.6,-.5,1);cb(W-1.75,W-1.05,2,2.8,1.1);ATC.done=1}
 {const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R)atcBuild(R).catch(x=>console.warn('atc',x));return R}}
 /* start fetching while the menu is up */
 {const _pi=playIntro;playIntro=function(){atcPack();return _pi.apply(this,arguments)}}
@@ -55,7 +55,7 @@ GS.want.gran='chr_gran';GS.want.kid='chr_kid';
 
 /* ---------- the room reads like the film: warm candle light on wood, a real rug, books on every shelf, no paper bunting ---------- */
 {const _l=opnLights;opnLights=function(dt){_l.apply(this,arguments);const R=OPN.R;if(!R||!OPN.lit)return;const f=OPN.dark?0:1;
-  lampLights[0].intensity*=1.7;lampLights[0].distance=12;lampLights[2].position.copy(R.L(3.7,1.1,-1.3));lampLights[2].intensity=1.25*f;lampLights[2].distance=8;if(!OPN.green){lampLights[1].intensity=.85}}}
+  lampLights[0].intensity*=1.7;lampLights[0].distance=12;lampLights[2].position.copy(R.L(R.W-.8,1.1,-1.3));lampLights[2].intensity=1.25*f;lampLights[2].distance=8;if(!OPN.green){lampLights[1].intensity=.85}}}
 function atcDress(R){const g=R.g;
   g.traverse(o=>{if(!o.isMesh)return;const gt=o.geometry&&o.geometry.type;
     if(gt==='ConeGeometry'&&o.rotation.x===Math.PI&&o.position.y>R.H-.7)o.visible=false;
