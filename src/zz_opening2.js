@@ -178,8 +178,8 @@ function shdTick(S,dt){if(!S)return;S.t+=dt;S.a=lerp(S.a,S.aT,Math.min(1,dt*1.6)
   if(S.dead)S.dt2=(S.dt2||0)+dt*.9;
   const ey=SMK_EYE[S.shape]||SMK_EYE.mass;for(const e of S.eyes){e.position.lerp(V3(ey[0]*e.userData.sx,ey[1],ey[2]),Math.min(1,dt*4));const fl=.85+Math.random()*.3;e.material.opacity=S.a*fl*(S.dead?0:1);e.scale.setScalar(.26*fl)}
   S.g.scale.setScalar(S.sc);
-  if(!S.dead&&S.a>.2&&Math.random()<.7){const p=S.P[(Math.random()*S.P.length)|0];const wp=p.s.position.clone().multiplyScalar(S.sc).applyQuaternion(S.g.quaternion).add(S.g.position);
-    SM.emit(wp,{c0:0x0c0814,c1:0x020104,s0:.5*S.sc,s1:1.6*S.sc,life:1.3,a:.55*S.a,up:.6,speed:.4});if(Math.random()<.15)SP.emit(wp,{n:1,c0:0xa060ff,c1:0x300860,speed:.4,life:.6,s0:.08,s1:.01})}}
+  if(!S.dead&&S.a>.2&&Math.random()<(OPN.street?.7:.22)){const p=S.P[(Math.random()*S.P.length)|0];const wp=p.s.position.clone().multiplyScalar(S.sc).applyQuaternion(S.g.quaternion).add(S.g.position);
+    SM.emit(wp,{c0:0x0c0814,c1:0x020104,s0:.4*S.sc,s1:(OPN.street?1.6:.9)*S.sc,life:OPN.street?1.3:.8,a:(OPN.street?.55:.3)*S.a,up:.6,speed:.4});if(Math.random()<.15)SP.emit(wp,{n:1,c0:0xa060ff,c1:0x300860,speed:.4,life:.6,s0:.08,s1:.01})}}
 function shdFace(S,p){const d=V3(p.x-S.g.position.x,0,p.z-S.g.position.z);if(d.lengthSq()>.01)S.g.rotation.y=lerpAngle(S.g.rotation.y,Math.atan2(d.x,d.z),.15)}
 function shdBurst(S){S.dead=1;S.t=0;S.dt2=0;for(const p of S.P){p.v=p.s.position.clone().sub(V3(0,1.3,0)).normalize().multiplyScalar(rand(2,5)).add(V3(0,rand(0,2),0))}}
 {const _mt=muTick;muTick=function(dt){_mt(dt);if(SMK.S)try{shdTick(SMK.S,dt)}catch(x){console.warn('shd',x);shdOff()}}}
@@ -190,7 +190,7 @@ function opnKnock(from,str){const d=V3(P.pos.x-from.x,0,P.pos.z-from.z);if(d.len
 function opnEscTick(dt){const S=SMK.S;if(!OPN.esc||!S||S.dead)return;
   if(OPN.kb){const k=OPN.kb;k.t-=dt;P.pos.addScaledVector(k.v,dt);k.v.multiplyScalar(1-dt*6);if(k.t<=0)OPN.kb=null}
   if(CS.active)return;const tp=P.pos.clone();shdFace(S,tp);const d=Math.hypot(tp.x-S.g.position.x,tp.z-S.g.position.z);OPN.escCD=(OPN.escCD||0)-dt;
-  const sp=OPN.street?(d>9?3.4:1.9):1.25,keep=OPN.street?2.6:1.25;if(d>keep){const v=V3(tp.x-S.g.position.x,0,tp.z-S.g.position.z).normalize();S.g.position.addScaledVector(v,sp*dt*Math.min(1,(d-keep)))}
+  const sp=OPN.street?(d>9?3.4:1.9):1.1,keep=OPN.street?2.8:2.3;if(d>keep){const v=V3(tp.x-S.g.position.x,0,tp.z-S.g.position.z).normalize();S.g.position.addScaledVector(v,sp*dt*Math.min(1,(d-keep)))}
   if(OPN.street){const gy=groundAt(S.g.position.x,S.g.position.z,S.g.position.y+3);S.g.position.y=lerp(S.g.position.y,gy+Math.sin(S.t*1.3)*.15,Math.min(1,dt*3))}
   if(d<keep+.35&&OPN.escCD<=0){OPN.escCD=2.6;shdShape(S,'claw');S.mt=1.2;opnKnock(S.g.position,OPN.street?6:4.5)}}
 {const _mt=muTick;muTick=function(dt){_mt(dt);try{opnEscTick(dt)}catch(x){console.warn('esc',x)}}}
@@ -214,27 +214,27 @@ function opnEscape(next){if(OPN.ab)return;const R=OPN.R;if(!R){opnMemoryOld(next
     {dur:3.4,fov:40,cut:true,cam:k=>({pos:eye.clone(),look:R.L(.77,1.3,3.6).lerp(S.g.position.clone().add(V3(0,1.6*S.sc,0)),Math.min(1,k*1.4))}),onStart:()=>{try{sx('heart',.5)}catch(x){}},update:(dt,k)=>{shdFace(S,eye);if(k>.55)shdShape(S,'maw')}},
     /* the doors burst open and she tumbles out with her light */
     {dur:1.9,fov:46,cut:true,cam:k=>({pos:R.L(1.9,1.25,-1.2+k*.2),look:R.L(.6,.8,-2.9)}),onStart:()=>{OPN.door=1.45;OPN.doorL=1.45;try{sx('oedoor',.9)}catch(x){}P.shake=.6;
-        W.g.visible=true;opnSetChild(true);P.pos.copy(R.L(.6,0,-2.65));P.face=0;yaw=Math.PI;OPN.lightAt=null;S.auto=1;S.mt=.6;try{W.a.fire('Idle_No_Loop',.8)}catch(x){}}},
+        W.g.visible=true;opnSetChild(true);P.pos.copy(R.L(.3,0,-2.5));P.face=-Math.PI/2;yaw=P.face+Math.PI;OPN.lightAt=null;S.auto=1;S.mt=.6;try{W.a.fire('Idle_No_Loop',.8)}catch(x){}}},
     {who:'@',text:'Go away! Leave me alone!',cam:()=>({pos:headOf(P.pos,.95).add(V3(1.2,.05,1.1)),look:headOf(P.pos,.5)}),update:()=>shdFace(S,P.pos)}
   ],()=>{if(OPN.ab)return;opnHint('Run to the stairs',()=>P.pos.distanceTo(R.door3?R.door3.at:R.L(-2.9,0,-3.3))<1.35,()=>opnStairs(next));
     try{x5Hint(isTouch?'Run to the stairs':'Run to the stairs|WASD or arrows · the door left of the wardrobe')}catch(x){}})}
 
 function opnStreetSpot(){let b=null;try{for(const o of PM.bld)if(Math.abs(o.x-OPN_F.x)<.05&&Math.abs(o.z-OPN_F.z)<.05){b=o;break}}catch(x){}
-  const fz=b?b.z+b.d/2:OPN_F.z+5.5;const z=Math.min(fz+3,-(RIVER+1.2));const p=V3(OPN_F.x+1.2,0,z);p.y=groundAt(p.x,p.z,999);return{p,fz,bw:b?b.w:9}}
+  const fz=b?b.z+b.d/2:OPN_F.z+5.5;const z=Math.min(fz+3.4,-(RIVER+1.2));const p=V3(OPN_F.x+1.2,0,z);p.y=groundAt(p.x,p.z,999);return{p,fz,bw:b?b.w:9}}
 function opnStairs(next){if(OPN.ab)return;const R=OPN.R,S=SMK.S,dr=R.door3;
   playCutscene([
     {dur:1.6,fov:50,cut:true,cam:k=>({pos:R.L(-1.2,1.6,-.6),look:R.L(-2.9,1.1,-3.9)}),onStart:()=>{if(dr)OPN.d3=1;try{sx('oedoor',.8)}catch(x){}try{sx('oesteps',.9)}catch(x){}P.face=Math.PI;
         const a=P.pos.clone(),b=R.L(-2.9,0,-3.6);OPN.walk={a,b,t:0}},update:(dt,k)=>{if(OPN.walk){P.pos.copy(OPN.walk.a.clone().lerp(OPN.walk.b,Math.min(1,k*1.2)))}if(k>.62)opnBlack(true,.35)}}
   ],()=>{if(OPN.ab)return;OPN.walk=null;opnStreet(next)})}
 function opnStreet(next){const R=OPN.R,S=SMK.S;const sp=opnStreetSpot();const st=sp.p;OPN.street=1;OPN.lit=0;try{opnLightsOff()}catch(x){}OPN.look=1;OPN.lit=0;
-  P.pos.copy(st);P.vy=0;P.onGround=true;P.face=0;yaw=Math.PI;camDist=5.4;OPN.door=0;OPN.doorL=null;try{sxStop('ofatticL',.5)}catch(x){}
+  P.pos.copy(st);P.vy=0;P.onGround=true;P.face=Math.PI/2;yaw=P.face+Math.PI;camDist=5.4;OPN.door=0;OPN.doorL=null;try{sxStop('ofatticL',.5)}catch(x){}
   const win=V3(OPN_F.x+.6,R?R.fy+1.6:st.y+12,R?OPN_F.z+R.D:sp.fz);S.g.position.copy(win);S.sc=.6;S.auto=0;shdShape(S,'mass');
-  const from=V3(st.x+3.4,st.y+1.1,st.z+5.6);
+  const from=V3(st.x-2.2,st.y+1.2,st.z+5.4);
   playCutscene([
     /* the street door bangs open, she runs out, the smoke pours down the facade after her */
     {dur:3.6,fov:52,cut:true,snap:true,cam:k=>({pos:from.clone().add(V3(-k*.8,k*.3,0)),look:lerpV(st.clone().add(V3(0,1,0)),S.g.position.clone().add(V3(0,1.2*S.sc,0)),Math.min(1,k*.9))}),
-      onStart:()=>{opnBlack(false,.35);try{sx('oedoor',1)}catch(x){}try{sx('ofrise',.7)}catch(x){}OPN.flee={a:st.clone().add(V3(0,0,-1.5)),b:st.clone()}},
-      update:(dt,k)=>{if(OPN.flee)P.pos.copy(OPN.flee.a.clone().lerp(OPN.flee.b,Math.min(1,k*1.6)));const tg=st.clone().add(V3(.4,0,4.6));tg.y=groundAt(tg.x,tg.z,tg.y+5);
+      onStart:()=>{opnBlack(false,.35);try{sx('oedoor',1)}catch(x){}try{sx('ofrise',.7)}catch(x){}OPN.flee={a:st.clone().add(V3(-.4,0,-1.6)),b:st.clone()}},
+      update:(dt,k)=>{if(OPN.flee)P.pos.copy(OPN.flee.a.clone().lerp(OPN.flee.b,Math.min(1,k*1.6)));const tg=st.clone().add(V3(5.2,0,.6));tg.y=groundAt(tg.x,tg.z,tg.y+5);
         S.g.position.lerp(tg,Math.min(1,dt*1.5*k));S.sc=lerp(S.sc,1.9,Math.min(1,dt*1.2));shdFace(S,P.pos);if(k>.5)shdShape(S,'maw');
         for(let i=0;i<2;i++)SM.emit(win.clone().add(V3(rand(-1,1),-k*R.fy*.6,rand(-.3,.5))),{c0:0x0a0612,c1:0x010102,s0:.8,s1:2.4,life:1.6,a:.6*(1-k),speed:.6})}},
   ],()=>{if(OPN.ab)return;OPN.flee=null;S.auto=1;opnThrowHint(next)})}
