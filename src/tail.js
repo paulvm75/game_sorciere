@@ -217,7 +217,7 @@ function bossIntro(e){const def=e.def;e.invuln=true;faceBoss(e);P.flying=false;P
   const done=()=>{e.invuln=false;$('boss').classList.remove('hidden');toast(def.final?'The final battle begins':'Defeat it to move on',def.name,true);musicT=0};
   sfx.bossIn();P.shake=.6;
   const lines={
-    kitsune:[['Hakuko','A little witch with a stick, wandering my streets. How charming.',0],['@','Take off the mask. Let\'s see who\'s hiding under there.',1],['Hakuko','No one has seen my face and lived.',0]],
+    kitsune:[['Hakuko','Back for your grandmother\'s page, little witch? You grew claws fast.',0],['@','Give it back. That\'s her handwriting.',1],['Hakuko','Then take it from my cold paws.',0]],
     beast:[['@','That\'s not a fox. That\'s a nightmare with nine tails.',1],['The Nine-Tails','YOU KILLED MY LITTLE SISTER, WITCH. NINE TAILS. NINE FIRES. ONE OF YOU.',0],['@','I\'ve always liked a bonfire.',1]],
     giant:[['Hrímgar','Little flame. I froze this river when your city was still a swamp.',0],['@','Then you\'ve never met a witch from Paris.',1],['Hrímgar','Come. Let the winter take you.',0]]}[e.type]||BOSS_LINES[e.type]||[];
   const shots=[{dur:e.type==='giant'?4:3,cam:e.type==='giant'?(k)=>{const d=V3(P.pos.x-boss.x,0,P.pos.z-boss.z).normalize();return{pos:headOf(boss,1.5+k*3).addScaledVector(d,16),look:headOf(boss,lerp(2,H*.85,k))}}:orbitShot(boss,H*1.6+3,H*.4,e.m.g.rotation.y-.9,e.m.g.rotation.y+.4,H*.6),

@@ -175,7 +175,7 @@ function doJump(){if(!started||paused||!P.alive||CS.active)return;
   if(P.swim){const fx=Math.sin(P.face),fz=Math.cos(P.face);for(let d=1.5;d<8;d+=.5){const x=P.pos.x+fx*d,z=P.pos.z+fz*d;const t=gType(x,z);if(t!==2&&t!==7&&t!==0){const y=groundAt(x,z);P.climb={x0:P.pos.x,z0:P.pos.z,y0:P.pos.y,x1:x+fx*.8,z1:z+fz*.8,y1:y,t:0,d:.85};P.swim=false;sfx.jump();SP.emit(V3(P.pos.x,P.pos.y+1,P.pos.z),{n:18,c0:0xe8f4ff,c1:0x6a8aa8,s0:.5,s1:.1,life:.8,up:3,speed:4});return}}P.vy=4;return}
   if(P.onGround){P.vy=11.5;P.onGround=false;sfx.jump();SP.emit(V3(P.pos.x,P.pos.y+.2,P.pos.z),{n:12,c0:0xd0c0ff,c1:0x402080,speed:3,flat:true,life:.5});return}
   if(P.flying){P.flying=false;P.glide=true;return}
-  if(P.level<4&&MODE!=='open'){if(!P.flyTold){P.flyTold=true;toast('Flying unlocks at level 4')}return}
+  
   if(P.flyMeter<1.2){toast('Your broom needs to rest');return}
   P.flying=true;P.flyT=Math.min(flyMax(),P.flyMeter);P.flyMeter-=P.flyT;P.boostT=MODE==='open'||CH2.boost?Math.max(P.boostT||0,2.5):0;P.vy=Math.max(P.vy,7);sfx.fly();runeFlash(P.pos,0xb58cff,4,.6);
   SP.emit(V3(P.pos.x,P.pos.y+1,P.pos.z),{n:40,c0:0xffffff,c1:0x7a40ff,speed:6,life:.7})}
