@@ -73,15 +73,15 @@ function opnLook(on){try{if(on&&!OLK.on){OLK.on=1;OLK.b={pr:renderer.getPixelRat
     else if(!on&&OLK.on){OLK.on=0;const b=OLK.b;hemi.intensity=b.hi;hemi.color.setHex(b.hc);hemi.groundColor.setHex(b.hg);moonLight.intensity=b.moon;if(bloomPass&&b.bloom!=null)bloomPass.strength=b.bloom;
       if(gradePass){const u=gradePass.uniforms;u.uLift.value=b.lift;u.uSat.value=b.sat;u.uSharp.value=b.sharp}if(renderer.getPixelRatio()!==b.pr){renderer.setPixelRatio(b.pr);resize()}}}catch(x){console.warn('opnLook',x)}}
 {const _mt=muTick;muTick=function(dt){_mt(dt);const want=!!(OPN.look&&OPN.R&&MODE!=='open');if(want!==!!OLK.on)opnLook(want);
-  if(OLK.on){const b=OLK.b,dk=OPN.dark&&!OPN.street?.55:1;hemi.color.setHex(OPN.street?0x9aa0d8:0xffd6ac);hemi.groundColor.setHex(OPN.street?0x302838:0x4a2c1c);hemi.intensity=(OPN.street?1.05:1.35)*dk;moonLight.intensity=b.moon*(OPN.street?1.25:.8);
-    if(bloomPass)bloomPass.strength=Math.max(b.bloom||0,.55);if(gradePass){const u=gradePass.uniforms;u.uLift.value=(b.lift||0)+.03;u.uSat.value=Math.max(b.sat||1,1.14);u.uSharp.value=Math.max(b.sharp||0,.38)}}}}
+  if(OLK.on){const b=OLK.b,dk=OPN.dark&&!OPN.street?.55:1;hemi.color.setHex(OPN.street?0x9aa0d8:0xffd6ac);hemi.groundColor.setHex(OPN.street?0x302838:0x4a2c1c);hemi.intensity=(OPN.street?1.0:1.0)*dk;moonLight.intensity=b.moon*(OPN.street?1.25:.8);
+    if(bloomPass)bloomPass.strength=Math.min(b.bloom||0,.35);if(gradePass){const u=gradePass.uniforms;u.uLift.value=(b.lift||0)+.02;u.uSat.value=Math.max(b.sat||1,1.14);u.uSharp.value=Math.max(b.sharp||0,.38)}}}}
 /* warm light that travels with the little light, and a brighter room */
 {const _l=opnLights;opnLights=function(dt){_l.apply(this,arguments);const R=OPN.R;if(!R||!OPN.lit)return;
-  if(!OPN.dark){lampLights[0].intensity*=1.25;lampLights[0].distance=14}
+  if(!OPN.dark){lampLights[0].intensity*=.9;lampLights[0].distance=14}
   if(OPN.light&&!(OPN.purple>0)){infernoLight.position.copy(OPN.light.position).add(V3(0,.15,0));infernoLight.color.setHex(0xffc27a);infernoLight.distance=7;infernoLight.intensity=(OPN.orbBoost||0)+(OPN.dark?1.6:.9)}}}
 
 /* ================= real clocks: brass and walnut bezels, enamel dials, spade hands, two pendulums ================= */
-function clkFace(style){return canvasTex(512,512,x=>{const c=256,bg={ivory:['#fdf6e4','#e6d6b2'],black:['#2a2632','#0f0d14'],enamel:['#fbf8f0','#e2d9c6'],gold:['#f6e6b8','#caa458']}[style]||['#fdf6e4','#e6d6b2'];
+function clkFace(style){return canvasTex(512,512,x=>{const c=256,bg={ivory:['#e9dcbc','#b99e6e'],black:['#2a2632','#0f0d14'],enamel:['#e6e0d2','#b4a88e'],gold:['#dcc48a','#9a7a3a']}[style]||['#e9dcbc','#b99e6e'];
   const g=x.createRadialGradient(c,c*.8,20,c,c,c);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);x.fillStyle=g;x.beginPath();x.arc(c,c,c-1,0,7);x.fill();
   const ink=style==='black'?'#e6c67a':'#1e150c';x.strokeStyle=ink;x.fillStyle=ink;x.lineWidth=3;x.beginPath();x.arc(c,c,c-30,0,7);x.stroke();x.lineWidth=1.6;x.beginPath();x.arc(c,c,c-56,0,7);x.stroke();x.beginPath();x.arc(c,c,c-120,0,7);x.stroke();
   for(let i=0;i<60;i++){const a=i/60*Math.PI*2,r0=c-30,r1=i%5?c-44:c-56;x.lineWidth=i%5?2:5;x.beginPath();x.moveTo(c+Math.sin(a)*r0,c-Math.cos(a)*r0);x.lineTo(c+Math.sin(a)*r1,c-Math.cos(a)*r1);x.stroke()}
@@ -111,13 +111,13 @@ function clkBuild(R,kind,r,style,frame){const cg=new THREE.Group();const brass=s
     const gl=new THREE.Mesh(new THREE.PlaneGeometry(cw*.82,ch*.66),new THREE.MeshStandardMaterial({color:0xddeeff,transparent:true,opacity:.1,roughness:.05,metalness:.3,depthWrite:false}));gl.position.set(0,-ch*.48+r*1.45,.2);cg.add(gl)}
   const zf=kind==='reg'?.17:0;const bz=new THREE.Mesh(new THREE.LatheGeometry(prof,48),bez);bz.rotation.x=Math.PI/2;bz.position.z=zf;cg.add(bz);
   const back=new THREE.Mesh(new THREE.CylinderGeometry(r+.02,r+.03,.04,40),bez);back.rotation.x=Math.PI/2;back.position.z=zf+.02;cg.add(back);
-  const fc=new THREE.Mesh(new THREE.CircleGeometry(r,48),std({map:clkFace(style),roughness:.55}));fc.position.z=zf+.045;cg.add(fc);
+  const fc=new THREE.Mesh(new THREE.CircleGeometry(r,48),std({map:clkFace(style),roughness:.75,color:0xcfc2a8}));fc.position.z=zf+.045;cg.add(fc);
   const hc=style==='black'?0xe0be6a:0x141010;const hp=(len,w,tip,z)=>{const p=new THREE.Group();p.position.z=zf+z;p.add(clkHand(len,w,hc,tip));cg.add(p);return p};
   const hh=hp(r*.52,r*.07,1,.05),mm=hp(r*.8,r*.05,1,.055);const ss=new THREE.Group();ss.position.z=zf+.06;const sh=new THREE.Mesh(new THREE.BoxGeometry(r*.012+.002,r*.92,.002),std({color:0xa01818,roughness:.4}));sh.position.y=r*.32;ss.add(sh);
   const cw2=new THREE.Mesh(new THREE.CircleGeometry(r*.05,12),std({color:0xa01818}));cw2.position.y=-r*.12;ss.add(cw2);cg.add(ss);
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(r*.045,r*.05,.02,16),brass);cap.rotation.x=Math.PI/2;cap.position.z=zf+.065;cg.add(cap);
-  const gl=new THREE.Mesh(new THREE.SphereGeometry(r*2.2,32,8,0,Math.PI*2,0,.47),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.1,roughness:.04,metalness:.4,depthWrite:false}));gl.rotation.x=Math.PI/2;gl.position.z=zf+.074-r*2.2*Math.cos(.47);cg.add(gl);
-  const gt=new THREE.Mesh(new THREE.CircleGeometry(r*.98,32),new THREE.MeshBasicMaterial({map:CLKGLINT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));gt.position.z=zf+.078;cg.add(gt);
+  const gl=new THREE.Mesh(new THREE.SphereGeometry(r*2.2,32,8,0,Math.PI*2,0,.47),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.05,roughness:.08,metalness:.2,depthWrite:false}));gl.rotation.x=Math.PI/2;gl.position.z=zf+.074-r*2.2*Math.cos(.47);cg.add(gl);
+  const gt=new THREE.Mesh(new THREE.CircleGeometry(r*.98,32),new THREE.MeshBasicMaterial({map:CLKGLINT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.14}));gt.position.z=zf+.078;cg.add(gt);
   hh.rotation.z=-rand(0,6.28);mm.rotation.z=-rand(0,6.28);ss.rotation.z=-rand(0,6.28);
   cg.traverse(o=>{if(o.isMesh&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}});return{g:cg,h:hh,m:mm,s:ss}}
 function opnClocksHQ(R){if(R.hqClk)return;R.hqClk=1;const W=R.W;
@@ -281,3 +281,12 @@ const opnMemoryOld=opnMemory;opnMemory=function(next){try{opnEscape(next)}catch(
 {const _c=opnCold;opnCold=function(next){OPN.look=1;OPN.d3=0;try{sxLoop('ofatticL','ofattic',.32,{fade:2.5})}catch(x){}fhqPrefetch();return _c.apply(this,arguments)}}
 {const _s=opnStop;opnStop=function(next){try{sxStop('ofatticL',2.5)}catch(x){}return _s.apply(this,arguments)}}
 {const _pi=playIntro;playIntro=function(){sfx3Pre();return _pi.apply(this,arguments)}}
+
+/* the wood reads warm, not black: a faint bounce glow on walls, floor and beams, and the cream outfits do not blow out */
+{const _s=atcSurf;atcSurf=function(R,P){const r=_s.apply(this,arguments);try{const M=R.mats;for(const[m,c,e]of[[M.wallM,0xfff0dc,0x24140a],[M.floorM,0xf0d4b4,0x1a0e06],[M.woodM,0xd8a880,0x140a04],[M.darkW,0x9a7058,0x0e0703]]){if(!m)continue;m.color.setHex(c);m.emissive=new THREE.Color(e);m.needsUpdate=true}}catch(x){}return r}}
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);for(const a of[OPN.gran&&OPN.gran.g,OPN.child?W.g:null]){if(!a)continue;
+  a.traverse(o=>{if(o.isMesh&&o.visible&&o.material&&o.material.map&&!o.userData.tamed){o.userData.tamed=1;const m=o.material;if(m.color)m.color.multiplyScalar(.8);if('roughness'in m)m.roughness=Math.max(m.roughness,.7);if('metalness'in m)m.metalness=0}})}return r}}
+/* no blown-out props: matte the shelves and frames, a darker felt hat, a softer moon through the window */
+{const _p=atcPut;atcPut=function(R,obj){const w=_p.apply(this,arguments);try{if(w)w.traverse(m=>{if(m.isMesh&&m.material){const mm=m.material;if(mm.metalness>.35&&!/brass|gold|metal|clock|lamp|candle/i.test((m.name||'')+(mm.name||'')))mm.metalness=.1;if(mm.emissive&&!/lamp|candle|flame/i.test((m.name||'')+(mm.name||'')))mm.emissive.setHex(0);if(mm.envMapIntensity>.3)mm.envMapIntensity=.3}})}catch(x){}return w}}
+{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R&&R.hat){R.hat.traverse(o=>{if(o.isMesh&&o.material&&o.material.color.getHex()===0x2a1838){o.material=o.material.clone();o.material.color.setHex(0x1a1020);o.material.roughness=.95}});R.hat.scale.setScalar(.78);R.hat.rotation.x=-.5}return R}}
+{const _l=opnLights;opnLights=function(dt){_l.apply(this,arguments);if(OPN.R&&OPN.lit&&!OPN.green){lampLights[1].color.setHex(0x9fb0ff);lampLights[1].intensity=.45}}}
