@@ -16786,7 +16786,7 @@ function opnThrow(strong,done){const S=SMK.S,L=OPN.light;if(!S||!L){done&&done()
 function opnEscape(next){if(OPN.ab)return;const R=OPN.R;if(!R){opnMemoryOld(next);return}OPN.esc=1;OPN.tries=0;
   try{sxStop('opnRumble',.4)}catch(x){}
   const S=shdMake(1.25);S.g.position.copy(R.L(.78,0,1.6));S.a=0;S.aT=1;S.auto=0;shdShape(S,'wraith');try{sxLoop('opnShd','oesmoke',.55,{fade:2})}catch(x){}
-  const eye=R.L(.6,1.05,-3.45);OPN.lightAt=R.L(.6,.78,-3.12);
+  const eye=R.L(.6,1.05,-3.45);OPN.lightAt=R.L(.6,.78,-3.12);if(!OPN.light){const L=glowSprite(0xfff0c8,.1,1);L.position.copy(OPN.lightAt);scene.add(L);OPN.light=L}
   playCutscene([
     /* through the crack: the smoke does not leave with the Crown. It gathers, and two eyes open */
     {dur:3.4,fov:40,cut:true,cam:k=>({pos:eye.clone(),look:R.L(.77,1.3,3.6).lerp(S.g.position.clone().add(V3(0,1.6*S.sc,0)),Math.min(1,k*1.4))}),onStart:()=>{try{sx('heart',.5)}catch(x){}},update:(dt,k)=>{shdFace(S,eye);if(k>.55)shdShape(S,'maw')}},
