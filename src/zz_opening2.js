@@ -207,11 +207,11 @@ function opnThrow(strong,done){const S=SMK.S,L=OPN.light;if(!S||!L){done&&done()
 
 function opnEscape(next){if(OPN.ab)return;const R=OPN.R;if(!R){opnMemoryOld(next);return}OPN.esc=1;OPN.tries=0;
   try{sxStop('opnRumble',.4)}catch(x){}
-  const S=shdMake(1);S.g.position.copy(R.L(1.3,0,2.5));S.a=0;S.aT=1;S.auto=0;shdShape(S,'wraith');try{sxLoop('opnShd','oesmoke',.55,{fade:2})}catch(x){}
+  const S=shdMake(1.25);S.g.position.copy(R.L(.78,0,1.6));S.a=0;S.aT=1;S.auto=0;shdShape(S,'wraith');try{sxLoop('opnShd','oesmoke',.55,{fade:2})}catch(x){}
   const eye=R.L(.6,1.05,-3.45);OPN.lightAt=R.L(.6,.78,-3.12);
   playCutscene([
     /* through the crack: the smoke does not leave with the Crown. It gathers, and two eyes open */
-    {dur:3.4,fov:40,cut:true,cam:k=>({pos:eye.clone(),look:R.L(.77,1.3,3.6).lerp(S.g.position.clone().add(V3(0,1.7,0)),Math.min(1,k*1.4))}),onStart:()=>{try{sx('heart',.5)}catch(x){}},update:(dt,k)=>{shdFace(S,eye);if(k>.55)shdShape(S,'maw')}},
+    {dur:3.4,fov:40,cut:true,cam:k=>({pos:eye.clone(),look:R.L(.77,1.3,3.6).lerp(S.g.position.clone().add(V3(0,1.6*S.sc,0)),Math.min(1,k*1.4))}),onStart:()=>{try{sx('heart',.5)}catch(x){}},update:(dt,k)=>{shdFace(S,eye);if(k>.55)shdShape(S,'maw')}},
     /* the doors burst open and she tumbles out with her light */
     {dur:1.9,fov:46,cut:true,cam:k=>({pos:R.L(1.9,1.25,-1.2+k*.2),look:R.L(.6,.8,-2.9)}),onStart:()=>{OPN.door=1.45;OPN.doorL=1.45;try{sx('oedoor',.9)}catch(x){}P.shake=.6;
         W.g.visible=true;opnSetChild(true);P.pos.copy(R.L(.6,0,-2.65));P.face=0;yaw=Math.PI;OPN.lightAt=null;S.auto=1;S.mt=.6;try{W.a.fire('Idle_No_Loop',.8)}catch(x){}}},
