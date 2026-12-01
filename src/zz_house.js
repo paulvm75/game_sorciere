@@ -81,3 +81,10 @@ opnPickHome=function(){OPN_F.x=HOUSE.x;OPN_F.z=HOUSE.front-.9-4;return null};
     houseBuild(R)}catch(x){console.warn('house',x)}return R}}
 /* the street door is the carriage door of the house */
 opnStreetSpot=function(){const p=V3(HOUSE.x+1.2,0,HOUSE.front+3.2);p.y=groundAt(p.x,p.z,4);return{p,fz:HOUSE.front,bw:13}};
+/* anything else that pokes into the house (a mansard from the row behind, a neighbour's dormer): hide every instance whose box overlaps the mansard */
+function houseHideOverlap(R){const ow=R.W+.75,x0=OPN_F.x-ow+.3,x1=OPN_F.x+ow-.3,z0=OPN_F.z-(R.D+.75)+.3,z1=OPN_F.z+R.D+.9-.3,y0=R.fy-1.5,y1=R.fy+R.H+3;
+  const m4=new THREE.Matrix4(),bb=new THREE.Box3(),Z=new THREE.Matrix4().makeScale(0,0,0);let n=0;
+  scene.traverse(o=>{if(!o.isInstancedMesh||o.parent===R.g||(R.house&&o.parent===R.house))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();let ch=0;
+    for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);if(m4.elements[0]===0&&m4.elements[5]===0)continue;bb.copy(o.geometry.boundingBox).applyMatrix4(m4).applyMatrix4(o.matrixWorld);
+      if(bb.max.x>x0&&bb.min.x<x1&&bb.max.z>z0&&bb.min.z<z1&&bb.max.y>y0&&bb.min.y<y1){o.setMatrixAt(i,Z);ch=1;n++}}if(ch)o.instanceMatrix.needsUpdate=true});return n}
+{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R&&R.house){try{houseHideOverlap(R)}catch(x){console.warn('hide',x)}}return R}}
