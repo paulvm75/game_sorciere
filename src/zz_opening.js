@@ -213,7 +213,7 @@ function opnStop(next){const R=OPN.R,G=OPN.gran;const pc=V3(OPN_F.x-6,-2.3,4);OP
   ],()=>{OPN.door=1.25;try{sx('ocreak',.8)}catch(x){}OPN.wind=.5;P.shake=.4;opnHint('Hide in the wardrobe',()=>P.pos.distanceTo(R.wardFront)<1.5,()=>opnCloset(next));try{sxLoop('opnRumble','wind',.5,{fade:1})}catch(x){}
     OPN.panic=setInterval(()=>{if(!OPN.R)return clearInterval(OPN.panic);P.shake=Math.max(P.shake||0,.25);if(OPN.fig)OPN.fig.tick(.1);SM.emit(R.L(rand(-.4,1.6),rand(1,2.6),3.8),{c0:0x0c1e22,c1:0x010304,s0:.6,s1:2.2,life:1.4,a:.5,speed:.6});if(Math.random()<.2)sx('thunder',.25)},100)})}
 /* inside the wardrobe: the whole fight through a crack between two doors */
-function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSetChild(false);OPN.child=0;W.g.visible=false;P.pos.copy(R.L(.6,-30,-3.4));OPN.lightAt=R.L(.6,.78,-3.12);OPN.door=.34;OPN.doorL=0;
+function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSetChild(false);OPN.child=0;W.g.visible=false;P.pos.copy(R.L(.6,-30,-3.4));OPN.lightAt=R.L(.6,.78,-3.12);OPN.door=.62;OPN.doorL=-.12;
   G.g.position.copy(R.L(.6,0,2.7));G.g.rotation.y=0;const hatP=()=>{try{const w=V3();G.head.getWorldPosition(w);return w.add(V3(0,.16,0))}catch(x){return headOf(G.g.position,1.62)}};const eye=R.L(.6,1.05,-3.45),tgt=R.L(.77,1.3,3.6);
   const slit=k=>({pos:eye.clone().add(V3(Math.sin(time*.7)*.01,Math.sin(time*1.1)*.006,0)),look:tgt.clone().add(V3(Math.sin(k*2)*.06,0,0))});
   const F=OPN.fig;if(F){F.g.position.set(R.L(.6,0,0).x,R.fy+1.8,R.L(0,0,9.5).z);F.g.scale.setScalar(3.4);F.set('king')}

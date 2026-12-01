@@ -4,15 +4,16 @@
    ground floor ("Horlogerie"), a stone balcony along the top floor, and a zinc mansard roof that actually contains the flat.
    The two small buildings that stood there are removed (facade, roof, balconies, shops, colliders). */
 const HOUSE={x:-55.7,front:-39.1,hf:15.6,on:0};
-function houseHide(x0,x1,z0,z1){/* merged facades: collapse the host buildings' vertices underground (they lie fully inside the rect) */
+function houseHide(x0,x1,z0,z1){/* every building whose footprint touches the house goes, whole: facade vertices, roof pieces, colliders */
+  const hits=[];for(const o of PM.bld||[]){const c=Math.cos(o.r||0),s=Math.sin(o.r||0),ex=Math.abs(c)*o.w/2+Math.abs(s)*o.d/2,ez=Math.abs(s)*o.w/2+Math.abs(c)*o.d/2;if(o.x+ex>x0&&o.x-ex<x1&&o.z+ez>z0&&o.z-ez<z1)hits.push(o)}
+  const inside=(x,z,m)=>{for(const o of hits){const dx=x-o.x,dz=z-o.z,c=Math.cos(o.r||0),s=Math.sin(o.r||0);const u=dx*c-dz*s,w=dx*s+dz*c;if(Math.abs(u)<o.w/2+m&&Math.abs(w)<o.d/2+m)return o}return null};
   const fm=new Set(facadeMats||[]);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!fm.has(o.material))return;const p=o.geometry.attributes.position;if(!p)return;let ch=0;
-    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(x>x0&&x<x1&&z>z0&&z<z1){p.setXYZ(i,(x0+x1)/2,-60,(z0+z1)/2);ch=1}}if(ch){p.needsUpdate=true;o.geometry.computeBoundingSphere()}});
-  /* instanced pieces (roofs, cornices, balconies, shops, awnings, dormers, chimneys) whose centre is in the rect */
+    for(let i=0;i<p.count;i++){const b=inside(p.getX(i),p.getZ(i),.45);if(b){p.setXYZ(i,b.x,-60,b.z);ch=1}}if(ch){p.needsUpdate=true;o.geometry.computeBoundingSphere()}});
   const m4=new THREE.Matrix4(),pp=V3(),q=new THREE.Quaternion(),sc=V3(),Z=new THREE.Matrix4().makeScale(0,0,0);
-  scene.traverse(o=>{if(!o.isInstancedMesh)return;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);m4.decompose(pp,q,sc);if(sc.x===0&&sc.y===0)continue;o.localToWorld(pp);if(pp.x>x0-.3&&pp.x<x1+.3&&pp.z>z0-.3&&pp.y>-1&&(pp.z<z1+.4||(pp.z<z1+1.7&&pp.y>2&&pp.y<6))){o.setMatrixAt(i,Z);ch=1}}if(ch)o.instanceMatrix.needsUpdate=true});
-  /* their colliders */
-  for(let i=boxes.length-1;i>=0;i--){const b=boxes[i];if(b.opn||b.house)continue;if(b.x1>x0+.2&&b.x0<x1-.2&&b.z1>z0+.2&&b.z0<z1-.2&&b.h>3){boxes.splice(i,1);try{const j=camWalls.indexOf(b);if(j>=0)camWalls.splice(j,1)}catch(x){}}}
-  try{PM.hashN=-1}catch(x){}}
+  scene.traverse(o=>{if(!o.isInstancedMesh)return;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);m4.decompose(pp,q,sc);if(sc.x===0&&sc.y===0)continue;o.localToWorld(pp);if(pp.y<-1)continue;
+    const inRect=pp.x>x0-.3&&pp.x<x1+.3&&pp.z>z0-.3&&(pp.z<z1+.4||(pp.z<z1+1.7&&pp.y>2&&pp.y<6));if(inRect||inside(pp.x,pp.z,1.3)){o.setMatrixAt(i,Z);ch=1}}if(ch)o.instanceMatrix.needsUpdate=true});
+  for(let i=boxes.length-1;i>=0;i--){const b=boxes[i];if(b.opn||b.house)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(b.h>3&&((b.x1>x0+.2&&b.x0<x1-.2&&b.z1>z0+.2&&b.z0<z1-.2)||inside(cx,cz,.3))){boxes.splice(i,1);try{const j=camWalls.indexOf(b);if(j>=0)camWalls.splice(j,1)}catch(x){}}}
+  try{PM.hashN=-1}catch(x){}HOUSE.hidden=hits.length}
 /* facade textures, painted once */
 function houseFacadeTex(w,h,front){const W2=front?1024:768,H2=1024;return canvasTex(W2,H2,x=>{const sx=W2/w,sy=H2/h;
   const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#e4d6b8');g.addColorStop(1,'#cdbb98');x.fillStyle=g;x.fillRect(0,0,W2,H2);
