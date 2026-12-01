@@ -15926,7 +15926,7 @@ function opnClearRoofs(fy){const m4=new THREE.Matrix4(),p=V3(),q=new THREE.Quate
   scene.traverse(o=>{if(!o.isInstancedMesh)return;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);m4.decompose(p,q,sc);o.localToWorld(p);
       if(Math.abs(p.x-OPN_F.x)<6.5&&Math.abs(p.z-OPN_F.z)<5.4&&p.y>fy-2.2&&p.y<fy+9){o.setMatrixAt(i,Z);ch=1;n++}}if(ch)o.instanceMatrix.needsUpdate=true});return n}
 function opnRoom(){if(OPN.R)return OPN.R;opnPickHome();const g=new THREE.Group();let fy=0;for(const[dx,dz]of[[-4,-3.6],[4,-3.6],[-4,3.6],[4,3.6],[0,0]])fy=Math.max(fy,groundAt(OPN_F.x+dx,OPN_F.z+dz));fy+=.05;
-  let base=0;if(fy<4){base=1;fy=14.05}else opnClearRoofs(fy);g.position.set(OPN_F.x,fy,OPN_F.z);scene.add(g);const R={g,fy,W:5.4,D:4,H:3.3,clocks:[],pend:null,flames:[],box:[]};OPN.R=R;
+  let base=0;if(fy<4){base=1;fy=14.05}else opnClearRoofs(fy);g.position.set(OPN_F.x,fy,OPN_F.z);scene.add(g);const R={g,fy,W:6.1,D:4,H:3.3,clocks:[],pend:null,flames:[],box:[]};OPN.R=R;
   const L=(x,y,z)=>V3(OPN_F.x+x,fy+y,OPN_F.z+z);R.L=L;
   const B=(w,h,d,m,x,y,z,ry)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
   const tex=(w,h,f)=>{const t=canvasTex(w,h,f);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
@@ -16010,7 +16010,7 @@ function opnRoom(){if(OPN.R)return OPN.R;opnPickHome();const g=new THREE.Group()
   return R}
 function opnRoomOff(){const R=OPN.R;if(!R)return;for(const b of R.box){let i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);try{i=camWalls.indexOf(b);if(i>=0)camWalls.splice(i,1)}catch(x){}}scene.remove(R.g);OPN.R=null}
 /* the floor of the flat is flat, whatever the roof under it does */
-{const _ga=groundAt;groundAt=function(x,z,y){const R=OPN.R;if(R&&(y==null||y>R.fy-1.5)){const lx=x-OPN_F.x,lz=z-OPN_F.z;if(Math.abs(lx)<R.W+.25&&Math.abs(lz)<R.D+.25)return R.fy;if(Math.abs(lx-.6)<1.45&&lz>R.D&&lz<R.D+.82)return R.fy+.48}return _ga.apply(this,arguments)}}
+{const _ga=groundAt;groundAt=function(x,z,y){const R=OPN.R;if(R&&(y==null||y>R.fy-1.5)){const lx=x-OPN_F.x,lz=z-OPN_F.z;if(Math.abs(lx)<R.W+.25&&Math.abs(lz)<R.D+.25)return R.fy;if(Math.abs(lx)<R.W+.6&&lz>R.D&&lz<R.D+.86)return R.fy+.02}return _ga.apply(this,arguments)}}
 
 /* ---------- grandmother ---------- */
 function opnGran(){if(OPN.gran)return OPN.gran;const g=new THREE.Group();const plum=std({color:0x2c1834,roughness:.78,side:THREE.DoubleSide}),wool=std({color:0x6a1a2c,roughness:.95,side:THREE.DoubleSide}),skin=std({color:0xe0bca2,roughness:.6}),hair=std({color:0xd4d0cc,roughness:.55});
@@ -16412,6 +16412,128 @@ function atcShelfBooks(R,w,books){if(!books)return;const sc=w.scale.x;let n=0;
   for(const y of[.1,.4,.68,.96,1.28,1.66])for(const bx of[-.62,.06]){if(Math.random()<.12)continue;const b=books.clone(true);atcPut(R,b,w.position.x+rand(-.03,.03),y*sc,w.position.z-(bx+.0)*sc-.02,Math.PI/2+rand(-.04,.04),sc*rand(.92,1));n++}}
 {const _b=atcBuild;atcBuild=async function(R){await _b.apply(this,arguments);if(OPN.R!==R)return;try{atcDress(R)}catch(x){console.warn(x)}
   try{const P=await atcPack();const bk=await atcModel(P,'book_encyclopedia_set_01');for(const w of R.props||[]){let isShelf=false;w.traverse(o=>{if(o.name&&/bookshelf/i.test(o.name))isShelf=true});if(isShelf)atcShelfBooks(R,w,bk)}}catch(x){console.warn(x)}}}
+/* ================= GRANDMOTHER'S HOUSE, a real building =================
+   The flat used to be a grey slate box dropped on top of whatever roofs were there, with neighbours' mansards poking
+   through the room. Now it is its own Haussmann building on the quay: cream stone, five floors, a clockmaker's shop on the
+   ground floor ("Horlogerie"), a stone balcony along the top floor, and a zinc mansard roof that actually contains the flat.
+   The two small buildings that stood there are removed (facade, roof, balconies, shops, colliders). */
+const HOUSE={x:-55.7,front:-39.1,hf:15.6,on:0};
+function houseHide(x0,x1,z0,z1){/* merged facades: collapse the host buildings' vertices underground (they lie fully inside the rect) */
+  const fm=new Set(facadeMats||[]);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!fm.has(o.material))return;const p=o.geometry.attributes.position;if(!p)return;let ch=0;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);if(x>x0&&x<x1&&z>z0&&z<z1){p.setXYZ(i,(x0+x1)/2,-60,(z0+z1)/2);ch=1}}if(ch){p.needsUpdate=true;o.geometry.computeBoundingSphere()}});
+  /* instanced pieces (roofs, cornices, balconies, shops, awnings, dormers, chimneys) whose centre is in the rect */
+  const m4=new THREE.Matrix4(),pp=V3(),q=new THREE.Quaternion(),sc=V3(),Z=new THREE.Matrix4().makeScale(0,0,0);
+  scene.traverse(o=>{if(!o.isInstancedMesh)return;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);m4.decompose(pp,q,sc);if(sc.x===0&&sc.y===0)continue;o.localToWorld(pp);if(pp.x>x0-.3&&pp.x<x1+.3&&pp.z>z0-.3&&pp.y>-1&&(pp.z<z1+.4||(pp.z<z1+1.7&&pp.y>2&&pp.y<6))){o.setMatrixAt(i,Z);ch=1}}if(ch)o.instanceMatrix.needsUpdate=true});
+  /* their colliders */
+  for(let i=boxes.length-1;i>=0;i--){const b=boxes[i];if(b.opn||b.house)continue;if(b.x1>x0+.2&&b.x0<x1-.2&&b.z1>z0+.2&&b.z0<z1-.2&&b.h>3){boxes.splice(i,1);try{const j=camWalls.indexOf(b);if(j>=0)camWalls.splice(j,1)}catch(x){}}}
+  try{PM.hashN=-1}catch(x){}}
+/* facade textures, painted once */
+function houseFacadeTex(w,h,front){const W2=front?1024:768,H2=1024;return canvasTex(W2,H2,x=>{const sx=W2/w,sy=H2/h;
+  const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#e4d6b8');g.addColorStop(1,'#cdbb98');x.fillStyle=g;x.fillRect(0,0,W2,H2);
+  x.strokeStyle='rgba(120,100,70,.28)';x.lineWidth=1.5;for(let y=0;y<H2;y+=sy*.45){x.beginPath();x.moveTo(0,y);x.lineTo(W2,y);x.stroke()}
+  for(let r=0;r*sy*.45<H2;r++){const y=r*sy*.45;for(let xx=(r%2)*sx*.6;xx<W2;xx+=sx*1.2){x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+sy*.45);x.stroke()}}
+  const gf=4.25,fl=2.85;/* ground floor: rusticated stone */x.fillStyle='rgba(150,130,95,.25)';x.fillRect(0,H2-gf*sy,W2,gf*sy);
+  x.fillStyle='rgba(90,70,45,.5)';for(let y=H2-gf*sy;y<H2;y+=sy*.55)x.fillRect(0,y,W2,3);
+  const nw=Math.max(2,Math.round(w/3.1));const win=(cx,cy,ww,hh,lit)=>{x.fillStyle='#bba98a';x.fillRect(cx-ww/2-6,cy-hh/2-10,ww+12,hh+16);
+    const gl=x.createLinearGradient(0,cy-hh/2,0,cy+hh/2);if(lit){gl.addColorStop(0,'#ffd99a');gl.addColorStop(1,'#e0a050')}else{gl.addColorStop(0,'#3a4660');gl.addColorStop(1,'#1c2232')}x.fillStyle=gl;x.fillRect(cx-ww/2,cy-hh/2,ww,hh);
+    x.strokeStyle='#efe6d2';x.lineWidth=4;x.strokeRect(cx-ww/2,cy-hh/2,ww,hh);x.beginPath();x.moveTo(cx,cy-hh/2);x.lineTo(cx,cy+hh/2);x.moveTo(cx-ww/2,cy-hh/6);x.lineTo(cx+ww/2,cy-hh/6);x.moveTo(cx-ww/2,cy+hh/6);x.lineTo(cx+ww/2,cy+hh/6);x.stroke();
+    x.fillStyle='#d8c8a4';x.fillRect(cx-ww/2-14,cy-hh/2-22,ww+28,10);/* pediment */x.fillStyle='rgba(60,45,30,.35)';x.fillRect(cx-ww/2-8,cy+hh/2+4,ww+16,5)};
+  for(let f=0;f<4;f++){const cy=H2-(gf+fl*f+fl*.52)*sy;for(let i=0;i<nw;i++){const cx=(i+.5)/nw*W2;win(cx,cy,sx*1.15,sy*1.95,Math.random()<.28)}
+    if(f===0||f===3){x.fillStyle='#1a1816';const by=cy+sy*.98;x.fillRect(sx*.3,by,W2-sx*.6,4);for(let xx=sx*.3;xx<W2-sx*.3;xx+=7)x.fillRect(xx,by-sy*.85,2,sy*.85);x.fillRect(sx*.3,by-sy*.85,W2-sx*.6,4)}}
+  /* string courses */x.fillStyle='#efe4cc';for(const yy of[gf,gf+fl,gf+fl*4])x.fillRect(0,H2-yy*sy-6,W2,9);
+  if(front){/* the clockmaker's shop and the carriage door */const sy0=H2-gf*sy;x.fillStyle='#1f3a2e';x.fillRect(sx*.4,sy0+sy*.35,sx*7.2,sy*3.7);
+    const sg=x.createLinearGradient(0,sy0+sy*1.3,0,H2);sg.addColorStop(0,'#ffe0a0');sg.addColorStop(1,'#c98840');x.fillStyle=sg;for(let k=0;k<3;k++)x.fillRect(sx*(.75+k*2.3),sy0+sy*1.25,sx*1.95,sy*2.6);
+    x.strokeStyle='#d9b25a';x.lineWidth=3;for(let k=0;k<3;k++)x.strokeRect(sx*(.75+k*2.3),sy0+sy*1.25,sx*1.95,sy*2.6);
+    x.fillStyle='#e8c46a';x.font=`600 ${Math.round(sy*.5)}px Georgia,serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('HORLOGERIE',sx*4,sy0+sy*.8);
+    /* carriage door, right of centre */const dx=W2/2+sx*1.2,dw=sx*2.2;x.fillStyle='#2a1a10';x.beginPath();x.moveTo(dx-dw/2,H2);x.lineTo(dx-dw/2,sy0+sy*1.4);x.arc(dx,sy0+sy*1.4,dw/2,Math.PI,0);x.lineTo(dx+dw/2,H2);x.fill();
+    x.strokeStyle='#4a3020';x.lineWidth=5;x.stroke();x.fillStyle='#d9b25a';x.beginPath();x.arc(dx+dw*.32,sy0+sy*2.9,5,0,7);x.fill();
+    x.fillStyle='#ffd27a';x.beginPath();x.arc(dx,sy0+sy*1.05,10,0,7);x.fill()}
+  const v=x.createLinearGradient(0,0,0,H2);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(40,25,10,.18)');x.fillStyle=v;x.fillRect(0,0,W2,H2)})}
+function houseBuild(R){if(R.house)return;const g=R.g,W=R.W,D=R.D,fy=R.fy,ow=W+.75,bz=-(D+.75),fz=D+.9;const grp=new THREE.Group();g.add(grp);R.house=grp;
+  const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;grp.add(o);return o};
+  const stone=std({color:0xe9dcc0,roughness:.9}),corn=std({color:0xe6d9bc,roughness:.85}),zinc=std({color:0x56637a,roughness:.42,metalness:.55});try{phTag(zinc,'grey_roof_tiles',{c:.05})}catch(x){}
+  const iron=std({color:0x15141a,roughness:.4,metalness:.7}),brick=std({color:0x9a4a36,roughness:.85});
+  /* facades: front (river), sides, back */
+  const fw=ow*2,fd=fz-bz;const fr=new THREE.Mesh(new THREE.PlaneGeometry(fw,fy),std({map:houseFacadeTex(fw,fy,true),roughness:.88}));fr.position.set(0,-fy/2,fz);grp.add(fr);
+  const bk=new THREE.Mesh(new THREE.PlaneGeometry(fw,fy),std({map:houseFacadeTex(fw,fy,false),roughness:.9}));bk.position.set(0,-fy/2,bz);bk.rotation.y=Math.PI;grp.add(bk);
+  for(const sx of[-1,1]){const sd=new THREE.Mesh(new THREE.PlaneGeometry(fd,fy),std({map:houseFacadeTex(fd,fy,false),roughness:.9}));sd.position.set(sx*ow,-fy/2,(fz+bz)/2);sd.rotation.y=sx*Math.PI/2;grp.add(sd)}
+  const inner=box(fw-.06,fy-.2,fd-.06,std({color:0x2a2420,roughness:1}),0,-fy/2-.1,(fz+bz)/2);inner.castShadow=false;
+  /* cornice and the stone balcony along the top floor */
+  box(fw+.5,.32,fd+.5,corn,0,-.16,(fz+bz)/2);box(fw+.3,.14,fd+.3,corn,0,-.5,(fz+bz)/2);
+  for(let i=0;i<=Math.round(fw/.16);i++)box(.035,.95,.035,iron,-fw/2+.08+i*.16*(fw-.16)/fw,.5,fz-.08);box(fw-.1,.05,.06,iron,0,.98,fz-.08);box(fw-.1,.04,.05,iron,0,.12,fz-.08);
+  for(const sx of[-1,1]){for(let i=0;i<=Math.round((fz-D)/.16);i++)box(.035,.95,.035,iron,sx*(ow-.08),.5,D+.08+i*.16);box(.06,.05,fz-D,iron,sx*(ow-.08),.98,(fz+D)/2)}
+  /* the zinc mansard: steep slopes on three sides, the front is the big window wall, a shallow top */
+  const slope=(len,h,inset)=>{const s=new THREE.Shape();s.moveTo(-len/2,0);s.lineTo(len/2,0);s.lineTo(len/2-inset,h);s.lineTo(-len/2+inset,h);s.closePath();return new THREE.ShapeGeometry(s)};
+  const H=R.H+.05,ins=.45;const mk=(geo,x,z,ry,tilt)=>{const m=new THREE.Mesh(geo,zinc);m.position.set(x,0,z);m.rotation.order='YXZ';m.rotation.y=ry;m.rotation.x=-tilt;m.castShadow=true;m.receiveShadow=true;grp.add(m);
+    const b2=new THREE.Mesh(geo,std({color:0x2a2420,roughness:1,side:THREE.BackSide}));b2.position.copy(m.position);b2.rotation.copy(m.rotation);grp.add(b2);return m};
+  const tilt=Math.atan2(ins,H),sl=Math.hypot(ins,H);
+  mk(slope(fw,sl,ins*0),0,bz,Math.PI,tilt);for(const sx of[-1,1])mk(slope(fd-.9,sl,0),sx*ow,(D+bz)/2,sx*Math.PI/2,tilt);
+  /* front wall (zinc) around the French window */
+  {const wx=.6,ww=1.2,s0=.45,s1=2.85,zf=D+.14;const pane=(x0,x1,y0,y1)=>box(x1-x0,y1-y0,.16,zinc,(x0+x1)/2,(y0+y1)/2,zf);pane(-ow+ins,wx-ww-.06,0,H);pane(wx+ww+.06,ow-ins,0,H);pane(wx-ww-.06,wx+ww+.06,0,s0-.02);pane(wx-ww-.06,wx+ww+.06,s1+.04,H);
+    /* a carved stone surround and a little pediment over the window */box(ww*2+.5,.16,.3,corn,wx,s1+.2,zf+.08);const pd=new THREE.Mesh(new THREE.CylinderGeometry(ww+.3,ww+.3,.25,24,1,false,-Math.PI/2,Math.PI),corn);pd.rotation.x=Math.PI/2;pd.rotation.z=Math.PI/2;pd.scale.set(1,1,.35);pd.position.set(wx,s1+.3,zf+.1);grp.add(pd)}
+  /* shallow upper roof (terrasson) */
+  {const top=new THREE.Mesh(new THREE.BoxGeometry(fw-ins*2+.1,.22,fd-.9-ins+.1),zinc);top.position.set(0,H+.1,(D+bz)/2+ins/2-.0);top.castShadow=true;grp.add(top);
+    const ridge=new THREE.Mesh(new THREE.BoxGeometry(fw-ins*2-.3,.12,.18),std({color:0x8a97aa,metalness:.7,roughness:.3}));ridge.position.set(0,H+.26,(D+bz)/2);grp.add(ridge)}
+  /* chimney stacks with pots */
+  for(const cx of[-ow+1.6,ow-1.9]){box(1.1,1.8,.6,brick,cx,H+.9,bz+1.2);box(1.25,.14,.75,corn,cx,H+1.85,bz+1.2);for(const dx of[-.3,0,.3]){const pt=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.38,10),std({color:0xb0603a,roughness:.8}));pt.position.set(cx+dx,H+2.1,bz+1.2);grp.add(pt)}}
+  /* a lantern by the carriage door, a warm shop glow on the pavement */
+  const lp=glowSprite(0xffc070,1.6,.7);lp.position.set(1.2,-fy+3.4,fz+.25);grp.add(lp);const sh=glowSprite(0xffb050,6,.25);sh.position.set(-2.5,-fy+1.8,fz+.6);grp.add(sh);
+  /* colliders: the building below the flat, the balcony rail */
+  const ox=OPN_F.x,oz=OPN_F.z;const cb=(x0,x1,z0,z1,h)=>{const b={x0:ox+x0,x1:ox+x1,z0:oz+z0,z1:oz+z1,h,opn:1,house:1};boxes.push(b);R.box.push(b)};
+  cb(-ow,ow,bz,fz,fy-.15);cb(-ow,ow,fz-.14,fz+.02,fy+1);cb(-ow-.02,-ow+.12,D,fz,fy+1);cb(ow-.12,ow+.02,D,fz,fy+1);try{PM.hashN=-1}catch(x){}
+  HOUSE.on=1}
+/* where the house stands: the room sits inside its mansard, the front window over a top-floor balcony on the quay */
+opnPickHome=function(){OPN_F.x=HOUSE.x;OPN_F.z=HOUSE.front-.9-4;return null};
+{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;if(fresh){OPN_F.x=HOUSE.x;OPN_F.z=HOUSE.front-.9-4;}const R=_r.apply(this,arguments);if(!fresh||!R)return R;
+  try{const W=R.W,D=R.D;houseHide(OPN_F.x-W-1.2,OPN_F.x+W+1.2,OPN_F.z-D-2.2,OPN_F.z+D+1.5);
+    /* the flat's floor is the top of the facade */
+    const nf=HOUSE.hf+.05,d=nf-R.fy;R.g.position.y=nf;R.fy=nf;R.L=(x,y,z)=>V3(OPN_F.x+x,nf+y,OPN_F.z+z);for(const b of R.box)b.h+=d;
+    R.wardrobe=R.L(.6,0,-D+.58);R.wardFront=R.L(.6,0,-D+.58+1.1);
+    /* the old slate box, hip roof, chimney and iron balcony go: the house replaces them */
+    R.g.traverse(o=>{if(!o.isMesh||!o.material||!o.material.color)return;const c=o.material.color.getHex();const gt=o.geometry.type;
+      if(c===0x3a3e48||c===0x8a4a3a||c===0xa0603a||c===0x15161a||(gt==='ConeGeometry'&&o.geometry.parameters.radialSegments===4))o.visible=false});
+    houseBuild(R)}catch(x){console.warn('house',x)}return R}}
+/* the street door is the carriage door of the house */
+opnStreetSpot=function(){const p=V3(HOUSE.x+1.2,0,HOUSE.front+3.2);p.y=groundAt(p.x,p.z,4);return{p,fz:HOUSE.front,bw:13}};
+/* ================= the flat, furnished like a home: more Poly Haven pieces, a crafted wardrobe, a chandelier =================
+   assets/attic2.wasm: chandelier, armchair, ottoman, commode, console, lantern, chess set, cushions, frames, suitcase,
+   vase, display shelves, alarm clock, basket. Each piece is fitted to a real-world height and set on the floor. */
+const ATC2={p:null};
+function atc2Pack(){if(ATC2.p)return ATC2.p;ATC2.p=fetch('assets/attic2.wasm').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return null;const hl=new DataView(b).getUint32(0,true);
+  return{b,o:4+hl,idx:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl)))}}).catch(()=>null);return ATC2.p}
+function atc2Put(R,P,n,x,y,z,ry,h,o){return atcModel(P,n).then(m=>{if(!m||OPN.R!==R)return null;m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m);const hh=bb.max.y-bb.min.y||1;const s=h?h/hh:1;
+  const w=atcPut(R,m,x,y,z,ry,s);if(w){m.position.y-=bb.min.y;}if(o&&o.fn)o.fn(w,m);return w})}
+/* the wardrobe, crafted: crown moulding, a carved arch, pilasters, bun feet, raised panels and brass on the doors */
+function opnWardrobeHQ(R){if(R.wardHQ)return;R.wardHQ=1;const g=R.g,D=R.D,x0=.6,wz=-D+.2+.38;const wood=R.mats.woodM,dark=R.mats.darkW,brass=std({color:0xd4a64e,metalness:.85,roughness:.3,emissive:0x2a1a04});
+  const B=(w,h,d,m,x,y,z,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(par||g).add(o);return o};
+  for(const[w,h,d,y]of[[2.02,.08,.92,2.72],[2.1,.06,.98,2.79],[1.98,.05,.9,2.66]])B(w,h,d,wood,x0,y,wz);
+  const arch=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.07,32,1,false,-Math.PI/2,Math.PI),wood);arch.rotation.x=Math.PI/2;arch.rotation.z=Math.PI/2;arch.scale.set(1,1,.42);arch.position.set(x0,2.82,wz+.4);g.add(arch);
+  const fin=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),brass);fin.position.set(x0,3.1,wz+.4);g.add(fin);
+  for(const sx of[-1,1]){B(.1,2.4,.1,wood,x0+sx*.93,1.3,wz+.36);B(.14,.1,.14,wood,x0+sx*.93,2.55,wz+.36);B(.14,.1,.14,wood,x0+sx*.93,.12,wz+.36);
+    for(const dz of[-.3,.3]){const ft=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),dark);ft.scale.y=.7;ft.position.set(x0+sx*.82,.04,wz+dz);g.add(ft)}}
+  for(const pv of R.doors||[]){const sx=pv.userData.sx;const L=-sx*.42;
+    for(const[py,ph]of[[.42,1.05],[-.62,.6]]){const fr=(w,h,x,y)=>B(w,h,.025,wood,x,y,.045,pv);fr(.66,.04,L,py+ph/2);fr(.66,.04,L,py-ph/2);fr(.04,ph,L-.31,py);fr(.04,ph,L+.31,py);
+      const rp=B(.5,ph-.18,.03,dark,L,py,.04,pv);rp.scale.z=1}
+    for(const hy of[-.85,0,.85]){const hg=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.12,10),brass);hg.position.set(sx*0-0,hy,.04);hg.position.x=0;pv.add(hg)}
+    const esc=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.01,14),brass);esc.rotation.x=Math.PI/2;esc.position.set(-sx*.76,-.12,.06);pv.add(esc)}}
+async function atc2Build(R){if(R.atc2)return;R.atc2=1;const P=await atc2Pack();if(!P||OPN.R!==R)return;const W=R.W,D=R.D,H=R.H;
+  const jobs=[
+    atc2Put(R,P,'Chandelier_01',1.4,H-1.02,-.2,0,1,{fn:(w)=>{if(!w)return;for(const a of[0,2.09,4.19]){const s=glowSprite(0xffc070,.7,.75);s.position.set(1.4+Math.cos(a)*.32,H-.78,-.2+Math.sin(a)*.32);R.g.add(s);(R.chGlow=R.chGlow||[]).push(s)}}}),
+    atc2Put(R,P,'ArmChair_01',-2.4,0,1.25,2.35,1.0),atc2Put(R,P,'Ottoman_01',-1.55,0,.55,.3,.42),
+    atc2Put(R,P,'GothicCommode_01',W-.32,0,.45,-Math.PI/2,.92,{fn:()=>{atc2Put(R,P,'standing_picture_frame_01',W-.32,.92,-.1,-Math.PI/2-.3,.26);atc2Put(R,P,'alarm_clock_01',W-.3,.92,.95,-Math.PI/2+.4,.16);atc2Put(R,P,'antique_ceramic_vase_01',W-.32,.92,.45,0,.36)}}),
+    atc2Put(R,P,'ClassicConsole_01',2.7,0,-D+.3,0,.82,{fn:()=>{atc2Put(R,P,'Lantern_01',2.25,.82,-D+.3,0,.42);atc2Put(R,P,'chess_set',3.05,.82,-D+.32,.2,.12)}}),
+    atc2Put(R,P,'throw_pillows_01',W-.55,.48,-2.55,-Math.PI/2,.34),
+    atc2Put(R,P,'hanging_picture_frame_01',-W+.04,2.45,-1.05,Math.PI/2,.62),atc2Put(R,P,'hanging_picture_frame_02',-W+.04,2.35,1.6,Math.PI/2,.5),
+    atc2Put(R,P,'vintage_suitcase',.6,2.83,-D+.55,.1,.3),atc2Put(R,P,'wooden_display_shelves_01',-3.5,0,D-.32,Math.PI,1.7),
+    atc2Put(R,P,'wicker_basket_02',-.15,0,-D+.45,.6,.3)];
+  await Promise.all(jobs);
+  /* a footprint for the new armchair and commode */
+  const ox=OPN_F.x,oz=OPN_F.z,fy=R.fy;const cb=(x0,x1,z0,z1,h)=>{const b={x0:ox+x0,x1:ox+x1,z0:oz+z0,z1:oz+z1,h:fy+h,opn:1};boxes.push(b);try{camWalls.push(b)}catch(x){}R.box.push(b)};
+  cb(-2.9,-1.9,.8,1.75,1);cb(W-.6,W,-.4,1.3,.95);cb(2.1,3.3,-D,-D+.55,.85);try{PM.hashN=-1}catch(x){}}
+{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R){try{opnWardrobeHQ(R)}catch(x){console.warn('ward',x)}atc2Build(R).catch(x=>console.warn('atc2',x))}return R}}
+{const _pi=playIntro;playIntro=function(){atc2Pack();return _pi.apply(this,arguments)}}
+/* the chandelier flickers with the candles and goes out with them */
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);const R=OPN.R;if(R&&R.chGlow){const t=OPN.clk||0;for(const s of R.chGlow){s.visible=!OPN.dark;s.material.opacity=.6+Math.sin(t*11+s.position.x*7)*.08}}return r}}
 /* ================= STORY THREAD: every guardian of act I carries a wisp of the Crown and one of grandmother's pages ================= */
 const PAGES_OF=['kitsune','beast','giant','catdemon','slug','queen','illusion'];
 function pagesGot(){return PAGES_OF.filter(b=>beaten.has(b)).length}
@@ -16549,11 +16671,11 @@ runeFlash=function(pos,color,size,dur){const d=decal(SOFTFL,color,size*.9);d.pos
 /* ---------- short landscape phones: chapter cards and toasts sit above the thumb buttons, never under them ---------- */
 {const st=document.createElement('style');st.textContent='@media (max-height:440px){#toast{top:calc(74px + env(safe-area-inset-top,0px))!important;z-index:25;pointer-events:none}}';document.head.appendChild(st)}
 /* opening + act I voices (ElevenLabs): Grandma = Harriet (v4), Maëlle = Blondie Intense (v4), Hakuko = Izumi (eleven_v3, same model as her original lines), the Crown = Matthew Schmitz (eleven_v3) */
-const XLO={"op_g1": "Maëlle. Come here, little one. I have something for you.", "op_g2": "Your very first light. Hold it close, and never let it go out.", "op_g3": "It always finds its way home. Just like you.", "op_g4": "...No. Not tonight. Not her.", "op_g5": "Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.", "op_g6": "You can't have her. You can't have any of them.", "op_g7": "Seven guardians, Maëlle. Break them, and the Crown wakes. Don't break them.", "op_m1": "Four... five...", "op_m2": "The bells stopped. Grandma's watch stopped. Every clock in Paris... just like that night.", "op_m3": "That page... that's Grandma's handwriting.", "op_m4": "She bargained...? Is she alive?", "op_m5": "Fine. If I have to go through every monster in Paris to get to you, I will.", "op_m6": "Give it back. That's her handwriting.", "op_m7": "Thirteen. ...Too late for that, Grandma.", "op_m8": "Come back here!", "op_m9": "You're not losing me that easily!", "op_m10": "Hakuko! Stop!", "op_m11": "It's warm!", "op_m12": "...Grandma?", "op_h1": "Finders keepers, little witch. Run, if you want it back.", "op_h2": "Your grandmother wrote this the night she bargained with the Crown.", "op_h3": "Alive is a strong word. Grow some claws, little witch. Then come and take it.", "op_h4": "Back for your grandmother's page, little witch? You grew claws fast.", "op_h5": "Then take it from my cold paws.", "op_h6": "Too slow, little witch!", "op_h7": "Keep up, keep up!", "op_h8": "Is that all you've got?", "op_c1": "Hello, old witch. You kept me waiting a very long time.", "op_c2": "All of them... all of them will be mine.", "op_k1": "Go away! Leave me alone!", "op_k2": "Why won't it work?!", "op_k3": "Please... please work."};
-const XLOW={"op_g1": "Grandma", "op_g2": "Grandma", "op_g3": "Grandma", "op_g4": "Grandma", "op_g5": "Grandma", "op_g6": "Grandma", "op_g7": "Grandma", "op_m1": "@", "op_m2": "@", "op_m3": "@", "op_m4": "@", "op_m5": "@", "op_m6": "@", "op_m7": "@", "op_m8": "@", "op_m9": "@", "op_m10": "@", "op_m11": "@", "op_m12": "@", "op_h1": "Hakuko", "op_h2": "Hakuko", "op_h3": "Hakuko", "op_h4": "Hakuko", "op_h5": "Hakuko", "op_h6": "Hakuko", "op_h7": "Hakuko", "op_h8": "Hakuko", "op_c1": "The Crown", "op_c2": "The Crown", "op_k1": "@", "op_k2": "@", "op_k3": "@"};
-const VOPK9={idx:{"op_g1": [0, 48946], "op_g2": [48946, 63365], "op_g3": [112311, 42363], "op_g4": [154674, 36720], "op_g5": [191394, 62738], "op_g6": [254132, 38601], "op_g7": [292733, 69948], "op_m1": [362681, 25749], "op_m2": [388430, 81233], "op_m3": [469663, 38601], "op_m4": [508264, 31705], "op_m5": [539969, 63052], "op_m6": [603021, 33899], "op_m7": [636920, 37661], "op_m8": [674581, 16031], "op_m9": [690612, 27316], "op_m10": [717928, 23241], "op_m11": [741169, 18853], "op_m12": [760022, 15091], "op_h1": [775113, 65246], "op_h2": [840359, 61485], "op_h3": [901844, 87503], "op_h4": [989347, 68381], "op_h5": [1057728, 36720], "op_h6": [1094448, 29824], "op_h7": [1124272, 18853], "op_h8": [1143125, 21047], "op_c1": [1164172, 74023], "op_c2": [1238195, 54902], "op_k1": [1293097, 32018], "op_k2": [1325115, 22301], "op_k3": [1347416, 29824]}};
+const XLO={"op_g1": "Maëlle. Come here, little one. I have something for you.", "op_g2": "Your very first light. Hold it close, and never let it go out.", "op_g3": "It always finds its way home. Just like you.", "op_g4": "...No. Not tonight. Not her.", "op_g5": "Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.", "op_g6": "You can't have her. You can't have any of them.", "op_g7": "Seven guardians, Maëlle. Break them, and the Crown wakes. Don't break them.", "op_m1": "Four... five...", "op_m2": "The bells stopped. Grandma's watch stopped. Every clock in Paris... just like that night.", "op_m3": "That page... that's Grandma's handwriting.", "op_m4": "She bargained...? Is she alive?", "op_m5": "Fine. If I have to go through every monster in Paris to get to you, I will.", "op_m6": "Give it back. That's her handwriting.", "op_m7": "Thirteen. ...Too late for that, Grandma.", "op_m8": "Come back here!", "op_m9": "You're not losing me that easily!", "op_m10": "Hakuko! Stop!", "op_m11": "It's warm!", "op_m12": "...Grandma?", "op_h1": "Finders keepers, little witch. Run, if you want it back.", "op_h2": "Your grandmother wrote this the night she bargained with the Crown.", "op_h3": "Alive is a strong word. Grow some claws, little witch. Then come and take it.", "op_h4": "Back for your grandmother's page, little witch? You grew claws fast.", "op_h5": "Then take it from my cold paws.", "op_h6": "Too slow, little witch!", "op_h7": "Keep up, keep up!", "op_h8": "Is that all you've got?", "op_c1": "Hello, old witch. You kept me waiting a very long time.", "op_c2": "All of them... all of them will be mine.", "op_k1": "Go away! Leave me alone!", "op_k2": "Why won't it work?!", "op_k3": "Please... please work.", "op_k4": "Grandma...? Grandma!"};
+const XLOW={"op_g1": "Grandma", "op_g2": "Grandma", "op_g3": "Grandma", "op_g4": "Grandma", "op_g5": "Grandma", "op_g6": "Grandma", "op_g7": "Grandma", "op_m1": "@", "op_m2": "@", "op_m3": "@", "op_m4": "@", "op_m5": "@", "op_m6": "@", "op_m7": "@", "op_m8": "@", "op_m9": "@", "op_m10": "@", "op_m11": "@", "op_m12": "@", "op_h1": "Hakuko", "op_h2": "Hakuko", "op_h3": "Hakuko", "op_h4": "Hakuko", "op_h5": "Hakuko", "op_h6": "Hakuko", "op_h7": "Hakuko", "op_h8": "Hakuko", "op_c1": "The Crown", "op_c2": "The Crown", "op_k1": "@", "op_k2": "@", "op_k3": "@", "op_k4": "@"};
+const VOPK9={idx:{"op_g1": [0, 48946], "op_g2": [48946, 63365], "op_g3": [112311, 42363], "op_g4": [154674, 36720], "op_g5": [191394, 62738], "op_g6": [254132, 38601], "op_g7": [292733, 69948], "op_m1": [362681, 25749], "op_m2": [388430, 81233], "op_m3": [469663, 38601], "op_m4": [508264, 31705], "op_m5": [539969, 63052], "op_m6": [603021, 33899], "op_m7": [636920, 37661], "op_m8": [674581, 16031], "op_m9": [690612, 27316], "op_m10": [717928, 23241], "op_m11": [741169, 18853], "op_m12": [760022, 15091], "op_h1": [775113, 65246], "op_h2": [840359, 61485], "op_h3": [901844, 87503], "op_h4": [989347, 68381], "op_h5": [1057728, 36720], "op_h6": [1094448, 29824], "op_h7": [1124272, 18853], "op_h8": [1143125, 21047], "op_c1": [1164172, 74023], "op_c2": [1238195, 54902], "op_k1": [1293097, 32018], "op_k2": [1325115, 22301], "op_k3": [1347416, 29824], "op_k4": [1377240, 33899]}};
 for(const k in XLO)VO_MAP[XLO[k]]=k;
-{const _vr=voRaw;voRaw=function(k){const ix=VOPK9.idx[k];if(!ix||VO.raw[k])return _vr(k);if(!VOPK9.p)VOPK9.p=fetch('assets/vo32.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+{const _vr=voRaw;voRaw=function(k){const ix=VOPK9.idx[k];if(!ix||VO.raw[k])return _vr(k);if(!VOPK9.p)VOPK9.p=fetch('assets/vo33.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   VO.raw[k]=VOPK9.p.then(b=>b&&b.byteLength>=ix[0]+ix[1]?b.slice(ix[0],ix[0]+ix[1]):null);return VO.raw[k]}}
 {const _cl=clipLoad;clipLoad=function(k){if(VOPK9.idx[k]&&!CLIP.req[k])return voLoad(k);return _cl.apply(this,arguments)}}
 try{SPEAKER.Grandma='#f2d496';SPEAKER['The Crown']=SPEAKER['The Crown']||'#7fe0ff'}catch(x){}
@@ -16596,13 +16718,13 @@ function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const lis
 function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&done();return}FILM.on=true;
   const wasP=paused;paused=true;try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}
   const o=document.createElement('div');o.id='filmO';FILM.el=o;const white=!!opt.white;
-  o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:hidden;background:'+(white?'#fff4dc':'#000')+';opacity:'+(white||opt.instant?1:0)+';transition:opacity .6s';
+  o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:hidden;background:'+(opt.soft?'transparent':white?'#fff4dc':'#000')+';opacity:'+(opt.soft?0:(white||opt.instant?1:0))+';transition:opacity .6s';
   o.innerHTML='<video class="fhq" muted playsinline preload="auto"></video><video class="fhq" muted playsinline preload="auto"></video>'+
     '<div id="filmW" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ffffff 0%,#fff3d6 45%,#ffd99a 100%);opacity:'+(white?1:0)+';transition:opacity 2.6s cubic-bezier(.3,.1,.2,1)"></div>'+
     '<div id="filmS" style="position:absolute;left:6%;right:6%;bottom:7%;text-align:center;font:600 clamp(16px,2.3vw,30px)/1.35 Outfit,system-ui,sans-serif;color:#fff4e6;letter-spacing:.01em;text-shadow:0 0 6px #000,0 2px 10px rgba(0,0,0,.95),0 0 22px rgba(20,8,16,.8);white-space:pre-line;opacity:0;transition:opacity .15s;pointer-events:none"></div>'+
     '<button id="filmSkip" style="position:absolute;right:22px;top:18px;font:700 14px/1 Outfit,system-ui,sans-serif;letter-spacing:.08em;color:#f3d79a;background:rgba(10,6,14,.55);border:1px solid rgba(243,215,154,.45);border-radius:999px;padding:10px 16px;cursor:pointer;opacity:.75;z-index:5">SKIP ›</button>'+
     '<button id="filmTap" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;font:700 18px/1 Outfit,system-ui,sans-serif;color:#1a0f06;background:#f3c463;border:0;border-radius:999px;padding:16px 26px;cursor:pointer">▶ Play</button>';
-  document.body.appendChild(o);if(opt.noSkip)o.querySelector('#filmSkip').style.display='none';if(!white&&!opt.instant)requestAnimationFrame(()=>o.style.opacity='1');
+  document.body.appendChild(o);if(opt.noSkip)o.querySelector('#filmSkip').style.display='none';if(!white&&!opt.instant&&!opt.soft)requestAnimationFrame(()=>o.style.opacity='1');
   const V=[...o.querySelectorAll('.fhq')];for(const v of V){v.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent;opacity:0;z-index:1';v._i=-1}
   const sub=o.querySelector('#filmS'),tap=o.querySelector('#filmTap'),wh=o.querySelector('#filmW');const A=new Audio();A.preload='auto';A.src=fhqSrc(FHQ.au);
   const cues=(opt.cues||[]).slice().sort((a,b)=>a[0]-b[0]);let ci=0,nearDone=false,ended=false,raf=0,started=false,useClock=false,c0=0,curSub=-1,shown=false;
@@ -16612,7 +16734,11 @@ function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&d
   let cur=chAt(from),vis=V[0];load(V[0],cur);if(cur+1<FHQ.ch.length)load(V[1],cur+1);
   V[0].addEventListener('loadedmetadata',()=>{try{V[0].currentTime=Math.max(0,from-FHQ.ch[cur][1])}catch(e){}},{once:true});
   const clock=()=>useClock?from+(performance.now()-c0)/1000:A.currentTime;
-  const reveal=()=>{if(shown)return;shown=true;vis.style.opacity='1';o.style.background='#000';if(white){wh.style.opacity='0'}try{opt.onFirst&&opt.onFirst()}catch(x){}};
+  const reveal=()=>{if(shown)return;shown=true;vis.style.opacity='1';if(!opt.soft)o.style.background='#000';if(white){wh.style.opacity='0'}
+    if(opt.soft){/* the film surfaces slowly out of a blur, its sound rising with it */o.style.transition='opacity 2.6s ease-in-out';o.style.opacity='1';for(const v of V){v.style.transition='filter 3.4s cubic-bezier(.3,.1,.2,1),opacity .2s';v.style.filter='blur(18px) brightness(1.35) saturate(.8)'}
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const v of V)v.style.filter='blur(0) brightness(1) saturate(1)'}));setTimeout(()=>{o.style.background='#000'},2700);
+      A.volume=0;const t0=performance.now();const vi=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3000);A.volume=k*k;if(k>=1||ended)clearInterval(vi)},50)}
+    try{opt.onFirst&&opt.onFirst()}catch(x){}};
   const go=()=>{if(started||ended)return;started=true;try{if(from&&Math.abs(A.currentTime-from)>.2)A.currentTime=from}catch(e){}if(useClock)c0=performance.now();
     const p=A.play();if(p&&p.catch)p.catch(()=>{A.muted=true;const q=A.play();if(q&&q.catch)q.catch(()=>{useClock=true;c0=performance.now()})});
     const pv=vis.play();if(pv&&pv.catch)pv.catch(()=>{tap.style.display='block'});
@@ -16870,35 +16996,113 @@ const opnMemoryOld=opnMemory;opnMemory=function(next){try{opnEscape(next)}catch(
 {const _l=opnLights;opnLights=function(dt){_l.apply(this,arguments);if(OPN.R&&OPN.lit&&!OPN.green){lampLights[1].color.setHex(0x9fb0ff);lampLights[1].intensity=.45}}}
 /* the little one is always drawn (the swapped model hangs under the rig node, which a swap can leave hidden) */
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);try{if(OPN.child&&W.g.visible){const e=W.g.userData.gs;if(e&&!e.pending&&e.root&&e.root.visible===false)e.root.visible=true}}catch(x){}return r}}
+/* ================= the first time it works: an epic throw, then the walk, the cry, the echo, and the film =================
+   In game, not a cutscene: time drags, the camera slips behind her shoulder, the little light swells into a sun in her
+   hands, and she throws a fireball bigger than any spell she will ever cast. The shadow breaks; only its flight into
+   the sky is a short cinematic. Then she walks, crying for her grandmother; her voice echoes into silence, the world
+   blurs, a rush of light, and the Higgsfield film surfaces slowly out of the blur. */
+const FT={on:0};
+function ftVig(on){let v=$('ftVig');if(!v){v=document.createElement('div');v.id='ftVig';v.style.cssText='position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 35%,rgba(60,24,0,.45) 75%,rgba(20,6,0,.85) 100%)';document.body.appendChild(v)}v.style.opacity=on?'1':'0'}
+function ftBall(from,to,dur,done){const g=new THREE.Group();const core=new THREE.Mesh(SPX_SPH(),SPX.orbMat(0xfff6dc,0xff6a10));core.scale.setScalar(1.25);g.add(core);
+  const fl=SPX.flare(0xffd090,9,.95);g.add(fl);const fl2=SPX.flare(0xffffff,3.2,1);g.add(fl2);g.position.copy(from);scene.add(g);let pos=from.clone();
+  try{SPX.ribbon(()=>pos,{a:0xfff0c0,b:0xff4a00,w:1.6,n:34,alive:()=>!!g.parent})}catch(x){}
+  infernoLight.color.setHex(0xffa040);infernoLight.distance=40;
+  addFx(g,dur,(f,k)=>{const e=k*k*(3-2*k);pos=from.clone().lerp(to,e);pos.y+=Math.sin(k*Math.PI)*1.2;g.position.copy(pos);core.material.uniforms&&(core.material.uniforms.uT.value=f.t*3);fl.material.rotation+=.2;
+    infernoLight.position.copy(pos);infernoLight.intensity=7;FL.emit(pos.clone(),{n:10,c0:0xfff0b0,c1:0xff3000,s0:2.2,s1:.3,life:.45,speed:3.5,jitter:.5});SP.emit(pos.clone(),{n:4,c0:0xffffff,c1:0xffa040,speed:2,life:.5,s0:.3,s1:.02})},
+    ()=>{infernoLight.intensity=0;done&&done(to)});return g}
+function SPX_SPH(){if(!FT.sph)FT.sph=new THREE.SphereGeometry(1,32,24);return FT.sph}
+opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(next);return}FT.on=1;S.auto=0;shdShape(S,'crown');OPN.lockMove=1;x5Hint('');
+  const L=OPN.light;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face));const face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);P.face=face;
+  /* 1. charge: in game, everything slows, the light swells, the world leans in */
+  FT.cam={k:0};ftVig(true);try{sx('riser',.9,null,{rate:.8})}catch(x){}try{sx('ofsparkle',.9,null,{rate:.7})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
+  const t0=performance.now();const hand=()=>headOf(P.pos,.62).addScaledVector(f(),.32);
+  const charge=setInterval(()=>{if(OPN.ab){clearInterval(charge);return}const k=Math.min(1,(performance.now()-t0)/1700);FT.cam.k=k;S.slow=.25;
+    if(L){L.visible=true;L.position.copy(hand());L.scale.setScalar(.55+k*k*2.4)}OPN.orbBoost=1+k*4;
+    for(let i=0;i<4;i++){const a=Math.random()*6.28,r=2.4+Math.random()*1.5,p=hand().add(V3(Math.cos(a)*r,rand(-.4,1.6),Math.sin(a)*r));SP.emit(p,{n:1,c0:0xffffff,c1:0xffb050,s0:.18,s1:.02,life:.45,dir:hand().sub(p).multiplyScalar(2.2),dirJ:.1})}
+    if(k>.5&&Math.random()<.3)FL.emit(hand(),{n:3,c0:0xfff0c0,c1:0xff6010,s0:.6,s1:.05,life:.3,speed:1.2});
+    if(k>=1){clearInterval(charge);release()}},33);
+  /* 2. release: the fireball */
+  const release=()=>{if(OPN.ab)return;P.heroAnim=null;try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}if(L)L.visible=false;try{sx('fireball',1,null,{rate:.7})}catch(x){}try{sx('oeblast',.7,null,{rate:1.3})}catch(x){}P.shake=.5;
+    const from=hand(),to=S.g.position.clone().add(V3(0,1.3*S.sc,0));FT.cam.follow=1;
+    ftBall(from,to,.62,(p)=>impact(p))};
+  /* 3. impact: the shadow breaks apart */
+  const impact=p=>{if(OPN.ab)return;S.slow=1;try{SPX.blast(p,9,0xff8a2a,0x2a1208)}catch(x){}try{SPX.shock(p,0xffffff,.5,16,.8);SPX.shock(V3(p.x,groundAt(p.x,p.z)+.1,p.z),0xffc060,1,22,1.1)}catch(x){}
+    try{sx('oeblast',1)}catch(x){}try{sx('impact',1,null,{rate:.7})}catch(x){}try{sfx.boom&&sfx.boom()}catch(x){}try{sx('oeshriek',1)}catch(x){}
+    SP.emit(p,{n:300,c0:0xffffff,c1:0xffa040,speed:14,life:1.3,s0:.4,s1:.02});FL.emit(p,{n:80,c0:0xfff0b0,c1:0xff3000,s0:3,s1:.4,life:.8,speed:8});SP.emit(p,{n:90,c0:0xc080ff,c1:0x301060,speed:7,life:1,s0:.3,s1:.02});
+    P.shake=1.8;opnFlash(420,'#fff1cc');try{vib&&vib([80,40,160])}catch(x){}shdBurst(S);S.fly={v:V3(rand(-2,2),11,-7)};FT.cam.follow=0;ftVig(false);
+    after(.55,()=>flee())};
+  /* 4. a quick cinematic: the shadow streaks over the rooftops, the eyes last */
+  const flee=()=>{if(OPN.ab)return;OPN.lockMove=0;FT.cam=null;const bp=P.pos.clone();
+    playCutscene([{dur:2.4,fov:58,cut:true,cam:k=>({pos:headOf(bp,.35).addScaledVector(f(),-1.6).add(V3(Math.cos(P.face)*.9,0,-Math.sin(P.face)*.9)),look:S.g.position.clone().add(V3(0,.6,0)).lerp(headOf(bp,1),k*.15)}),
+      onStart:()=>{try{sx('cackle',.5,null,{rate:.6})}catch(x){}},update:(dt,k)=>{if(Math.random()<.8)SM.emit(S.g.position.clone(),{c0:0x0c0814,c1:0x020104,s0:1.2,s1:3,life:1.2,a:.5*(1-k),speed:.6})}}],
+    ()=>{if(OPN.ab)return;FT.on=0;opnWalkCry(next)})}};
+/* during the charge and the throw, the camera drifts to her shoulder; she cannot move */
+{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{if(FT.cam&&!CS.active&&SMK.S){const k=FT.cam.k||0,f=V3(Math.sin(P.face),0,Math.cos(P.face)),sd=V3(Math.cos(P.face),0,-Math.sin(P.face));
+    const want=headOf(P.pos,.95+(1-k)*.4).addScaledVector(f,-1.6-(1-k)*1.6).addScaledVector(sd,.55);camera.position.lerp(want,Math.min(1,dt*3));
+    const lk=FT.cam.follow?SMK.S.g.position.clone().add(V3(0,1.2*SMK.S.sc,0)):headOf(P.pos,.7).addScaledVector(f,3).lerp(SMK.S.g.position.clone().add(V3(0,1.2,0)),.6);camera.lookAt(lk);
+    const fv=60-k*14;if(Math.abs(camera.fov-fv)>.2){camera.fov=lerp(camera.fov,fv,Math.min(1,dt*4));camera.updateProjectionMatrix()}}}catch(x){}return r}}
+{const _up=updatePlayer;updatePlayer=function(dt){if(OPN.lockMove){const p=P.pos.clone();const r=_up.apply(this,arguments);P.pos.x=p.x;P.pos.z=p.z;return r}return _up.apply(this,arguments)}}
+/* the shadow moves in slow motion while she charges */
+{const _st=shdTick;shdTick=function(S,dt){return _st.call(this,S,dt*(S&&S.slow?S.slow:1))}}
+
+/* ---------- the walk and the cry: her voice echoes into silence, the world blurs, a rush, the film ---------- */
+function ftEcho(key,vol){try{if(!AC)return;const go=b=>{if(!b)return;const s=AC.createBufferSource();s.buffer=b;const dry=AC.createGain();dry.gain.value=vol||1;s.connect(dry);dry.connect(master);
+    const dl=AC.createDelay(2);dl.delayTime.value=.34;const fb=AC.createGain();fb.gain.value=.52;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;const wet=AC.createGain();wet.gain.value=.55*(vol||1);
+    s.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master);s.start()};if(CLIP.buf[key])go(CLIP.buf[key]);else{const p=clipLoad(key);p&&p.then&&p.then(go)}}catch(x){console.warn('echo',x)}}
+function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face)),sd=()=>V3(Math.cos(P.face),0,-Math.sin(P.face));
+  /* she turns back down the empty street */
+  P.face+=Math.PI*.85;const st=P.pos.clone();let walked=0;try{sxStop('opnShd',1)}catch(x){}
+  try{ftEcho('op_k4',1)}catch(x){}after(2.6,()=>{try{ftEcho('op_k4',.55)}catch(x){}});
+  playCutscene([{dur:7.2,fov:44,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,1.15+e*.6).addScaledVector(f(),3.2+walked*.6).addScaledVector(sd(),1.1-e*.5),look:headOf(P.pos,.72)}},
+    onStart:()=>{P.heroAnim='Walk_Loop';cv.style.transition='filter 4.5s ease-in';try{FT.mg=master.gain.value}catch(x){}
+      /* the sound goes: everything sinks to silence behind the echo */
+      try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value,t+2.8);master.gain.linearRampToValueAtTime(0,t+6.6)}catch(x){}
+      after(2.4,()=>{cv.style.filter='blur(14px) brightness(1.25) saturate(.6)'})},
+    update:(dt,k)=>{const sp=.75*(1-k*.6);P.pos.addScaledVector(f(),sp*dt);P.pos.y=groundAt(P.pos.x,P.pos.z,P.pos.y+2);walked+=sp*dt;
+      if(k>.82&&!FT.kin){FT.kin=1;ftKinetic()}}}],
+  ()=>{if(OPN.ab)return;P.heroAnim=null;opnSoftFilm(next)})}
+/* the kinetic beat: a soft rush of light streaks toward the centre */
+function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.id='ftKin';k.style.cssText='position:fixed;inset:-20%;z-index:58;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,200,.0) 0deg,rgba(255,236,200,.16) 1.2deg,rgba(255,236,200,0) 3deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 60%);mask:radial-gradient(circle,transparent 8%,#000 60%)';document.body.appendChild(k)}
+  k.getAnimations&&k.getAnimations().forEach(a=>a.cancel());k.animate([{opacity:0,transform:'scale(1.4) rotate(0deg)'},{opacity:1,transform:'scale(1) rotate(6deg)',offset:.55},{opacity:0,transform:'scale(.7) rotate(10deg)'}],{duration:1800,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'});
+  const cv=renderer.domElement;cv.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:1800,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});try{sx('riser',.35,null,{rate:.6})}catch(x){}}
+function opnSoftFilm(next){if(OPN.ab)return;const cv=renderer.domElement;FT.kin=0;
+  playFilm(()=>{try{cv.getAnimations().forEach(a=>a.cancel())}catch(x){}cv.style.transition='none';cv.style.filter='';try{master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg!=null?FT.mg:.9}catch(x){}
+      opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Tonight</span>','',2.2)}catch(x){}after(2.4,()=>opnRoof(next))},
+    {soft:true,onFirst:()=>{setTimeout(()=>{if(!FILM.on)return;opnEscClean();const R=OPN.R;if(R)P.pos.copy(R.L(0,-40,0));W.g.visible=false;opnBlack(true,0)},2800)}})}
+/* the old white flash path still exists as a fallback, the escape now ends with the walk */
+opnToFilm=function(next){opnWalkCry(next)};
+{const _a=opnAbort;opnAbort=function(){FT.on=0;FT.cam=null;OPN.lockMove=0;ftVig(false);try{renderer.domElement.style.filter='';renderer.domElement.getAnimations().forEach(a=>a.cancel())}catch(x){}try{if(FT.mg!=null){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg}}catch(x){}return _a.apply(this,arguments)}}
 /* ================= on-screen prompts, redesigned =================
-   One clean pill instead of comic text: a glowing key cap when there is an action (E, or a tap target on phones),
-   the label, and a small line under it for controls ("WASD or arrows"). Text "Label|controls" splits into the two lines;
+   Two kinds: an objective line centred low on screen (no box, a small gold diamond), and an action prompt bottom right
+   (a white key cap with a ping, the label in caps). "Label|controls" adds a small second line;
    "E · Label" / "Tap · Label" / "PRESS E · Label" become a key cap. */
 {const st=document.createElement('style');st.textContent=`
-#x5hint{left:50%!important;bottom:calc(17% + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;align-items:center;gap:11px;padding:8px 18px 8px 8px;border-radius:999px;
-  background:linear-gradient(180deg,rgba(30,20,40,.84),rgba(12,8,18,.9))!important;border:1px solid rgba(242,212,150,.32);box-shadow:0 10px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
-  font:600 clamp(13px,1.15vw,15px)/1.2 Outfit,system-ui,sans-serif!important;letter-spacing:.04em!important;color:#fff3e2!important;-webkit-text-stroke:0!important;text-shadow:none!important;max-width:min(86vw,560px);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:ctaIn .45s cubic-bezier(.2,.8,.2,1)}
-#x5hint.noKey{padding-left:18px}
-#x5hint .ky{flex:0 0 auto;min-width:30px;height:30px;padding:0 8px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(180deg,#fff4d6,#e9c27a);color:#2a1606;font:800 14px/1 Outfit,system-ui;letter-spacing:.04em;
-  box-shadow:0 2px 0 #8a6326,0 0 16px rgba(255,200,110,.55)}
-#x5hint .ky.tap{width:30px;padding:0;border-radius:50%}#x5hint .ky.tap::after{content:'';width:10px;height:10px;border-radius:50%;background:#2a1606;box-shadow:0 0 0 4px rgba(42,22,6,.25)}
-#x5hint .lb{display:flex;flex-direction:column;gap:3px;min-width:0}
-#x5hint .lb b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#x5hint .lb small{font:600 10.5px/1.2 Outfit,system-ui;letter-spacing:.16em;text-transform:uppercase;color:rgba(242,212,150,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#x5hint.act{border-color:rgba(255,216,140,.8);cursor:pointer;animation:ctaIn .45s cubic-bezier(.2,.8,.2,1),ctaGlow 1.8s ease-in-out .45s infinite}
-#x5hint.act:active{transform:translateX(-50%) scale(.97)!important}
-@keyframes ctaIn{from{opacity:0;transform:translate(-50%,10px)}}
-@keyframes ctaGlow{50%{box-shadow:0 10px 28px rgba(0,0,0,.42),0 0 0 4px rgba(255,210,120,.12),0 0 26px rgba(255,200,110,.35)}}
-@media (max-height:440px){#x5hint{bottom:calc(30% + env(safe-area-inset-bottom,0px))!important}}`;document.head.appendChild(st)}
-x5Hint=function(text,fn){const h=x5UI().hint;if(!text){h.style.display='none';h.classList.remove('act');X5.hintFn=null;h._t='';return}
+#x5hint{all:unset;position:fixed!important;z-index:30!important;display:none;pointer-events:auto;font-family:Outfit,system-ui,sans-serif!important;-webkit-text-stroke:0!important;color:#fff!important;transform:none!important;animation:ctaIn .5s cubic-bezier(.2,.8,.2,1)}
+/* objective: centred above the bottom, no box, like a mission line */
+#x5hint.obj{left:50%!important;right:auto!important;bottom:calc(16% + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;text-align:center;flex-direction:column;align-items:center;gap:6px;max-width:86vw;pointer-events:none}
+#x5hint.obj b{font:600 clamp(15px,1.35vw,18px)/1.2 Outfit,system-ui!important;letter-spacing:.02em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.55)}
+#x5hint.obj b::before{content:'';display:inline-block;width:7px;height:7px;margin:0 10px 2px 0;transform:rotate(45deg);background:#f2c86a;box-shadow:0 0 10px rgba(242,200,106,.8);vertical-align:middle}
+#x5hint.obj small{font:600 10.5px/1 Outfit,system-ui!important;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62);text-shadow:0 1px 3px rgba(0,0,0,.9)}
+/* action: bottom right, a key cap and a label, nothing else */
+#x5hint.act{right:calc(26px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:calc(26px + env(safe-area-inset-bottom,0px))!important;align-items:center;gap:12px;cursor:pointer}
+#x5hint.act .ky{flex:0 0 auto;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:#fff;color:#111;font:800 14px/1 Outfit,system-ui;box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.14);position:relative}
+#x5hint.act .ky::after{content:'';position:absolute;inset:-7px;border-radius:11px;border:1.5px solid rgba(255,255,255,.55);animation:ctaPing 1.6s ease-out infinite}
+#x5hint.act .ky.tap{border-radius:50%}#x5hint.act .ky.tap::after{border-radius:50%}
+#x5hint.act b{font:700 13px/1.1 Outfit,system-ui!important;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.5)}
+#x5hint.act small{display:block;margin-top:4px;font:600 10px/1 Outfit,system-ui!important;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#x5hint.act:active .ky{transform:scale(.92)}
+@keyframes ctaPing{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes ctaIn{from{opacity:0}}
+@media (hover:none),(max-width:760px){#x5hint.act{right:auto!important;left:50%!important;transform:translateX(-50%)!important;bottom:calc(24% + env(safe-area-inset-bottom,0px))!important;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(10,8,14,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
+@media (max-height:440px){#x5hint.obj{bottom:calc(30% + env(safe-area-inset-bottom,0px))!important}}`;document.head.appendChild(st)}
+x5Hint=function(text,fn){const h=x5UI().hint;if(!text){h.style.display='none';h.className='';X5.hintFn=null;h._t='';return}
   const key=`${text}|${!!fn}`;X5.hintFn=fn;if(h._t===key&&h.style.display!=='none')return;h._t=key;
   let t=String(text),sub='',ky='';const bar=t.indexOf('|');if(bar>=0){sub=t.slice(bar+1);t=t.slice(0,bar)}
   const m=t.match(/^\s*(PRESS\s+E|E|TAP(?:\s+HERE)?|Tap(?:\s+here)?)\s*·\s*(.*)$/i);if(m){t=m[2];ky=/tap/i.test(m[1])?'tap':'E'}
   if(!ky&&fn)ky=(typeof isTouch!=='undefined'&&isTouch)?'tap':'E';if(ky==='E'&&typeof isTouch!=='undefined'&&isTouch)ky='tap';
   const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  h.innerHTML=(ky?`<span class="ky${ky==='tap'?' tap':''}">${ky==='tap'?'':esc(ky)}</span>`:'')+`<span class="lb"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>`;
-  h.classList.toggle('noKey',!ky);h.classList.toggle('act',!!fn);h.style.display='flex';h.style.animation='none';void h.offsetWidth;h.style.animation=''};
+  h.className=ky?'act':'obj';h.innerHTML=ky?`<span class="ky${ky==='tap'?' tap':''}">${ky==='tap'?'':esc(ky)}</span><span><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>`:`<b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}`;
+  h.style.display='flex'};
 
 /* ================= no glitch between back-to-back cutscenes: the letterbox and the dialogue box do not slide out and back in ================= */
 {const st=document.createElement('style');st.textContent='#cine.chain,#cine.chain *,#dlg.chain{transition:none!important;animation:none!important}';document.head.appendChild(st)}
@@ -16912,6 +17116,29 @@ opnReplay=function(){if(MODE==='open'||OPN.on)return;opnCSS();const b=$('opnLtr'
   after(.35,()=>{for(const e of enemies.slice())removeEnemy(e);opnCold(()=>{})})};
 /* prompts never sit on top of a cutscene */
 {const _mt=muTick;muTick=function(dt){_mt(dt);try{const h=X5UI&&X5UI.hint;if(h){const v=CS.active||(typeof FILM!=='undefined'&&FILM.on)?'hidden':'';if(h.style.visibility!==v)h.style.visibility=v}}catch(x){}}}
+/* ================= Maëlle's wand, remade =================
+   The old wand was a stretched hexagonal stick scaled up to fit the new model. Now: a turned walnut wand about a fifth
+   of her height, a carved grip with gold bands, a silver pommel, a tapering shaft and a small violet crystal at the tip.
+   The cast orb (W.orb) stays, small, at the crystal, so every spell still starts from the tip. */
+function wandBuild(len){const g=new THREE.Group();const wood=std({color:0x3a2216,roughness:.42,metalness:.05,emissive:0x0c0603}),dark=std({color:0x1e120c,roughness:.5}),gold=std({color:0xd9ad55,metalness:.85,roughness:.28,emissive:0x2a1a04}),silver=std({color:0xd0d4dc,metalness:.9,roughness:.22});
+  const L=len;const prof=[[0,0],[.0105,.004],[.0118,.02],[.0102,.04],[.0116,.065],[.0104,.09],[.0112,.11],[.0088,.125],[.0078,.2],[.0062,.29],[.0046,.37],[.0034,.42],[0,.425]].map(([r,y])=>new THREE.Vector2(r*L/.42,y*L/.42));
+  const shaft=new THREE.Mesh(new THREE.LatheGeometry(prof,18),wood);g.add(shaft);
+  for(const[y,r]of[[.02,.0124],[.095,.0118],[.118,.0116]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r*L/.42,.0016*L/.42,6,20),gold);t.rotation.x=Math.PI/2;t.position.y=y*L/.42;g.add(t)}
+  /* a spiral carving down the grip */
+  {const pts=[];for(let i=0;i<=40;i++){const k=i/40,a=k*Math.PI*6,y=(.025+k*.085)*L/.42,r=.0113*L/.42;pts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}const sp=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.0012*L/.42,5,false),dark);g.add(sp)}
+  const pom=new THREE.Mesh(new THREE.SphereGeometry(.0105*L/.42,14,10),silver);pom.position.y=-.004*L/.42;g.add(pom);
+  const tipY=.425*L/.42;const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.011*L/.42,0),new THREE.MeshStandardMaterial({color:0xe6d6ff,emissive:0x9a6cff,emissiveIntensity:1.4,roughness:.15,metalness:.1,transparent:true,opacity:.92}));
+  cr.scale.set(1,1.7,1);cr.position.y=tipY+.006*L/.42;g.add(cr);const cg=glowSprite(0xc8a8ff,.09*L/.42*4,.55);cg.position.y=tipY+.008*L/.42;g.add(cg);
+  g.userData={tipY:tipY+.008*L/.42,crystal:cr};return g}
+function wandRemake(){const e=W&&W.g&&W.g.userData.gs;if(!e||e.pending||e.key!=='maelle'||!W.orb||!W.orb.parent)return false;const w=W.orb.parent;if(w.userData.v2)return true;
+  W.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(e.root||W.g);const h=Math.max(.5,bb.max.y-bb.min.y);const ws=w.getWorldScale(new THREE.Vector3()).x||1;
+  const len=h*.2/ws;
+  for(const c of w.children)if(c!==W.orb&&c.isMesh)c.visible=false;if(w.userData.ring)w.userData.ring.visible=false;
+  const nw=wandBuild(len);nw.rotation.z=Math.PI/2;nw.position.x=.03/ws;w.add(nw);
+  const tip=V3(-(nw.userData.tipY)+nw.position.x,0,0);W.orb.position.copy(tip);W.orb.scale.multiplyScalar(.35);
+  w.userData.v2=nw;return true}
+{const _mt=muTick;muTick=function(dt){_mt(dt);if(W&&W.orb&&W.orb.parent&&!W.orb.parent.userData.v2&&(W._wandT=(W._wandT||0)-dt)<=0){W._wandT=.5;try{wandRemake()}catch(x){console.warn('wand',x)}}
+  const nw=W&&W.orb&&W.orb.parent&&W.orb.parent.userData.v2;if(nw){const c=nw.userData.crystal;c.rotation.y+=dt*1.4;c.material.emissiveIntensity=1.2+Math.sin((W._wt=(W._wt||0)+dt)*3)*.35}}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 

@@ -35,7 +35,7 @@ function opnClearRoofs(fy){const m4=new THREE.Matrix4(),p=V3(),q=new THREE.Quate
   scene.traverse(o=>{if(!o.isInstancedMesh)return;let ch=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m4);m4.decompose(p,q,sc);o.localToWorld(p);
       if(Math.abs(p.x-OPN_F.x)<6.5&&Math.abs(p.z-OPN_F.z)<5.4&&p.y>fy-2.2&&p.y<fy+9){o.setMatrixAt(i,Z);ch=1;n++}}if(ch)o.instanceMatrix.needsUpdate=true});return n}
 function opnRoom(){if(OPN.R)return OPN.R;opnPickHome();const g=new THREE.Group();let fy=0;for(const[dx,dz]of[[-4,-3.6],[4,-3.6],[-4,3.6],[4,3.6],[0,0]])fy=Math.max(fy,groundAt(OPN_F.x+dx,OPN_F.z+dz));fy+=.05;
-  let base=0;if(fy<4){base=1;fy=14.05}else opnClearRoofs(fy);g.position.set(OPN_F.x,fy,OPN_F.z);scene.add(g);const R={g,fy,W:5.4,D:4,H:3.3,clocks:[],pend:null,flames:[],box:[]};OPN.R=R;
+  let base=0;if(fy<4){base=1;fy=14.05}else opnClearRoofs(fy);g.position.set(OPN_F.x,fy,OPN_F.z);scene.add(g);const R={g,fy,W:6.1,D:4,H:3.3,clocks:[],pend:null,flames:[],box:[]};OPN.R=R;
   const L=(x,y,z)=>V3(OPN_F.x+x,fy+y,OPN_F.z+z);R.L=L;
   const B=(w,h,d,m,x,y,z,ry)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
   const tex=(w,h,f)=>{const t=canvasTex(w,h,f);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
@@ -119,7 +119,7 @@ function opnRoom(){if(OPN.R)return OPN.R;opnPickHome();const g=new THREE.Group()
   return R}
 function opnRoomOff(){const R=OPN.R;if(!R)return;for(const b of R.box){let i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);try{i=camWalls.indexOf(b);if(i>=0)camWalls.splice(i,1)}catch(x){}}scene.remove(R.g);OPN.R=null}
 /* the floor of the flat is flat, whatever the roof under it does */
-{const _ga=groundAt;groundAt=function(x,z,y){const R=OPN.R;if(R&&(y==null||y>R.fy-1.5)){const lx=x-OPN_F.x,lz=z-OPN_F.z;if(Math.abs(lx)<R.W+.25&&Math.abs(lz)<R.D+.25)return R.fy;if(Math.abs(lx-.6)<1.45&&lz>R.D&&lz<R.D+.82)return R.fy+.48}return _ga.apply(this,arguments)}}
+{const _ga=groundAt;groundAt=function(x,z,y){const R=OPN.R;if(R&&(y==null||y>R.fy-1.5)){const lx=x-OPN_F.x,lz=z-OPN_F.z;if(Math.abs(lx)<R.W+.25&&Math.abs(lz)<R.D+.25)return R.fy;if(Math.abs(lx)<R.W+.6&&lz>R.D&&lz<R.D+.86)return R.fy+.02}return _ga.apply(this,arguments)}}
 
 /* ---------- grandmother ---------- */
 function opnGran(){if(OPN.gran)return OPN.gran;const g=new THREE.Group();const plum=std({color:0x2c1834,roughness:.78,side:THREE.DoubleSide}),wool=std({color:0x6a1a2c,roughness:.95,side:THREE.DoubleSide}),skin=std({color:0xe0bca2,roughness:.6}),hair=std({color:0xd4d0cc,roughness:.55});
