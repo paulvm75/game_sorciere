@@ -217,7 +217,7 @@ function opnEscape(next){if(OPN.ab)return;const R=OPN.R;if(!R){opnMemoryOld(next
         W.g.visible=true;opnSetChild(true);P.pos.copy(R.L(.6,0,-2.65));P.face=0;yaw=Math.PI;OPN.lightAt=null;S.auto=1;S.mt=.6;try{W.a.fire('Idle_No_Loop',.8)}catch(x){}}},
     {who:'@',text:'Go away! Leave me alone!',cam:()=>({pos:headOf(P.pos,.95).add(V3(1.2,.05,1.1)),look:headOf(P.pos,.5)}),update:()=>shdFace(S,P.pos)}
   ],()=>{if(OPN.ab)return;opnHint('Run to the stairs',()=>P.pos.distanceTo(R.door3?R.door3.at:R.L(-2.9,0,-3.3))<1.35,()=>opnStairs(next));
-    try{x5Hint(isTouch?'Run! The stairs, by the wardrobe.':'Run! WASD to the stairs, by the wardrobe.')}catch(x){}})}
+    try{x5Hint(isTouch?'Run to the stairs':'Run to the stairs|WASD or arrows · the door left of the wardrobe')}catch(x){}})}
 
 function opnStreetSpot(){let b=null;try{for(const o of PM.bld)if(Math.abs(o.x-OPN_F.x)<.05&&Math.abs(o.z-OPN_F.z)<.05){b=o;break}}catch(x){}
   const fz=b?b.z+b.d/2:OPN_F.z+5.5;const z=Math.min(fz+3,-(RIVER+1.2));const p=V3(OPN_F.x+1.2,0,z);p.y=groundAt(p.x,p.z,999);return{p,fz,bw:b?b.w:9}}

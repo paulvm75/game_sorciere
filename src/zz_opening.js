@@ -181,10 +181,10 @@ function opnCold(next){opnCSS();const R=opnRoom(),G=opnGran();OPN.on=1;OPN.freez
     {dur:5.5,fov:46,cut:true,snap:true,title:['Paris','Ten years ago'],cam:k=>{const e=k*k*(3-2*k);return{pos:out(26-e*16).add(V3(-6+e*6,4-e*3.4,0)),look:win}},onStart:()=>{opnBlack(false,2.2);sx('wind',.35)}},
     {dur:3.6,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
     {who:'Grandma',text:'Maëlle. Come here, little one. I have something for you.',cam:()=>({pos:R.L(2.6,1.55,.9),look:headOf(P.pos,.8)}),onStart:()=>{try{G.fire('Interact',1.4)}catch(x){}}}
-  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Move with the joystick. Go to Grandma.':'Move with WASD. Go to Grandma.')}catch(x){}})}
+  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})}
 /* a hint that turns into "E · action" when you are close enough, and fires once */
 function opnHint(label,near,fn){OPN.hint={label,near,fn,t:0,last:''}}
-function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();const txt=ok?(isTouch?'Tap here · ':'E · ')+H.label:(H.t<6?(isTouch?'Move with the joystick. ':'Move with WASD. '):'')+H.label;
+function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();const txt=ok?(isTouch?'Tap · ':'E · ')+H.label:(H.t<8&&!isTouch?H.label+'|WASD or arrows to move':H.label);
   if(txt!==H.last||ok!==H.ok){H.last=txt;H.ok=ok;try{x5Hint(txt,ok?()=>{if(OPN.hint!==H)return;OPN.hint=null;x5Hint('');H.fn()}:null)}catch(x){}}
   if(H.t>26){OPN.hint=null;try{x5Hint('')}catch(x){}H.fn()}}
 function lerpV(a,b,k){return a.clone().lerp(b,k)}
