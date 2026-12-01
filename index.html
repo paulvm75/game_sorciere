@@ -16228,7 +16228,7 @@ function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next
 /* a chapter-select replay of chapter I runs the new opening instead of the old full film */
 function opnReplay(){if(MODE==='open'||OPN.on)return;after(.3,()=>{for(const e of enemies.slice())removeEnemy(e);opnBlack(true,0);opnCold(()=>{})})}
 /* inside the flat the camera stays inside the flat: clamp it to the room and frame the child */
-{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{const R=OPN.R;if(R&&OPN.child&&!CS.active){const F=OPN_F,c=camera.position;
+{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{const R=OPN.R;if(R&&OPN.child&&!CS.active&&!OPN.street){const F=OPN_F,c=camera.position;
   const want=headOf(P.pos,1.25).add(V3(Math.sin(yaw)*2.6,.35,Math.cos(yaw)*2.6));c.lerp(want,Math.min(1,dt*8));
   c.x=clamp(c.x,F.x-R.W+.3,F.x+R.W-.3);c.z=clamp(c.z,F.z-R.D+.3,F.z+R.D-.3);c.y=clamp(c.y,R.fy+.6,R.fy+R.H-.25);camera.lookAt(headOf(P.pos,.75))}
   /* the quay is lined with plane trees: during the chase the camera runs low, under the canopies */
@@ -16613,11 +16613,11 @@ function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&d
   V[0].addEventListener('loadedmetadata',()=>{try{V[0].currentTime=Math.max(0,from-FHQ.ch[cur][1])}catch(e){}},{once:true});
   const clock=()=>useClock?from+(performance.now()-c0)/1000:A.currentTime;
   const reveal=()=>{if(shown)return;shown=true;vis.style.opacity='1';o.style.background='#000';if(white){wh.style.opacity='0'}try{opt.onFirst&&opt.onFirst()}catch(x){}};
-  const go=()=>{if(started||ended)return;started=true;try{A.currentTime=from}catch(e){}
+  const go=()=>{if(started||ended)return;started=true;try{if(from&&Math.abs(A.currentTime-from)>.2)A.currentTime=from}catch(e){}if(useClock)c0=performance.now();
     const p=A.play();if(p&&p.catch)p.catch(()=>{A.muted=true;const q=A.play();if(q&&q.catch)q.catch(()=>{useClock=true;c0=performance.now()})});
     const pv=vis.play();if(pv&&pv.catch)pv.catch(()=>{tap.style.display='block'});
     try{if(vis.requestVideoFrameCallback)vis.requestVideoFrameCallback(()=>reveal())}catch(e){}vis.addEventListener('playing',()=>setTimeout(reveal,60),{once:true});setTimeout(reveal,2500)};
-  let rdy=0;V[0].addEventListener('canplay',()=>{rdy|=1;if(rdy===3)go()},{once:true});A.addEventListener('canplay',()=>{rdy|=2;if(rdy===3)go()},{once:true});
+  let rdy=0;V[0].addEventListener('canplay',()=>{rdy|=1;if(rdy===3)go()},{once:true});A.addEventListener('loadedmetadata',()=>{try{if(from)A.currentTime=from}catch(e){}},{once:true});A.addEventListener('canplay',()=>{rdy|=2;if(rdy===3)go()},{once:true});
   A.addEventListener('error',()=>{if(!useClock){useClock=true;c0=performance.now()-Math.max(0,(A.currentTime||from)-from)*1000}rdy|=2;if(rdy===3)go()},{once:true});setTimeout(go,4500);
   const tick=()=>{if(ended)return;const t=clock();
     if(started&&(t>=to-.03||(A.ended&&!useClock))){finish();return}

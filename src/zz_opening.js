@@ -337,7 +337,7 @@ function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next
 /* a chapter-select replay of chapter I runs the new opening instead of the old full film */
 function opnReplay(){if(MODE==='open'||OPN.on)return;after(.3,()=>{for(const e of enemies.slice())removeEnemy(e);opnBlack(true,0);opnCold(()=>{})})}
 /* inside the flat the camera stays inside the flat: clamp it to the room and frame the child */
-{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{const R=OPN.R;if(R&&OPN.child&&!CS.active){const F=OPN_F,c=camera.position;
+{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{const R=OPN.R;if(R&&OPN.child&&!CS.active&&!OPN.street){const F=OPN_F,c=camera.position;
   const want=headOf(P.pos,1.25).add(V3(Math.sin(yaw)*2.6,.35,Math.cos(yaw)*2.6));c.lerp(want,Math.min(1,dt*8));
   c.x=clamp(c.x,F.x-R.W+.3,F.x+R.W-.3);c.z=clamp(c.z,F.z-R.D+.3,F.z+R.D-.3);c.y=clamp(c.y,R.fy+.6,R.fy+R.H-.25);camera.lookAt(headOf(P.pos,.75))}
   /* the quay is lined with plane trees: during the chase the camera runs low, under the canopies */

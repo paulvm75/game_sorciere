@@ -35,11 +35,11 @@ function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&d
   V[0].addEventListener('loadedmetadata',()=>{try{V[0].currentTime=Math.max(0,from-FHQ.ch[cur][1])}catch(e){}},{once:true});
   const clock=()=>useClock?from+(performance.now()-c0)/1000:A.currentTime;
   const reveal=()=>{if(shown)return;shown=true;vis.style.opacity='1';o.style.background='#000';if(white){wh.style.opacity='0'}try{opt.onFirst&&opt.onFirst()}catch(x){}};
-  const go=()=>{if(started||ended)return;started=true;try{A.currentTime=from}catch(e){}
+  const go=()=>{if(started||ended)return;started=true;try{if(from&&Math.abs(A.currentTime-from)>.2)A.currentTime=from}catch(e){}if(useClock)c0=performance.now();
     const p=A.play();if(p&&p.catch)p.catch(()=>{A.muted=true;const q=A.play();if(q&&q.catch)q.catch(()=>{useClock=true;c0=performance.now()})});
     const pv=vis.play();if(pv&&pv.catch)pv.catch(()=>{tap.style.display='block'});
     try{if(vis.requestVideoFrameCallback)vis.requestVideoFrameCallback(()=>reveal())}catch(e){}vis.addEventListener('playing',()=>setTimeout(reveal,60),{once:true});setTimeout(reveal,2500)};
-  let rdy=0;V[0].addEventListener('canplay',()=>{rdy|=1;if(rdy===3)go()},{once:true});A.addEventListener('canplay',()=>{rdy|=2;if(rdy===3)go()},{once:true});
+  let rdy=0;V[0].addEventListener('canplay',()=>{rdy|=1;if(rdy===3)go()},{once:true});A.addEventListener('loadedmetadata',()=>{try{if(from)A.currentTime=from}catch(e){}},{once:true});A.addEventListener('canplay',()=>{rdy|=2;if(rdy===3)go()},{once:true});
   A.addEventListener('error',()=>{if(!useClock){useClock=true;c0=performance.now()-Math.max(0,(A.currentTime||from)-from)*1000}rdy|=2;if(rdy===3)go()},{once:true});setTimeout(go,4500);
   const tick=()=>{if(ended)return;const t=clock();
     if(started&&(t>=to-.03||(A.ended&&!useClock))){finish();return}
