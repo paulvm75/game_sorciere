@@ -16112,6 +16112,7 @@ function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSe
     {dur:3.4,fov:40,cut:true,snap:true,cam:slit,onStart:()=>{try{sxStop('opnRumble',.3)}catch(x){}sx('heart',.5);OPN.lightFlick=0;try{G.setBase('Spell_Simple_Idle_Loop')}catch(x){}OPN.purple=2.2},update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {who:'The Crown',text:'Hello, old witch. You kept me waiting a very long time.',cam:slit,update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {who:'Grandma',text:'You can\'t have her. You can\'t have any of them.',cam:slit,update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
+    {who:'The Crown',text:'All of them... all of them will be mine.',cam:slit,onStart:()=>{try{if(F)F.set('claw')}catch(x){}P.shake=.5;OPN.purple=3.2},update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('skyshatter',.9);sx('impact',1);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
         if(F){F.set('claw');F.burst(2)}OPN.purple=6;opnFlash(350,'#c8a8ff')},
       update:(dt,k)=>{if(F){F.tick(dt);F.g.position.lerp(R.L(.6,1.4,4.4),Math.min(1,dt*1.5))}if(OPN.hatOn)R.hat.position.copy(hatP());for(let i=0;i<4;i++)SM.emit(R.L(rand(-1,2.2),rand(.3,2.8),rand(1.5,4)),{c0:0x0c1e22,c1:0x010304,s0:1.5,s1:5,life:1.6,a:.8,speed:2.5});
@@ -16143,7 +16144,7 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
   const tolls=n=>{for(let i=0;i<n;i++)after(i*.85,()=>{try{sx('toll',.7-i*.08,null,{rate:.94})}catch(x){}})};
   playCutscene([
     {dur:3.2,fov:40,cut:true,snap:true,cam:k=>({pos:headOf(P.pos,1.9).addScaledVector(r(),2.8-k*.4).addScaledVector(f(),1.4),look:headOf(P.pos,1.45)}),onStart:()=>{opnBlack(false,.45);tolls(4);P.heroAnim='Idle_Loop'}},
-    {who:'@',text:'Four... five...',cam:k=>({pos:headOf(P.pos,1.6).addScaledVector(r(),2.2).addScaledVector(f(),.9),look:headOf(P.pos,1.5).addScaledVector(f(),6)}),onStart:()=>{after(.6,()=>{try{noise(.12,.04,500)}catch(x){}})}},
+    {who:'@',text:'Four... five...',cam:k=>RR?({pos:RR.L(2.05,2.15,RR.D+.55),look:RR.L(0,1.85,RR.D+3.2)}):({pos:headOf(P.pos,1.6).addScaledVector(r(),2.2).addScaledVector(f(),.9),look:headOf(P.pos,1.5).addScaledVector(f(),6)}),onStart:()=>{after(.6,()=>{try{noise(.12,.04,500)}catch(x){}})}},
     {dur:2.6,fov:42,cut:true,cam:k=>({pos:headOf(P.pos,1.3+k*.05).addScaledVector(f(),1.7-k*.12).addScaledVector(r(),.38),look:headOf(P.pos,1.55).addScaledVector(f(),.2)}),onStart:()=>{P.heroAnim='Spell_Simple_Idle_Loop';OPN.watch=opnWatch();scene.add(OPN.watch)},
       update:()=>{const w=OPN.watch;if(!w)return;w.position.copy(headOf(P.pos,1.22).addScaledVector(f(),.36));w.rotation.set(-.52,P.face,0,'YXZ')}},
     {who:'@',text:'The bells stopped. Grandma\'s watch stopped. Every clock in Paris... just like that night.',cam:witchShot(1,3.4,2),onStart:()=>{if(OPN.watch){scene.remove(OPN.watch);OPN.watch=null}P.heroAnim=null}},
@@ -16158,7 +16159,7 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
     {dur:1.8,fov:58,cut:true,cam:k=>{const L=OPN.leap,b=L?L.b:P.pos,n=OPN.route&&OPN.route[1]?V3(OPN.route[1].x-b.x,0,OPN.route[1].z-b.z).normalize():r();return{pos:V3(b.x,b.y+1.15,b.z).addScaledVector(n,4.4-k*.5),look:headOf(P.pos,1.1)}},update:dt=>opnLeapUpd(dt)}
   ],()=>{document.body.classList.remove('opnHide');P.vy=0;P.onGround=true;const R1=OPN.route[2]||OPN.route[1];P.face=Math.atan2(R1.x-P.pos.x,R1.z-P.pos.z);yaw=P.face+Math.PI;opnChase(next)});void pg}
 function opnLeapUpd(dt){const L=OPN.leap;if(!L)return;L.t+=dt;const e=Math.min(1,L.t/1.75);P.pos.lerpVectors(L.a,L.b,e);P.pos.y=lerp(L.a.y,L.b.y,e*e)+Math.sin(e*Math.PI)*2.2;
-  if(e>.8&&!L.fl){L.fl=1;runeFlash(L.b,0xb58cff,4,.7);SP.emit(headOf(L.b,.6),{n:50,c0:0xffffff,c1:0x7a40ff,speed:6,life:.7});for(let i=0;i<14;i++)SP.emit(headOf(P.pos,2.5).add(V3(rand(-1.5,1.5),rand(0,2),rand(-1.5,1.5))),{n:1,c0:0x6ab04a,c1:0x2a5a2a,speed:1.5,life:1.4,s0:.18,s1:.05});try{sfx.fly()}catch(x){}}
+  if(e>.8&&!L.fl){L.fl=1;SM.emit(headOf(L.b,.3),{n:14,c0:0x3a3050,c1:0x0c0a14,s0:.8,s1:2.6,life:1,a:.5,speed:2.4,flat:true});SP.emit(headOf(L.b,.6),{n:50,c0:0xffffff,c1:0x7a40ff,speed:6,life:.7});for(let i=0;i<14;i++)SP.emit(headOf(P.pos,2.5).add(V3(rand(-1.5,1.5),rand(0,2),rand(-1.5,1.5))),{n:1,c0:0x6ab04a,c1:0x2a5a2a,speed:1.5,life:1.4,s0:.18,s1:.05});try{sfx.fly()}catch(x){}}
   if(e>=1&&!L.land){L.land=1;P.heroAnim=null;P.shake=Math.max(P.shake||0,.35);try{sfx.land?sfx.land():tone(90,.18,'sine',.08)}catch(x){}}}
 /* Hakuko for the chase: the boss model, no AI, a golden page in her paw */
 function opnFox(){if(OPN.fox)return OPN.fox;let m=null;try{m=ETYPES.kitsune.build()}catch(x){}if(!m){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.ConeGeometry(.4,1.7,10),std({color:0xf4f2f4}));b.position.y=.85;g.add(b);m={g,body:g,anim:null}}
@@ -16194,7 +16195,7 @@ function opnChaseTick(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||CS.
 function opnCheckpoint(){try{x5Banner('CHECKPOINT','',  '#f2d496',1.1)}catch(x){}try{tone(990,.12,'sine',.05);tone(1480,.18,'sine',.04,1,.08)}catch(x){}}
 function opnRestart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;P.flying=false;K.g.position.copy(R[C.cp]);
   try{x5Banner('SHE GOT AWAY','BACK TO THE LAST CHECKPOINT','#ff8a9a',1.6)}catch(x){}}
-function opnWave(n){const K=OPN.fox;for(let i=0;i<n;i++){const s=findSpot(K.g.position.x,K.g.position.z,4,12)||findSpot(P.pos.x,P.pos.z,8,16);if(s){const e=spawnEnemy(i%2?'spider':'pig',s);if(e)e.opnWave=1;runeFlash(s,0x6a2a8a,3,1)}}
+function opnWave(n){const K=OPN.fox;for(let i=0;i<n;i++){const s=findSpot(K.g.position.x,K.g.position.z,4,12)||findSpot(P.pos.x,P.pos.z,8,16);if(s){const e=spawnEnemy(i%2?'spider':'pig',s);if(e)e.opnWave=1;SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}
   try{toast('Hakuko is letting the catacomb vermin out to slow you down.','Ambush')}catch(x){}}
 /* ---------- 6. the face-off at the Trocadéro, the Eiffel Tower across the river ---------- */
 function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next=C.next;OPN.chase=null;$('opnChase').classList.remove('on');try{sxStop('opnRun',.6)}catch(x){}try{x5Hint('')}catch(x){}
@@ -16208,7 +16209,7 @@ function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next
     {who:'@',text:'She bargained...? Is she alive?',cam:witchShot(1,3.2,1.9)},
     {who:'Hakuko',text:'Alive is a strong word. Grow some claws, little witch. Then come and take it.',cam:()=>({pos:headOf(kp,1.6).addScaledVector(side,3).addScaledVector(toE,-1),look:headOf(kp,1.7)})},
     {dur:2.6,fov:48,cut:true,cam:k=>({pos:headOf(P.pos,2.4).addScaledVector(V3(P.pos.x-kp.x,0,P.pos.z-kp.z).normalize(),4.5),look:headOf(kp,1.5+k*3)}),onStart:()=>{sx('cackle',1);after(.5,()=>{flash(headOf(kp,1.2),0xff6040,26);SP.emit(headOf(kp,1.2),{n:120,c0:0xffffff,c1:0xff5020,speed:10,life:1,s0:.5,s1:.04});SM.emit(headOf(kp,1),{n:30,c0:0x401010,c1:0x080204,s0:2,s1:6,life:1.6,a:.6,speed:3});opnFoxOff();
-        for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);runeFlash(s,0x6a2a8a,3,1)}}})}},
+        for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}})}},
     {who:'@',text:'Fine. If I have to go through every monster in Paris to get to you, I will.',cam:witchShot(-1,3.6,2.2)}
   ],()=>{OPN.on=0;OPN.freeze=0;bossTimer=40;peaceT=0;try{x5Hint('')}catch(x){}try{opnCardShow('','<span style="font-size:.4em;letter-spacing:.3em">Grandmother\'s pages</span>','0 / 7 recovered · Hakuko has the first',3.4)}catch(x){}next&&next()})}
 
@@ -16224,6 +16225,21 @@ function opnReplay(){if(MODE==='open'||OPN.on)return;after(.3,()=>{for(const e o
   else if(OPN.chase&&!CS.active&&!P.flying&&P.alive){const c=camera.position,vx=Math.sin(yaw),vz=Math.cos(yaw);let hl=4.4;
     for(const t of camTrees||[]){const tx=t[0]-P.pos.x,tz=t[1]-P.pos.z,u=tx*vx+tz*vz;if(u<.3||u>hl+.6)continue;if(Math.abs(tx*vz-tz*vx)<.75)hl=Math.max(1.6,Math.min(hl,u-.9))}
     OPN.chl=hl<(OPN.chl||hl)?Math.max(hl,lerp(OPN.chl,hl,Math.min(1,dt*14))):lerp(OPN.chl||hl,hl,Math.min(1,dt*3));c.set(P.pos.x+vx*OPN.chl,P.pos.y+2.05,P.pos.z+vz*OPN.chl);camera.lookAt(P.pos.x,P.pos.y+1.5,P.pos.z)}}catch(x){}return r}}
+
+/* ---------- leaving the opening half-way (chapter select, replay): put the world back exactly as the game expects it ---------- */
+function opnAbort(){if(!OPN.on&&!OPN.chase&&!OPN.child&&!OPN.hint)return;OPN.ab=1;OPN.on=0;OPN.freeze=0;OPN.tick=0;OPN.chase=null;OPN.hint=null;
+  try{opnSetChild(false)}catch(x){}OPN.child=0;try{x5Hint('')}catch(x){}try{$('opnChase').classList.remove('on')}catch(x){}
+  document.body.classList.remove('opnHide');try{opnBlack(false,0)}catch(x){}try{$('opnCard').classList.remove('on')}catch(x){}
+  try{opnLightsOff()}catch(x){}try{opnGranOff()}catch(x){}try{opnFoxOff()}catch(x){}try{if(OPN.fig){xcFigOff();OPN.fig=null}}catch(x){}
+  try{sxStop('opnRumble',.2)}catch(x){}try{sxStop('opnRun',.2)}catch(x){}
+  if(OPN.watch){scene.remove(OPN.watch);OPN.watch=null}if(OPN.light){scene.remove(OPN.light);OPN.light=null}
+  OPN.door=0;OPN.dark=0;OPN.purple=0;OPN.green=0;OPN.wind=0;OPN.bend=0;OPN.lightFlick=0;OPN.leap=null;
+  try{W.g.visible=true;W.g.scale.setScalar(1)}catch(x){}P.heroAnim=null;try{renderer.domElement.style.filter=''}catch(x){}
+  if(bossTimer>9000)bossTimer=40;try{for(const w of PB.walls)w.visible=true}catch(x){}try{for(const w of PW.walls)w.visible=true}catch(x){}OPN.pbOn=0;OPN.pwOn=0;try{TUT.flyShown=true}catch(x){}}
+{const _ac=applyChapter;applyChapter=function(){try{opnAbort()}catch(x){console.warn(x)}return _ac.apply(this,arguments)}}
+/* a stale timer from an aborted run never restarts a stage */
+{const _c=opnCold;opnCold=function(){OPN.ab=0;return _c.apply(this,arguments)}}
+{const G=f=>function(){if(OPN.ab)return;return f.apply(this,arguments)};opnGift=G(opnGift);opnStop=G(opnStop);opnCloset=G(opnCloset);opnTitle=G(opnTitle);opnFilm=G(opnFilm);opnRoof=G(opnRoof);opnChase=G(opnChase);opnFaceoff=G(opnFaceoff)}
 /* ================= STORY THREAD: every guardian of act I carries a wisp of the Crown and one of grandmother's pages ================= */
 const PAGES_OF=['kitsune','beast','giant','catdemon','slug','queen','illusion'];
 function pagesGot(){return PAGES_OF.filter(b=>beaten.has(b)).length}
@@ -16242,7 +16258,7 @@ function kitsuneEnding(c){const center=c.clone();center.y=Math.max(center.y,grou
   const orb=k=>({pos:V3(center.x+Math.sin(k*1.2)*10,center.y+4,center.z+Math.cos(k*1.2)*10),look:center});const cv=renderer.domElement;
   playCutscene([
     {who:'Hakuko',text:'You are stronger than you look, witch. But he will smell my blood.',cam:orb},
-    {who:'Hakuko',text:'The Nine-Tails is coming...',cam:orb},
+    {who:'Hakuko',text:'The Nine-Tails is coming.',cam:orb},
     /* the wisp: out of the mask, over the roofs, into the river */
     {dur:3.6,fov:52,cut:true,cam:k=>{const p=wsp?wsp.p:center;return{pos:p.clone().add(V3(4.5,2.2-k,4.5)),look:p}},onStart:()=>{wsp=crownWisp(headOf(center,1.6),3.4)}},
     {dur:2.6,fov:46,cut:true,cam:k=>({pos:headOf(P.pos,2.4).addScaledVector(f(),-3.5),look:headOf(center,4.5-k*3)}),onStart:()=>{const pm=new THREE.Mesh(new THREE.PlaneGeometry(.34,.44),new THREE.MeshBasicMaterial({color:0xfff0c0,side:THREE.DoubleSide,transparent:true}));pm.add(glowSprite(0xffd070,1.4,.9));
@@ -16301,6 +16317,86 @@ const CKP={retry:0,boss:null};
 
 {const _mt=muTick;muTick=function(dt){_mt(dt);try{tgTick()}catch(x){}try{hoTick(dt)}catch(x){}
   if(SLW.t>0){SLW.t-=dt;SLW.k=SLW.t>.35?.22:lerp(1,.22,SLW.t/.35);if(SLW.t<=0){SLW.k=1;document.body.classList.remove('witchTime')}}}}
+/* ================= SWIMMING: in the Seine, not on top of it =================
+   The story river was lowered to y -2.3 for the stone embankments, but the swim floor stayed at -0.85,
+   so she paddled two metres above the water. Now the water line sits at her shoulders, she bobs with
+   the current, strokes splash, a wake opens behind her and rings spread on the surface. */
+const SWM={wy:null,wyT:0,t:0,on:0,cur:0,ring:0,stroke:0,side:1,pool:[],tex:null};
+function swmWaterY(){SWM.wyT-=1;if(SWM.wyT>0&&SWM.wy!==null)return SWM.wy;SWM.wyT=120;const rw=scene.getObjectByName('riverWater');if(!rw)return SWM.wy;let y=null;
+  scene.traverse(o=>{if(y===null&&o.isMesh&&o.material===rw.material&&Math.abs(o.position.z)<1)y=o.position.y});if(y!==null)SWM.wy=y;return SWM.wy}
+function swmStory(x,z){return MODE!=='open'&&(typeof CH2==='undefined'||!CH2.zone||CH2.zone==='paris')&&x>WB.x0-80&&x<WB.x1+80&&stWater(x,z)}
+/* the river floor the swimmer floats over: shoulders at the surface */
+const SWM_DEPTH=1.58;
+{const _ga=groundAt;groundAt=function(x,z,y){const g=_ga.apply(this,arguments);if(g>-.86&&g<-.84&&swmStory(x,z)){const wy=swmWaterY();if(wy!==null&&wy<-1)return wy-SWM_DEPTH}return g}}
+
+function swmRingMesh(){let m=SWM.pool.find(o=>!o.visible);if(m)return m;
+  if(!SWM.tex)SWM.tex=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,30,64,64,64);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.7,'rgba(220,235,255,.0)');g.addColorStop(.86,'rgba(235,245,255,.75)');g.addColorStop(.93,'rgba(200,220,240,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
+  m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:SWM.tex,transparent:true,depthWrite:false,opacity:0,fog:true}));m.rotation.x=-Math.PI/2;m.renderOrder=3;m.visible=false;m.userData={t:0,life:1.6,s0:.5,s1:3};scene.add(m);SWM.pool.push(m);return m}
+function swmRing(x,y,z,s0,s1,life,a){const m=swmRingMesh();m.position.set(x,y+.035,z);m.userData={t:0,life,s0,s1,a};m.scale.setScalar(s0);m.material.opacity=a;m.visible=true}
+function swmRingTick(dt){for(const m of SWM.pool){if(!m.visible)continue;const u=m.userData;u.t+=dt;const k=u.t/u.life;if(k>=1){m.visible=false;continue}const e=1-Math.pow(1-k,2.2);m.scale.setScalar(u.s0+(u.s1-u.s0)*e);m.material.opacity=u.a*(1-k)*(1-k)}}
+
+function swmTick(dt){swmRingTick(dt);
+  if(!P.alive||!P.swim||P.flying||P.climb||!swmStory(P.pos.x,P.pos.z)){SWM.on=0;return}
+  const wy=swmWaterY();if(wy===null||wy>-1){SWM.on=0;return}
+  const mv=clamp(P.moveAmt||0,0,1.4);SWM.t+=dt;
+  /* float: a slow swell, plus the lift and dip of each stroke */
+  const bob=Math.sin(SWM.t*1.9)*.055+(mv>.12?Math.sin(SWM.t*6.4)*.035*mv:0);SWM.mv=lerp(SWM.mv||0,clamp(mv,0,1),Math.min(1,dt*2.5));const tgt=wy-SWM_DEPTH+SWM.mv*.09+bob;
+  if(!SWM.on){SWM.on=1;SWM.cur=P.pos.y;SWM.ring=0;SWM.stroke=.2;
+    /* the plunge */const sp=V3(P.pos.x,wy+.1,P.pos.z);SP.emit(sp,{n:46,c0:0xffffff,c1:0x9ab8d0,s0:.55,s1:.06,life:1.1,up:5.5,speed:3.5,grav:9,jitter:.6});swmRing(sp.x,wy,sp.z,.6,4.2,1.5,.7);swmRing(sp.x,wy,sp.z,.3,2.4,1,.5);
+    try{noise(.55,.16,700,'lowpass');thud(.22,60)}catch(x){}}
+  SWM.cur=lerp(SWM.cur,tgt,Math.min(1,dt*(SWM.cur>tgt+.5?3.2:5)));P.pos.y=SWM.cur;P.vy=0;W.g.position.y=P.pos.y;
+  const fx=Math.sin(P.face),fz=Math.cos(P.face),sx=Math.cos(P.face),sz=-Math.sin(P.face);
+  /* rings on the surface around her shoulders */
+  SWM.ring-=dt;if(SWM.ring<=0){SWM.ring=mv>.12?.42:1.15;swmRing(P.pos.x-fx*.25*mv,wy,P.pos.z-fz*.25*mv,.55,mv>.12?2.4:1.9,mv>.12?1.3:1.9,mv>.12?.42:.32)}
+  if(mv>.12){
+    /* the wake: two foam lines peeling off behind her */
+    if(Math.random()<dt*30*mv)for(const s of[-1,1])SP.emit(V3(P.pos.x-fx*.7+sx*s*.3,wy+.04,P.pos.z-fz*.7+sz*s*.3),{n:1,c0:0xf4f8ff,c1:0x7f9ab8,s0:.32,s1:.05,life:1.2,speed:.5,flat:true,dir:V3(sx*s*.6-fx*.4,0,sz*s*.6-fz*.4),dirJ:.6});
+    /* strokes: one hand then the other cuts the water */
+    SWM.stroke-=dt*(.8+mv*.6);if(SWM.stroke<=0){SWM.stroke=.5;SWM.side*=-1;const hx=P.pos.x+fx*.75+sx*SWM.side*.38,hz=P.pos.z+fz*.75+sz*SWM.side*.38;
+      SP.emit(V3(hx,wy+.08,hz),{n:12,c0:0xffffff,c1:0xa8c4dc,s0:.32,s1:.04,life:.7,up:2.2,speed:1.6,grav:7,jitter:.12});swmRing(hx,wy,hz,.25,1.1,.8,.45);
+      try{noise(.16,.035,1500+Math.random()*500,'bandpass')}catch(x){}}}
+  else if(Math.random()<dt*2)SP.emit(V3(P.pos.x+rand(-.5,.5),wy+.04,P.pos.z+rand(-.5,.5)),{n:1,c0:0xeaf2ff,c1:0x7f9ab8,s0:.22,s1:.04,life:1,speed:.2,flat:true})}
+{const _up=updatePlayer;updatePlayer=function(dt){const r=_up.apply(this,arguments);try{swmTick(dt)}catch(x){}return r}}
+
+/* a jump from deep water is a real kick up out of the river, so a second jump can call the broom */
+{const _dj=doJump;doJump=function(){const sw=P.swim&&swmStory(P.pos.x,P.pos.z),wy=swmWaterY();const r=_dj.apply(this,arguments);
+  if(sw&&!P.swim&&!P.climb&&wy!==null&&wy<-1){P.pos.y=Math.max(P.pos.y,wy-.55);P.vy=Math.max(P.vy,9.2);SWM.on=0;
+    SP.emit(V3(P.pos.x,wy+.1,P.pos.z),{n:30,c0:0xffffff,c1:0x9ab8d0,s0:.45,s1:.05,life:.9,up:4.5,speed:2.6,grav:9,jitter:.4});swmRing(P.pos.x,wy,P.pos.z,.5,3,1.2,.6)}
+  else if(P.climb&&wy!==null&&wy<-1&&swmStory(P.climb.x0,P.climb.z0))SP.emit(V3(P.pos.x,wy+.1,P.pos.z),{n:26,c0:0xffffff,c1:0x9ab8d0,s0:.45,s1:.05,life:.9,up:4,speed:2.4,grav:9,jitter:.4});return r}}
+
+/* the camera never dips under the surface */
+{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{const c=camera.position;if(swmStory(c.x,c.z)){const wy=swmWaterY();if(wy!==null&&c.y<wy+.5){c.y=wy+.5;camera.lookAt(P.pos.x,P.pos.y+(P.swim?1.7:1.5),P.pos.z)}}}catch(x){}return r}}
+/* ripples keep fading during cutscenes too */
+{const _mt=muTick;muTick=function(dt){_mt(dt);if(CS.active)try{swmRingTick(dt)}catch(x){}}}
+
+/* ---------- no more glyph circles: every rune flash becomes a soft pool of light and a lift of sparks ---------- */
+const SOFTFL=canvasTex(256,256,x=>{const g=x.createRadialGradient(128,128,4,128,128,128);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.25,'rgba(255,255,255,.45)');g.addColorStop(.6,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256)});
+runeFlash=function(pos,color,size,dur){const d=decal(SOFTFL,color,size*.9);d.position.set(pos.x,(pos.y||0)+.12,pos.z);
+  addFx(d,dur,(f,k)=>{const s=k<.25?k/.25:1;d.scale.setScalar(.5+.6*s);d.material.opacity=(k<.25?k/.25:1-(k-.25)/.75)*.8});
+  try{SP.emit(V3(pos.x,(pos.y||0)+.3,pos.z),{n:Math.round(10+size*3),c0:0xffffff,c1:color,s0:.28,s1:.03,life:.8,up:2.2,speed:1.4,jitter:size*.25})}catch(x){}}
+/* ---------- short landscape phones: chapter cards and toasts sit above the thumb buttons, never under them ---------- */
+{const st=document.createElement('style');st.textContent='@media (max-height:440px){#toast{top:calc(74px + env(safe-area-inset-top,0px))!important;z-index:25;pointer-events:none}}';document.head.appendChild(st)}
+/* opening + act I voices (ElevenLabs v4): Grandma = Harriet, Maëlle = Blondie, Hakuko = Izumi, the Crown = Matthew Schmitz */
+const XLO={"op_g1": "Maëlle. Come here, little one. I have something for you.", "op_g2": "Your very first light. Hold it close, and never let it go out.", "op_g3": "It always finds its way home. Just like you.", "op_g4": "...No. Not tonight. Not her.", "op_g5": "Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.", "op_g6": "You can't have her. You can't have any of them.", "op_g7": "Seven guardians, Maëlle. Break them, and the Crown wakes. Don't break them.", "op_m1": "Four... five...", "op_m2": "The bells stopped. Grandma's watch stopped. Every clock in Paris... just like that night.", "op_m3": "That page... that's Grandma's handwriting.", "op_m4": "She bargained...? Is she alive?", "op_m5": "Fine. If I have to go through every monster in Paris to get to you, I will.", "op_m6": "Give it back. That's her handwriting.", "op_m7": "Thirteen. ...Too late for that, Grandma.", "op_m8": "Come back here!", "op_m9": "You're not losing me that easily!", "op_m10": "Hakuko! Stop!", "op_m11": "It's warm!", "op_m12": "...Grandma?", "op_h1": "Finders keepers, little witch. Run, if you want it back.", "op_h2": "Your grandmother wrote this the night she bargained with the Crown.", "op_h3": "Alive is a strong word. Grow some claws, little witch. Then come and take it.", "op_h4": "Back for your grandmother's page, little witch? You grew claws fast.", "op_h5": "Then take it from my cold paws.", "op_h6": "Too slow, little witch!", "op_h7": "Keep up, keep up!", "op_h8": "Is that all you've got?", "op_c1": "Hello, old witch. You kept me waiting a very long time.", "op_c2": "All of them... all of them will be mine."};
+const XLOW={"op_g1": "Grandma", "op_g2": "Grandma", "op_g3": "Grandma", "op_g4": "Grandma", "op_g5": "Grandma", "op_g6": "Grandma", "op_g7": "Grandma", "op_m1": "@", "op_m2": "@", "op_m3": "@", "op_m4": "@", "op_m5": "@", "op_m6": "@", "op_m7": "@", "op_m8": "@", "op_m9": "@", "op_m10": "@", "op_m11": "@", "op_m12": "@", "op_h1": "Hakuko", "op_h2": "Hakuko", "op_h3": "Hakuko", "op_h4": "Hakuko", "op_h5": "Hakuko", "op_h6": "Hakuko", "op_h7": "Hakuko", "op_h8": "Hakuko", "op_c1": "The Crown", "op_c2": "The Crown"};
+const VOPK9={idx:{"op_g1": [0, 48946], "op_g2": [48946, 63365], "op_g3": [112311, 42363], "op_g4": [154674, 36720], "op_g5": [191394, 62738], "op_g6": [254132, 38601], "op_g7": [292733, 69948], "op_m1": [362681, 25749], "op_m2": [388430, 81233], "op_m3": [469663, 38601], "op_m4": [508264, 31705], "op_m5": [539969, 63052], "op_m6": [603021, 33899], "op_m7": [636920, 37661], "op_m8": [674581, 16031], "op_m9": [690612, 27316], "op_m10": [717928, 23241], "op_m11": [741169, 18853], "op_m12": [760022, 15091], "op_h1": [775113, 48319], "op_h2": [823432, 41423], "op_h3": [864855, 70262], "op_h4": [935117, 55215], "op_h5": [990332, 29824], "op_h6": [1020156, 24182], "op_h7": [1044338, 20420], "op_h8": [1064758, 28257], "op_c1": [1093015, 69635], "op_c2": [1162650, 48946]}};
+for(const k in XLO)VO_MAP[XLO[k]]=k;
+{const _vr=voRaw;voRaw=function(k){const ix=VOPK9.idx[k];if(!ix||VO.raw[k])return _vr(k);if(!VOPK9.p)VOPK9.p=fetch('assets/vo30.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+  VO.raw[k]=VOPK9.p.then(b=>b&&b.byteLength>=ix[0]+ix[1]?b.slice(ix[0],ix[0]+ix[1]):null);return VO.raw[k]}}
+{const _cl=clipLoad;clipLoad=function(k){if(VOPK9.idx[k]&&!CLIP.req[k])return voLoad(k);return _cl.apply(this,arguments)}}
+try{SPEAKER.Grandma='#f2d496';SPEAKER['The Crown']=SPEAKER['The Crown']||'#7fe0ff'}catch(x){}
+/* warm the opening's voices while the title screen is up */
+function opnVoPre(){try{for(const k in VOPK9.idx)voLoad(k)}catch(x){}}
+{const _pi=playIntro;playIntro=function(){opnVoPre();return _pi.apply(this,arguments)}}
+
+/* the chase talks: Hakuko taunts when you close in, Maëlle shouts when she pulls away */
+const OPB={t:5,hi:0,mi:0};
+const OPB_H=['op_h6','op_h7','op_h8'],OPB_M=['op_m8','op_m9','op_m10'];
+{const _ct=opnChaseTick;opnChaseTick=function(dt){const r=_ct.apply(this,arguments);try{const C=OPN.chase,K=OPN.fox;if(!C||!K||CS.active||paused)return r;OPB.t-=dt;if(OPB.t>0)return r;
+    const d=Math.hypot(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z);
+    if(d<16&&OPB.hi<OPB_H.length){const k=OPB_H[OPB.hi++];epSay('Hakuko',XLO[k]);try{sx('cackle',.5)}catch(x){}OPB.t=rand(8,12)}
+    else if(d>24&&OPB.mi<OPB_M.length){const k=OPB_M[OPB.mi++];epSay('@',XLO[k]);OPB.t=rand(8,12)}else OPB.t=1.5}catch(x){}return r}}
+{const _oc=opnChase;opnChase=function(){OPB.t=6;OPB.hi=0;OPB.mi=0;return _oc.apply(this,arguments)}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 

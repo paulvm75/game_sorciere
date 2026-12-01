@@ -16,7 +16,7 @@ function kitsuneEnding(c){const center=c.clone();center.y=Math.max(center.y,grou
   const orb=k=>({pos:V3(center.x+Math.sin(k*1.2)*10,center.y+4,center.z+Math.cos(k*1.2)*10),look:center});const cv=renderer.domElement;
   playCutscene([
     {who:'Hakuko',text:'You are stronger than you look, witch. But he will smell my blood.',cam:orb},
-    {who:'Hakuko',text:'The Nine-Tails is coming...',cam:orb},
+    {who:'Hakuko',text:'The Nine-Tails is coming.',cam:orb},
     /* the wisp: out of the mask, over the roofs, into the river */
     {dur:3.6,fov:52,cut:true,cam:k=>{const p=wsp?wsp.p:center;return{pos:p.clone().add(V3(4.5,2.2-k,4.5)),look:p}},onStart:()=>{wsp=crownWisp(headOf(center,1.6),3.4)}},
     {dur:2.6,fov:46,cut:true,cam:k=>({pos:headOf(P.pos,2.4).addScaledVector(f(),-3.5),look:headOf(center,4.5-k*3)}),onStart:()=>{const pm=new THREE.Mesh(new THREE.PlaneGeometry(.34,.44),new THREE.MeshBasicMaterial({color:0xfff0c0,side:THREE.DoubleSide,transparent:true}));pm.add(glowSprite(0xffd070,1.4,.9));

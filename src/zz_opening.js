@@ -221,6 +221,7 @@ function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSe
     {dur:3.4,fov:40,cut:true,snap:true,cam:slit,onStart:()=>{try{sxStop('opnRumble',.3)}catch(x){}sx('heart',.5);OPN.lightFlick=0;try{G.setBase('Spell_Simple_Idle_Loop')}catch(x){}OPN.purple=2.2},update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {who:'The Crown',text:'Hello, old witch. You kept me waiting a very long time.',cam:slit,update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {who:'Grandma',text:'You can\'t have her. You can\'t have any of them.',cam:slit,update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
+    {who:'The Crown',text:'All of them... all of them will be mine.',cam:slit,onStart:()=>{try{if(F)F.set('claw')}catch(x){}P.shake=.5;OPN.purple=3.2},update:(dt)=>{if(F)F.tick(dt);if(OPN.hatOn)R.hat.position.copy(hatP())}},
     {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('skyshatter',.9);sx('impact',1);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
         if(F){F.set('claw');F.burst(2)}OPN.purple=6;opnFlash(350,'#c8a8ff')},
       update:(dt,k)=>{if(F){F.tick(dt);F.g.position.lerp(R.L(.6,1.4,4.4),Math.min(1,dt*1.5))}if(OPN.hatOn)R.hat.position.copy(hatP());for(let i=0;i<4;i++)SM.emit(R.L(rand(-1,2.2),rand(.3,2.8),rand(1.5,4)),{c0:0x0c1e22,c1:0x010304,s0:1.5,s1:5,life:1.6,a:.8,speed:2.5});
@@ -252,7 +253,7 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
   const tolls=n=>{for(let i=0;i<n;i++)after(i*.85,()=>{try{sx('toll',.7-i*.08,null,{rate:.94})}catch(x){}})};
   playCutscene([
     {dur:3.2,fov:40,cut:true,snap:true,cam:k=>({pos:headOf(P.pos,1.9).addScaledVector(r(),2.8-k*.4).addScaledVector(f(),1.4),look:headOf(P.pos,1.45)}),onStart:()=>{opnBlack(false,.45);tolls(4);P.heroAnim='Idle_Loop'}},
-    {who:'@',text:'Four... five...',cam:k=>({pos:headOf(P.pos,1.6).addScaledVector(r(),2.2).addScaledVector(f(),.9),look:headOf(P.pos,1.5).addScaledVector(f(),6)}),onStart:()=>{after(.6,()=>{try{noise(.12,.04,500)}catch(x){}})}},
+    {who:'@',text:'Four... five...',cam:k=>RR?({pos:RR.L(2.05,2.15,RR.D+.55),look:RR.L(0,1.85,RR.D+3.2)}):({pos:headOf(P.pos,1.6).addScaledVector(r(),2.2).addScaledVector(f(),.9),look:headOf(P.pos,1.5).addScaledVector(f(),6)}),onStart:()=>{after(.6,()=>{try{noise(.12,.04,500)}catch(x){}})}},
     {dur:2.6,fov:42,cut:true,cam:k=>({pos:headOf(P.pos,1.3+k*.05).addScaledVector(f(),1.7-k*.12).addScaledVector(r(),.38),look:headOf(P.pos,1.55).addScaledVector(f(),.2)}),onStart:()=>{P.heroAnim='Spell_Simple_Idle_Loop';OPN.watch=opnWatch();scene.add(OPN.watch)},
       update:()=>{const w=OPN.watch;if(!w)return;w.position.copy(headOf(P.pos,1.22).addScaledVector(f(),.36));w.rotation.set(-.52,P.face,0,'YXZ')}},
     {who:'@',text:'The bells stopped. Grandma\'s watch stopped. Every clock in Paris... just like that night.',cam:witchShot(1,3.4,2),onStart:()=>{if(OPN.watch){scene.remove(OPN.watch);OPN.watch=null}P.heroAnim=null}},
@@ -267,7 +268,7 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
     {dur:1.8,fov:58,cut:true,cam:k=>{const L=OPN.leap,b=L?L.b:P.pos,n=OPN.route&&OPN.route[1]?V3(OPN.route[1].x-b.x,0,OPN.route[1].z-b.z).normalize():r();return{pos:V3(b.x,b.y+1.15,b.z).addScaledVector(n,4.4-k*.5),look:headOf(P.pos,1.1)}},update:dt=>opnLeapUpd(dt)}
   ],()=>{document.body.classList.remove('opnHide');P.vy=0;P.onGround=true;const R1=OPN.route[2]||OPN.route[1];P.face=Math.atan2(R1.x-P.pos.x,R1.z-P.pos.z);yaw=P.face+Math.PI;opnChase(next)});void pg}
 function opnLeapUpd(dt){const L=OPN.leap;if(!L)return;L.t+=dt;const e=Math.min(1,L.t/1.75);P.pos.lerpVectors(L.a,L.b,e);P.pos.y=lerp(L.a.y,L.b.y,e*e)+Math.sin(e*Math.PI)*2.2;
-  if(e>.8&&!L.fl){L.fl=1;runeFlash(L.b,0xb58cff,4,.7);SP.emit(headOf(L.b,.6),{n:50,c0:0xffffff,c1:0x7a40ff,speed:6,life:.7});for(let i=0;i<14;i++)SP.emit(headOf(P.pos,2.5).add(V3(rand(-1.5,1.5),rand(0,2),rand(-1.5,1.5))),{n:1,c0:0x6ab04a,c1:0x2a5a2a,speed:1.5,life:1.4,s0:.18,s1:.05});try{sfx.fly()}catch(x){}}
+  if(e>.8&&!L.fl){L.fl=1;SM.emit(headOf(L.b,.3),{n:14,c0:0x3a3050,c1:0x0c0a14,s0:.8,s1:2.6,life:1,a:.5,speed:2.4,flat:true});SP.emit(headOf(L.b,.6),{n:50,c0:0xffffff,c1:0x7a40ff,speed:6,life:.7});for(let i=0;i<14;i++)SP.emit(headOf(P.pos,2.5).add(V3(rand(-1.5,1.5),rand(0,2),rand(-1.5,1.5))),{n:1,c0:0x6ab04a,c1:0x2a5a2a,speed:1.5,life:1.4,s0:.18,s1:.05});try{sfx.fly()}catch(x){}}
   if(e>=1&&!L.land){L.land=1;P.heroAnim=null;P.shake=Math.max(P.shake||0,.35);try{sfx.land?sfx.land():tone(90,.18,'sine',.08)}catch(x){}}}
 /* Hakuko for the chase: the boss model, no AI, a golden page in her paw */
 function opnFox(){if(OPN.fox)return OPN.fox;let m=null;try{m=ETYPES.kitsune.build()}catch(x){}if(!m){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.ConeGeometry(.4,1.7,10),std({color:0xf4f2f4}));b.position.y=.85;g.add(b);m={g,body:g,anim:null}}
@@ -303,7 +304,7 @@ function opnChaseTick(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||CS.
 function opnCheckpoint(){try{x5Banner('CHECKPOINT','',  '#f2d496',1.1)}catch(x){}try{tone(990,.12,'sine',.05);tone(1480,.18,'sine',.04,1,.08)}catch(x){}}
 function opnRestart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;P.flying=false;K.g.position.copy(R[C.cp]);
   try{x5Banner('SHE GOT AWAY','BACK TO THE LAST CHECKPOINT','#ff8a9a',1.6)}catch(x){}}
-function opnWave(n){const K=OPN.fox;for(let i=0;i<n;i++){const s=findSpot(K.g.position.x,K.g.position.z,4,12)||findSpot(P.pos.x,P.pos.z,8,16);if(s){const e=spawnEnemy(i%2?'spider':'pig',s);if(e)e.opnWave=1;runeFlash(s,0x6a2a8a,3,1)}}
+function opnWave(n){const K=OPN.fox;for(let i=0;i<n;i++){const s=findSpot(K.g.position.x,K.g.position.z,4,12)||findSpot(P.pos.x,P.pos.z,8,16);if(s){const e=spawnEnemy(i%2?'spider':'pig',s);if(e)e.opnWave=1;SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}
   try{toast('Hakuko is letting the catacomb vermin out to slow you down.','Ambush')}catch(x){}}
 /* ---------- 6. the face-off at the Trocadéro, the Eiffel Tower across the river ---------- */
 function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next=C.next;OPN.chase=null;$('opnChase').classList.remove('on');try{sxStop('opnRun',.6)}catch(x){}try{x5Hint('')}catch(x){}
@@ -317,7 +318,7 @@ function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next
     {who:'@',text:'She bargained...? Is she alive?',cam:witchShot(1,3.2,1.9)},
     {who:'Hakuko',text:'Alive is a strong word. Grow some claws, little witch. Then come and take it.',cam:()=>({pos:headOf(kp,1.6).addScaledVector(side,3).addScaledVector(toE,-1),look:headOf(kp,1.7)})},
     {dur:2.6,fov:48,cut:true,cam:k=>({pos:headOf(P.pos,2.4).addScaledVector(V3(P.pos.x-kp.x,0,P.pos.z-kp.z).normalize(),4.5),look:headOf(kp,1.5+k*3)}),onStart:()=>{sx('cackle',1);after(.5,()=>{flash(headOf(kp,1.2),0xff6040,26);SP.emit(headOf(kp,1.2),{n:120,c0:0xffffff,c1:0xff5020,speed:10,life:1,s0:.5,s1:.04});SM.emit(headOf(kp,1),{n:30,c0:0x401010,c1:0x080204,s0:2,s1:6,life:1.6,a:.6,speed:3});opnFoxOff();
-        for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);runeFlash(s,0x6a2a8a,3,1)}}})}},
+        for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}})}},
     {who:'@',text:'Fine. If I have to go through every monster in Paris to get to you, I will.',cam:witchShot(-1,3.6,2.2)}
   ],()=>{OPN.on=0;OPN.freeze=0;bossTimer=40;peaceT=0;try{x5Hint('')}catch(x){}try{opnCardShow('','<span style="font-size:.4em;letter-spacing:.3em">Grandmother\'s pages</span>','0 / 7 recovered · Hakuko has the first',3.4)}catch(x){}next&&next()})}
 
@@ -333,3 +334,18 @@ function opnReplay(){if(MODE==='open'||OPN.on)return;after(.3,()=>{for(const e o
   else if(OPN.chase&&!CS.active&&!P.flying&&P.alive){const c=camera.position,vx=Math.sin(yaw),vz=Math.cos(yaw);let hl=4.4;
     for(const t of camTrees||[]){const tx=t[0]-P.pos.x,tz=t[1]-P.pos.z,u=tx*vx+tz*vz;if(u<.3||u>hl+.6)continue;if(Math.abs(tx*vz-tz*vx)<.75)hl=Math.max(1.6,Math.min(hl,u-.9))}
     OPN.chl=hl<(OPN.chl||hl)?Math.max(hl,lerp(OPN.chl,hl,Math.min(1,dt*14))):lerp(OPN.chl||hl,hl,Math.min(1,dt*3));c.set(P.pos.x+vx*OPN.chl,P.pos.y+2.05,P.pos.z+vz*OPN.chl);camera.lookAt(P.pos.x,P.pos.y+1.5,P.pos.z)}}catch(x){}return r}}
+
+/* ---------- leaving the opening half-way (chapter select, replay): put the world back exactly as the game expects it ---------- */
+function opnAbort(){if(!OPN.on&&!OPN.chase&&!OPN.child&&!OPN.hint)return;OPN.ab=1;OPN.on=0;OPN.freeze=0;OPN.tick=0;OPN.chase=null;OPN.hint=null;
+  try{opnSetChild(false)}catch(x){}OPN.child=0;try{x5Hint('')}catch(x){}try{$('opnChase').classList.remove('on')}catch(x){}
+  document.body.classList.remove('opnHide');try{opnBlack(false,0)}catch(x){}try{$('opnCard').classList.remove('on')}catch(x){}
+  try{opnLightsOff()}catch(x){}try{opnGranOff()}catch(x){}try{opnFoxOff()}catch(x){}try{if(OPN.fig){xcFigOff();OPN.fig=null}}catch(x){}
+  try{sxStop('opnRumble',.2)}catch(x){}try{sxStop('opnRun',.2)}catch(x){}
+  if(OPN.watch){scene.remove(OPN.watch);OPN.watch=null}if(OPN.light){scene.remove(OPN.light);OPN.light=null}
+  OPN.door=0;OPN.dark=0;OPN.purple=0;OPN.green=0;OPN.wind=0;OPN.bend=0;OPN.lightFlick=0;OPN.leap=null;
+  try{W.g.visible=true;W.g.scale.setScalar(1)}catch(x){}P.heroAnim=null;try{renderer.domElement.style.filter=''}catch(x){}
+  if(bossTimer>9000)bossTimer=40;try{for(const w of PB.walls)w.visible=true}catch(x){}try{for(const w of PW.walls)w.visible=true}catch(x){}OPN.pbOn=0;OPN.pwOn=0;try{TUT.flyShown=true}catch(x){}}
+{const _ac=applyChapter;applyChapter=function(){try{opnAbort()}catch(x){console.warn(x)}return _ac.apply(this,arguments)}}
+/* a stale timer from an aborted run never restarts a stage */
+{const _c=opnCold;opnCold=function(){OPN.ab=0;return _c.apply(this,arguments)}}
+{const G=f=>function(){if(OPN.ab)return;return f.apply(this,arguments)};opnGift=G(opnGift);opnStop=G(opnStop);opnCloset=G(opnCloset);opnTitle=G(opnTitle);opnFilm=G(opnFilm);opnRoof=G(opnRoof);opnChase=G(opnChase);opnFaceoff=G(opnFaceoff)}
