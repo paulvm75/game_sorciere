@@ -10,7 +10,7 @@ function atc2Put(R,P,n,x,y,z,ry,h,o){return atcModel(P,n).then(m=>{if(!m||OPN.R!
 function opnWardrobeHQ(R){if(R.wardHQ)return;R.wardHQ=1;const g=R.g,D=R.D,x0=.6,wz=-D+.2+.38;const wood=R.mats.woodM,dark=R.mats.darkW,brass=std({color:0xd4a64e,metalness:.85,roughness:.3,emissive:0x2a1a04});
   const B=(w,h,d,m,x,y,z,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(par||g).add(o);return o};
   for(const[w,h,d,y]of[[2.02,.08,.92,2.72],[2.1,.06,.98,2.79],[1.98,.05,.9,2.66]])B(w,h,d,wood,x0,y,wz);
-  const arch=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.07,32,1,false,-Math.PI/2,Math.PI),wood);arch.rotation.x=Math.PI/2;arch.rotation.z=Math.PI/2;arch.scale.set(1,1,.42);arch.position.set(x0,2.82,wz+.4);g.add(arch);
+  const arch=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.07,32,1,false,Math.PI/2,Math.PI),wood);arch.rotation.x=Math.PI/2;arch.scale.set(1,1,.42);arch.position.set(x0,2.82,wz+.4);g.add(arch);
   const fin=new THREE.Mesh(new THREE.SphereGeometry(.06,12,10),brass);fin.position.set(x0,3.1,wz+.4);g.add(fin);
   for(const sx of[-1,1]){B(.1,2.4,.1,wood,x0+sx*.93,1.3,wz+.36);B(.14,.1,.14,wood,x0+sx*.93,2.55,wz+.36);B(.14,.1,.14,wood,x0+sx*.93,.12,wz+.36);
     for(const dz of[-.3,.3]){const ft=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),dark);ft.scale.y=.7;ft.position.set(x0+sx*.82,.04,wz+dz);g.add(ft)}}
