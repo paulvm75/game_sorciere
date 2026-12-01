@@ -10,7 +10,7 @@ for(const k in SFX3.idx)SX.sets[k.slice(3,-2)]=1;
 function sfx3Pre(){for(const k in SFX3.idx)try{clipLoad(k)}catch(x){}}
 
 /* ================= the film in 1080p: six chunks (each under the hosting limit) chained on one audio clock ================= */
-const FHQ={ch:[['assets/film_1.mp4',0,19.5],['assets/film_2.mp4',19.5,19.625],['assets/film_3.mp4',39.125,19.5],['assets/film_4.mp4',58.625,19.625],['assets/film_5.mp4',78.25,19.5],['assets/film_6.mp4',97.75,7.083]],au:'assets/film_audio.mp3',T:104.83,pf:0};
+const FHQ={ch:[['assets/film_1.mp4',0,19.5],['assets/film_2.mp4',19.5,19.625],['assets/film_3.mp4',39.125,19.5],['assets/film_4.mp4',58.625,19.625],['assets/film_5.mp4',78.25,19.5],['assets/film_6.mp4',97.75,7.083]],au:'assets/film_audio.mp3?v=148',T:104.83,pf:0};
 function fhqSrc(s){return(FILM.pre&&FILM.pre[s]&&FILM.pre[s].url)||s}
 /* fetch the whole film in order while the opening plays */
 function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const list=[FHQ.au].concat(FHQ.ch.map(c=>c[0]));let i=0;
@@ -148,7 +148,7 @@ const RAYT=canvasTex(256,256,x=>{x.translate(128,128);for(let i=0;i<14;i++){x.ro
 function opnOrbDress(L){if(!L||L.userData.hq)return;L.userData.hq=1;const halo=glowSprite(0xffc070,2.4,.45);L.add(halo);const core=glowSprite(0xffffff,.45,1);L.add(core);
   const rays=new THREE.Sprite(new THREE.SpriteMaterial({map:RAYT,color:0xffe2a8,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5}));rays.scale.setScalar(2.2);L.add(rays);L.userData.rays=rays;L.userData.halo=halo}
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);const L=OPN.light;
-  if(L&&L!==OPN.lastL){OPN.lastL=L;opnOrbDress(L);if(OPN.gran&&!OPN.esc){OPN.giftT=1.4;try{sx('ofsparkle',.85)}catch(x){}}}
+  if(L&&L!==OPN.lastL){OPN.lastL=L;opnOrbDress(L);if(OPN.gran&&!OPN.esc){OPN.giftT=1.4;}}
   if(L&&L.userData.rays){const t=OPN.clk||0;L.userData.rays.material.rotation=t*.35;L.userData.rays.material.opacity=(.35+Math.sin(t*2.3)*.1)*(OPN.lightFlick?.5:1)*(1+(OPN.orbBoost||0)*.3);
     L.userData.halo.material.opacity=.4+(OPN.orbBoost||0)*.25;if(Math.random()<.35)SP.emit(L.position.clone().add(V3(rand(-.2,.2),rand(-.1,.2),rand(-.2,.2))),{n:1,c0:0xffffff,c1:0xffb060,speed:.25,up:.35,life:1,s0:.07,s1:.01})}
   if(OPN.giftT>0&&L&&OPN.gran){OPN.giftT-=dt;const k=1-OPN.giftT/1.4;let hp=null;try{hp=V3();OPN.gran.handR.getWorldPosition(hp)}catch(x){hp=headOf(OPN.gran.g.position,1.1)}

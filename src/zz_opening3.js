@@ -16,7 +16,7 @@ function SPX_SPH(){if(!FT.sph)FT.sph=new THREE.SphereGeometry(1,32,24);return FT
 opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(next);return}FT.on=1;S.auto=0;shdShape(S,'crown');OPN.lockMove=1;x5Hint('');
   const L=OPN.light;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face));const face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);P.face=face;
   /* 1. charge: in game, everything slows, the light swells, the world leans in */
-  FT.cam={k:0};ftVig(true);try{sx('riser',.9,null,{rate:.8})}catch(x){}try{sx('ofsparkle',.9,null,{rate:.7})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
+  FT.cam={k:0};ftVig(true);try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
   const t0=performance.now();const hand=()=>headOf(P.pos,.62).addScaledVector(f(),.32);
   const charge=setInterval(()=>{if(OPN.ab){clearInterval(charge);return}const k=Math.min(1,(performance.now()-t0)/1700);FT.cam.k=k;S.slow=.25;
     if(L){L.visible=true;L.position.copy(hand());L.scale.setScalar(.55+k*k*2.4)}OPN.orbBoost=1+k*4;
@@ -24,12 +24,12 @@ opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(nex
     if(k>.5&&Math.random()<.3)FL.emit(hand(),{n:3,c0:0xfff0c0,c1:0xff6010,s0:.6,s1:.05,life:.3,speed:1.2});
     if(k>=1){clearInterval(charge);release()}},33);
   /* 2. release: the fireball */
-  const release=()=>{if(OPN.ab)return;P.heroAnim=null;try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}if(L)L.visible=false;try{sx('fireball',1,null,{rate:.7})}catch(x){}try{sx('oeblast',.7,null,{rate:1.3})}catch(x){}P.shake=.5;
+  const release=()=>{if(OPN.ab)return;P.heroAnim=null;try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}if(L)L.visible=false;try{sx('olrel',1.1,null,{wet:.3})}catch(x){}try{sx('fireball',.35,null,{rate:.7})}catch(x){}P.shake=.5;
     const from=hand(),to=S.g.position.clone().add(V3(0,1.3*S.sc,0));FT.cam.follow=1;
     ftBall(from,to,.62,(p)=>impact(p))};
   /* 3. impact: the shadow breaks apart */
   const impact=p=>{if(OPN.ab)return;S.slow=1;try{SPX.blast(p,9,0xff8a2a,0x2a1208)}catch(x){}try{SPX.shock(p,0xffffff,.5,16,.8);SPX.shock(V3(p.x,groundAt(p.x,p.z)+.1,p.z),0xffc060,1,22,1.1)}catch(x){}
-    try{sx('oeblast',1)}catch(x){}try{sx('impact',1,null,{rate:.7})}catch(x){}try{sfx.boom&&sfx.boom()}catch(x){}try{sx('oeshriek',1)}catch(x){}
+    try{sx('olimp',1.15,null,{wet:.35})}catch(x){}try{sx('impact',.4,null,{rate:.55})}catch(x){}try{sx('oeshriek',.7)}catch(x){}
     SP.emit(p,{n:300,c0:0xffffff,c1:0xffa040,speed:14,life:1.3,s0:.4,s1:.02});FL.emit(p,{n:80,c0:0xfff0b0,c1:0xff3000,s0:3,s1:.4,life:.8,speed:8});SP.emit(p,{n:90,c0:0xc080ff,c1:0x301060,speed:7,life:1,s0:.3,s1:.02});
     P.shake=1.8;opnFlash(420,'#fff1cc');try{vib&&vib([80,40,160])}catch(x){}shdBurst(S);S.fly={v:V3(rand(-2,2),11,-7)};FT.cam.follow=0;ftVig(false);
     after(.55,()=>flee())};
@@ -74,3 +74,19 @@ function opnSoftFilm(next){if(OPN.ab)return;const cv=renderer.domElement;FT.kin=
 /* the old white flash path still exists as a fallback, the escape now ends with the walk */
 opnToFilm=function(next){opnWalkCry(next)};
 {const _a=opnAbort;opnAbort=function(){FT.on=0;FT.cam=null;OPN.lockMove=0;ftVig(false);try{renderer.domElement.style.filter='';renderer.domElement.getAnimations().forEach(a=>a.cancel())}catch(x){}try{if(FT.mg!=null){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg}}catch(x){}return _a.apply(this,arguments)}}
+/* ================= Grandma's scenes: wider framing and a little more motion =================
+   Every in-flat cutscene before the wardrobe pulls the camera back (kept inside the room), opens the lens a bit,
+   breathes like a handheld camera and punches in on each cut. The crack view, the escape and the street are untouched. */
+const OKIN={fov:0,i:-1,kick:0,cs:null};
+{const _uc=updateCutscene;updateCutscene=function(dt){camera.fov-=OKIN.fov;OKIN.fov=0;_uc.apply(this,arguments);
+  try{const R=OPN.R;if(!R||!CS.active||MODE==='open'||OPN.esc||OPN.street||FT.on||(typeof FILM!=='undefined'&&FILM.on)||P.pos.y<R.fy-2)return;
+    if(OKIN.cs!==CS.shots||OKIN.i!==CS.i){OKIN.cs=CS.shots;OKIN.i=CS.i;OKIN.kick=1}OKIN.kick=Math.max(0,OKIN.kick-dt/.5);
+    {const cx=camera.position.x-OPN_F.x,cz=camera.position.z-OPN_F.z;if(Math.abs(cx)>R.W||Math.abs(cz)>R.D||camera.position.y>R.fy+R.H||camera.position.y<R.fy){OKIN.kick=0;return}}
+    const d=camera.getWorldDirection(V3());const back=1.25;const p=camera.position.clone().addScaledVector(d,-back);p.y+=.18;
+    const lx=p.x-OPN_F.x,lz=p.z-OPN_F.z;p.x=OPN_F.x+clamp(lx,-R.W+.3,R.W-.3);p.z=OPN_F.z+clamp(lz,-R.D+.3,R.D-.3);p.y=clamp(p.y,R.fy+.35,R.fy+R.H-.3);
+    const t=performance.now()*.001;p.x+=Math.sin(t*.83)*.035+Math.sin(t*2.7)*.008;p.y+=Math.sin(t*1.31)*.022;p.z+=Math.cos(t*.67)*.035;
+    const look=camera.position.clone().addScaledVector(d,4);camera.position.copy(p);camera.lookAt(look);camera.rotateZ(Math.sin(t*.55)*.012);
+    const e=OKIN.kick*OKIN.kick;OKIN.fov=7+e*6;camera.fov+=OKIN.fov;camera.updateProjectionMatrix();
+    if(OKIN.kick>.98){const cv=renderer.domElement;try{cv.animate([{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(x){}}
+  }catch(x){}}}
+{const _ec=endCutscene;endCutscene=function(){if(OKIN.fov){camera.fov-=OKIN.fov;OKIN.fov=0;camera.updateProjectionMatrix()}OKIN.i=-1;OKIN.cs=null;return _ec.apply(this,arguments)}}

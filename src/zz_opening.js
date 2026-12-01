@@ -192,8 +192,8 @@ function opnGift(next){const R=OPN.R,G=OPN.gran;const mid=()=>P.pos.clone().lerp
   G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z);P.face=Math.atan2(G.g.position.x-P.pos.x,G.g.position.z-P.pos.z);
   playCutscene([
     {dur:2.8,fov:38,cut:true,cam:k=>{const m=mid(),s=V3(G.g.position.z-P.pos.z,0,-(G.g.position.x-P.pos.x)).normalize();return{pos:m.clone().addScaledVector(s,1.6).add(V3(0,.95+k*.1,0)),look:m.clone().add(V3(0,.85,0))}},
-      onStart:()=>{try{G.fire('Interact',1.6)}catch(x){}after(.7,()=>{const L=glowSprite(0xfff0c8,.1,1);L.position.copy(headOf(G.g.position,1.15));scene.add(L);OPN.light=L;OPN.lightAt=headOf(G.g.position,1.15).lerp(P.pos,.25);try{sfx.blink()}catch(x){}
-        SP.emit(L.position.clone(),{n:30,c0:0xffffff,c1:0xb58cff,speed:1.2,life:.8,s0:.25,s1:.02});after(.9,()=>{OPN.lightAt=null;try{sx('olightborn',.9)}catch(x){}})})}},
+      onStart:()=>{try{G.fire('Interact',1.6)}catch(x){}after(.7,()=>{const L=glowSprite(0xfff0c8,.1,1);L.position.copy(headOf(G.g.position,1.15));scene.add(L);OPN.light=L;OPN.lightAt=headOf(G.g.position,1.15).lerp(P.pos,.25);try{sx('ogift',.6,null,{wet:.25})}catch(x){}
+        SP.emit(L.position.clone(),{n:30,c0:0xffffff,c1:0xb58cff,speed:1.2,life:.8,s0:.25,s1:.02});after(.9,()=>{OPN.lightAt=null;try{sx('olightborn',.35,null,{rate:.9})}catch(x){}})})}},
     {who:'Grandma',text:'Your very first light. Hold it close, and never let it go out.',cam:()=>({pos:headOf(P.pos,1.3).addScaledVector(V3(Math.sin(P.face),0,Math.cos(P.face)),-1.1),look:headOf(G.g.position,1.25)})},
     {who:'@',text:'It\'s warm!',cam:()=>({pos:headOf(G.g.position,1.2).addScaledVector(V3(Math.sin(P.face),0,Math.cos(P.face)),-.4).add(V3(.3,0,0)),look:headOf(P.pos,.6)})},
     {who:'Grandma',text:'It always finds its way home. Just like you.',cam:()=>({pos:R.L(.2,1.5,1.6),look:mid().add(V3(0,.9,0))})}

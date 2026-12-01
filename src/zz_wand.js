@@ -12,12 +12,22 @@ function wandBuild(len){const g=new THREE.Group();const wood=std({color:0x3a2216
   const tipY=.425*L/.42;const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.011*L/.42,0),new THREE.MeshStandardMaterial({color:0xe6d6ff,emissive:0x9a6cff,emissiveIntensity:1.4,roughness:.15,metalness:.1,transparent:true,opacity:.92}));
   cr.scale.set(1,1.7,1);cr.position.y=tipY+.006*L/.42;g.add(cr);const cg=glowSprite(0xc8a8ff,.09*L/.42*4,.55);cg.position.y=tipY+.008*L/.42;g.add(cg);
   g.userData={tipY:tipY+.008*L/.42,crystal:cr};return g}
-function wandRemake(){const e=W&&W.g&&W.g.userData.gs;if(!e||e.pending||e.key!=='maelle'||!W.orb||!W.orb.parent)return false;const w=W.orb.parent;if(w.userData.v2)return true;
+function wandRemake(){const e=W&&W.g&&W.g.userData.gs;if(!e||e.pending||(e.key!=='maelle'&&e.key!=='kid')||!W.orb||!W.orb.parent)return false;const w=W.orb.parent;if(w.userData.v2&&w.userData.v2key===e.key)return true;
+  /* the kid and the adult share the hand holder: rebuild at the right size when the model changes */
+  if(w.userData.v2){w.remove(w.userData.v2);w.userData.v2=null}if(!w.userData.orbS)w.userData.orbS=W.orb.scale.clone();
   W.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(e.root||W.g);const h=Math.max(.5,bb.max.y-bb.min.y);const ws=w.getWorldScale(new THREE.Vector3()).x||1;
-  const len=h*.2/ws;
+  const len=h*(e.key==='kid'?.15:.17)/ws;
   for(const c of w.children)if(c!==W.orb&&c.isMesh)c.visible=false;if(w.userData.ring)w.userData.ring.visible=false;
   const nw=wandBuild(len);nw.rotation.z=Math.PI/2;nw.position.x=.03/ws;w.add(nw);
-  const tip=V3(-(nw.userData.tipY)+nw.position.x,0,0);W.orb.position.copy(tip);W.orb.scale.multiplyScalar(.35);
-  w.userData.v2=nw;return true}
-{const _mt=muTick;muTick=function(dt){_mt(dt);if(W&&W.orb&&W.orb.parent&&!W.orb.parent.userData.v2&&(W._wandT=(W._wandT||0)-dt)<=0){W._wandT=.5;try{wandRemake()}catch(x){console.warn('wand',x)}}
+  const tip=V3(-(nw.userData.tipY)+nw.position.x,0,0);W.orb.position.copy(tip);W.orb.scale.copy(w.userData.orbS).multiplyScalar(.3);
+  /* the old glow was a big flat square at this scale: a soft small one instead */
+  W.orb.traverse(o=>{if(o.isSprite&&o!==W.orb){o.visible=false}});
+  w.userData.v2=nw;w.userData.v2key=e.key;return true}
+{const _mt=muTick;muTick=function(dt){_mt(dt);if(W&&W.orb&&W.orb.parent&&(!W.orb.parent.userData.v2||W.orb.parent.userData.v2key!==(W.g.userData.gs||{}).key)&&(W._wandT=(W._wandT||0)-dt)<=0){W._wandT=.5;try{wandRemake()}catch(x){console.warn('wand',x)}}
   const nw=W&&W.orb&&W.orb.parent&&W.orb.parent.userData.v2;if(nw){const c=nw.userData.crystal;c.rotation.y+=dt*1.4;c.material.emissiveIntensity=1.2+Math.sin((W._wt=(W._wt||0)+dt)*3)*.35}}}
+/* cutscene actors of Maëlle carry the same old stick, scaled up with the model: give them the new wand too */
+function wandActorFix(e){const g=e.g;if(g.userData.wandV2)return;let stick=null;g.traverse(o=>{if(!stick&&o.isMesh&&o.geometry&&o.geometry.type==='CylinderGeometry'){const p=o.geometry.parameters;if(Math.abs(p.height-.34)<.001&&Math.abs(p.radiusTop-.007)<.0005)stick=o}});
+  g.userData.wandV2=1;if(!stick)return;const w=stick.parent;g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(e.root||g);const h=Math.max(.5,bb.max.y-bb.min.y);const ws=w.getWorldScale(new THREE.Vector3()).x||1;
+  let orb=null;for(const c of w.children){if(c.isMesh&&c!==stick&&c.material&&c.material.isMeshBasicMaterial)orb=c;else if(c.isMesh)c.visible=false}stick.visible=false;
+  const nw=wandBuild(h*.17/ws);nw.rotation.z=Math.PI/2;nw.position.x=.03/ws;w.add(nw);if(orb){orb.position.set(-(nw.userData.tipY)+nw.position.x,0,0);orb.scale.multiplyScalar(.3);orb.traverse(o=>{if(o.isSprite)o.visible=false})}}
+{let t=0;const _mt=muTick;muTick=function(dt){_mt(dt);if((t-=dt)>0)return;t=.6;try{for(const e of GS.list)if(e.g!==W.g&&!e.pending&&(e.key==='maelle'||e.key==='kid')&&e.g.parent)wandActorFix(e)}catch(x){}}}
