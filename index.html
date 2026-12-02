@@ -17575,6 +17575,33 @@ function sfx4Hit(kind,vol,big){const now=performance.now();if(now-SFX4.t<(big?40
 /* the projectile glass-shatter on every bolt becomes a short arcane snap (the strike itself already sounds) */
 {const _up=updateProjs;updateProjs=function(){SFX4.proj=1;try{return _up.apply(this,arguments)}finally{SFX4.proj=0}}}
 {const _sh=sfx.shatter;sfx.shatter=function(){if(SFX4.proj){sfx4Hit('hitarc',.2);return}return _sh.apply(this,arguments)}}
+/* ================= Ice lance becomes an ice spike =================
+   Not a missile: a slender, sharp icicle that flies straight and true, a faint frost glitter behind it, no smoke, no ribbon.
+   A full charge throws three spikes in a fan (the side ones seek the nearest other enemies).
+   Each spike keeps the old damage (36 x power) and the old chill/freeze stacks (three hits freeze).
+   Slow: 14% chance to slow the enemy for 2 s on a normal cast, 33% on a full charge (it used to slow on every hit). */
+const ISP={geo:null,core:null,mat:null,cmat:null};
+function ispMesh(){if(!ISP.geo){ISP.geo=new THREE.ConeGeometry(.085,1.25,7,1);ISP.geo.rotateX(Math.PI/2);ISP.geo.__shared=true;ISP.core=new THREE.ConeGeometry(.035,1.1,5,1);ISP.core.rotateX(Math.PI/2);ISP.core.__shared=true;
+    ISP.mat=new THREE.MeshStandardMaterial({color:0xd6f6ff,emissive:0x2a8cd8,emissiveIntensity:.9,roughness:.06,metalness:.15,transparent:true,opacity:.9});ISP.mat.__shared=true;
+    ISP.cmat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false});ISP.cmat.__shared=true}
+  const m=new THREE.Mesh(ISP.geo,ISP.mat);const c=new THREE.Mesh(ISP.core,ISP.cmat);c.position.z=.04;m.add(c);return m}
+function ispFull(){return P.chgMulT>0&&P.chgMul>=2.1}
+function ispOne(o,dir,t,full){const m=ispMesh();const spin=rand(0,TAU);
+  const p=makeProj({from:o,dir,speed:58,dmg:36*power(),color:0x8fe4ff,size:.3,mesh:m,pierce:3,life:1.1,homing:t?5:0,target:t,
+    trail:p=>{if(p.mesh){p.mesh.rotateZ(.25)}if(Math.random()<.7)SP.emit(p.pos,{n:1,c0:0xffffff,c1:0x8fe3ff,s0:.22,s1:.03,life:.28,speed:.4})},
+    onHit:e=>{e.chill=(e.chill||0)+1;e.chillT=4;if(e.chill>=3)freeze(e,2.2);
+      if(Math.random()<(full?.33:.14)){e.slow=Math.max(e.slow||0,2);try{floatText(eCenter(e).add(V3(0,1.2,0)),'SLOWED','#9fe6ff')}catch(x){}SP.emit(eCenter(e),{n:16,c0:0xffffff,c1:0x7fd8ff,speed:3,life:.5,s0:.3,s1:.03})}
+      SP.emit(eCenter(e),{n:10,c0:0xffffff,c1:0x8fe3ff,speed:4,life:.35,s0:.25,s1:.03})}});
+  return p}
+CAST.lance=function(t){const o=orbPos();const full=ispFull();const dir=aimDir(o,t);try{sfx.ice()}catch(x){}
+  ispOne(o,dir.clone(),t,full);
+  if(full){/* the fan: two more spikes, each on the nearest other enemy if there is one, else 9 degrees out */
+    const others=enemies.filter(e=>!e.dead&&e!==t&&!e.npc&&e.pos.distanceTo(P.pos)<28).sort((a,b)=>a.pos.distanceTo(t?t.pos:P.pos)-b.pos.distanceTo(t?t.pos:P.pos));
+    for(const s of[-1,1]){const tg=others.shift()||null;const d=tg?aimDir(o,tg):dir.clone().applyAxisAngle(V3(0,1,0),s*.16);ispOne(o,d,tg,full)}
+    try{const f=SPX.flare(0xd8f4ff,2.6,.8);f.position.copy(o);addFx(f,.2,(x,k)=>{f.material.opacity=.8*(1-k);f.scale.setScalar(2.6+k*2)})}catch(x){}}};
+/* the open-world impact effects still treat it as ice */
+{const _oi=owImpact;owImpact=function(pos,r,color){return _oi.call(this,pos,r,color===0x8fe4ff?0x8fe3ff:color)}}
+try{SPELL_INFO.lance='Ice spike. Full charge throws three. 14% chance to slow for 2 s (33% fully charged). Three hits freeze. Combo: freeze, then fire = Steam Burst.'}catch(x){}
 /* ================= Maëlle against the Crown's Maëlle: a void surge, then a fire finisher =================
    1. At the end of her life bar the mirror does not fall at once: a void surge (in game, no cutscene) gives her back 13%.
       You must bring her down a second time.
@@ -17649,6 +17676,24 @@ function zmHint(){if(ZM.hint)return;ZM.hint=1;let h=$('zmHint');if(!h){h=documen
       camera.position.copy(p);camera.lookAt(look)}
     if(CS.t>.4)zmHint()}catch(x){}return r}}
 {const _ec=endCutscene;endCutscene=function(){ZM.csT=1;ZM.cs=1;return _ec.apply(this,arguments)}}
+/* ================= calm water for the Channel, the Thames and the northern river =================
+   The sea used the Seine's "city light streaks" shader: thin anisotropic streaks and glints that, on open water and at a
+   distance, read as spikes standing up out of the sea. This one is just water: broad swells and a soft ripple whose
+   detail fades with distance (no shimmering needles), a sky reflection by fresnel, and one soft moon glint. */
+const NZW3_FS='uniform float uT,uS,uC;uniform vec3 uDeep,uMid,uSky,uL,uLC;varying vec3 vW;\n#include <fog_pars_fragment>\n'+
+  'float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}'+
+  'void main(){vec3 P=vW;float t=uT;vec2 p=P.xz*uS*.5;float dist=length(cameraPosition-P);float fade=1./(1.+dist*.018);vec2 g=vec2(0.);'+
+  /* broad, slow swells */
+  'vec2 d1=normalize(vec2(1.,.35));g+=d1*cos(dot(d1,p)*.22+t*.55)*.05;vec2 d2=normalize(vec2(-.35,1.));g+=d2*cos(dot(d2,p)*.31+t*.7)*.04;vec2 d3=normalize(vec2(.8,-.6));g+=d3*cos(dot(d3,p)*.47+t*.9)*.03;'+
+  /* a soft ripple, only close to the camera */
+  'float e=.2;vec2 q=p*.9+vec2(t*.06,t*.04);float n0=nn(q);g+=vec2(nn(q+vec2(e,0.))-n0,nn(q+vec2(0.,e))-n0)/e*.05*fade;'+
+  'vec3 N=normalize(vec3(-g.x,1.,-g.y));vec3 V=normalize(cameraPosition-P);float fr=.02+.98*pow(1.-max(dot(N,V),0.),5.);vec3 R=reflect(-V,N);'+
+  'vec3 sky=mix(uSky*1.05,uSky*.55,clamp(R.y*1.2,0.,1.));vec3 body=mix(uDeep,uMid,.35+.25*n0*fade);vec3 col=mix(body,sky,clamp(fr*.85,0.,.85));'+
+  'vec3 L=normalize(uL);float s=max(dot(R,L),0.);col+=uLC*(pow(s,220.)*.9+pow(s,24.)*.05);'+
+  'col+=vec3(.15,.9,.45)*uC*smoothstep(.55,.95,n0)*.25;gl_FragColor=vec4(col,1.);\n#include <fog_fragment>\n}';
+function nzw3(m){if(!m||m._nzw3||!m.isShaderMaterial)return;m._nzw3=1;m.fragmentShader=NZW3_FS;m.needsUpdate=true}
+try{for(const m of NZW.mats)nzw3(m)}catch(x){}
+{const _nw=nzWaterMat;nzWaterMat=function(){const m=_nw.apply(this,arguments);try{nzw3(m)}catch(x){}return m}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 
