@@ -172,16 +172,28 @@ addEventListener('pointerdown',e=>{if(!OPN.child)return;if(e.target===renderer.d
 /* ---------- 1. cold open ---------- */
 function opnSetChild(on){OPN.child=on?1:0;try{W.g.scale.setScalar(on?.62:1)}catch(x){}if(on){OPN.camD=OPN.camD||camDist;camDist=3.2}else if(OPN.camD){camDist=OPN.camD;OPN.camD=0}
   try{W.g.traverse(o=>{if(o.isMesh&&/hat|brim/i.test(o.name+(o.material&&o.material.name||'')))o.visible=!on})}catch(x){}}
+/* the hat goes on the head of the model you actually see (the swapped GLB), not on the hidden rig's head that sits at her neck */
+function opnGranHat(G){const e=G&&G.g&&G.g.userData.gs;const hb=e&&!e.pending&&e.tb&&(e.tb.Head||e.tb.head||e.tb.mixamorigHead);const v=V3();
+  if(hb){hb.getWorldPosition(v);const top=new THREE.Box3().setFromObject(e.T||G.g).max.y;v.y=Math.max(v.y+.1,Math.min(top-.04,v.y+.24));return v}G.head.getWorldPosition(v);return v.add(V3(0,.16,0))}
+/* the smoke takes her: it coils up around her, thickens, and she fades into it instead of blinking out */
+function opnGranSwallow(G,q){q=Math.min(1,Math.max(0,q));if(!G.swl){G.swl={y:G.g.position.y,m:[]};G.g.traverse(o=>{if(!o.isMesh||!o.material)return;const arr=Array.isArray(o.material)?o.material:[o.material];
+    const nm=arr.map(m=>{const c=m.clone();c.transparent=true;c.depthWrite=true;G.swl.m.push(c);return c});o.material=Array.isArray(o.material)?nm:nm[0]})}
+  const op=Math.max(0,1-Math.pow(q,1.4)*1.05);for(const m of G.swl.m){m.opacity=op;if(m.emissive)m.emissive.setRGB(.06*q,.0,.09*q)}G.g.position.y=G.swl.y-q*q*.22;
+  const c=G.g.position;const n=q<1?7:40;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45*(1-q*.5),h=Math.random()*1.8;
+    SM.emit(V3(c.x+Math.cos(a)*r,c.y+h,c.z+Math.sin(a)*r),{c0:0x0a0712,c1:0x010104,s0:.6+q,s1:2.2+q*2,life:1.2+q,a:.55+q*.35,speed:.6,up:1.2})}
+  if(Math.random()<.4)SP.emit(V3(c.x,c.y+rand(.6,1.6),c.z),{n:3,c0:0xc8a0ff,c1:0x301050,speed:1.4,life:.8,s0:.12,s1:.02})}
 function opnCold(next){opnCSS();const R=opnRoom(),G=opnGran();OPN.on=1;OPN.freeze=1;OPN.lit=1;OPN.tick=1;OPN.bend=0;OPN.wind=0;OPN.dark=0;OPN.green=0;OPN.purple=0;OPN.door=0;document.body.classList.add('opnHide');
   for(const e of enemies.slice())removeEnemy(e);bossTimer=Math.max(bossTimer,9999);try{sxLoop('opnLull','lullaby',.22,{fade:2})}catch(x){}
-  const gp=R.L(2.15,0,-.35);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
+  const gp=R.L(2.75,0,-.4);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
   const win=R.L(.6,1.6,4),out=d=>R.L(.6,1.7,4+d);
-  playCutscene([
+  /* "Ten years ago" on black, like "Tonight", then a quicker glide to the lit window and inside */
+  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',2.4)}catch(x){}
+  after(2.9,()=>{if(OPN.ab)return;playCutscene([
     /* from the river side, the camera drifts to one lit window under the rooftops, and through it */
-    {dur:5.5,fov:46,cut:true,snap:true,title:['Paris','Ten years ago'],cam:k=>{const e=k*k*(3-2*k);return{pos:out(26-e*16).add(V3(-6+e*6,4-e*3.4,0)),look:win}},onStart:()=>{opnBlack(false,2.2);sx('wind',.35)}},
-    {dur:3.6,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
+    {dur:3.4,fov:46,cut:true,snap:true,cam:k=>{const e=k*k*(3-2*k);return{pos:out(26-e*16).add(V3(-6+e*6,4-e*3.4,0)),look:win}},onStart:()=>{opnBlack(false,1.4);sx('wind',.35)}},
+    {dur:2.4,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
     {who:'Grandma',text:'Maëlle. Come here, little one. I have something for you.',cam:()=>({pos:R.L(2.6,1.55,.9),look:headOf(P.pos,.8)}),onStart:()=>{try{G.fire('Interact',1.4)}catch(x){}}}
-  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})}
+  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})})}
 /* a hint that turns into "E · action" when you are close enough, and fires once */
 function opnHint(label,near,fn){OPN.hint={label,near,fn,t:0,last:''}}
 function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();const txt=ok?(isTouch?'Tap · ':'E · ')+H.label:(H.t<8&&!isTouch?H.label+'|WASD or arrows to move':H.label);
@@ -209,12 +221,12 @@ function opnStop(next){const R=OPN.R,G=OPN.gran;const pc=V3(OPN_F.x-6,-2.3,4);OP
       update:(dt,k)=>{const F=OPN.fig;if(F){F.tick(dt);F.g.position.y=lerp(pc.y-3,pc.y+13,k*k*(3-2*k));F.g.scale.setScalar(3.2+k*1.4)}for(let i=0;i<3;i++)SP.emit(V3(pc.x+rand(-14,14),-2.2,pc.z+rand(-6,6)),{n:1,c0:0xb0ffe0,c1:0x20a070,speed:1.5,up:3,life:.8,s0:.5,s1:.05});
         if(Math.random()<.6)SM.emit(V3(pc.x+rand(-4,4),pc.y+rand(0,8)*k,pc.z+rand(-2,4)),{c0:0x0c1e22,c1:0x010304,s0:3,s1:9,life:2.4,a:.75,up:2,speed:1})}},
     {who:'Grandma',text:'Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.',cam:()=>({pos:headOf(G.g.position,1.4).add(V3(-1,0,-1.4)),look:headOf(P.pos,.7)}),
-      onStart:()=>{const h=R.hat;R.g.remove(h);scene.add(h);try{const w=V3();G.head.getWorldPosition(w);h.position.copy(w).add(V3(0,.16,0))}catch(x){h.position.copy(headOf(G.g.position,1.62))}h.rotation.set(0,0,0);h.scale.setScalar(.85);OPN.hatOn=1;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
+      onStart:()=>{const h=R.hat;R.g.remove(h);scene.add(h);try{h.position.copy(opnGranHat(G))}catch(x){h.position.copy(headOf(G.g.position,1.62))}h.rotation.set(0,0,0);h.scale.setScalar(.85);OPN.hatOn=1;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
   ],()=>{OPN.door=1.25;try{sx('ocreak',.8)}catch(x){}OPN.wind=.5;P.shake=.4;opnHint('Hide in the wardrobe',()=>P.pos.distanceTo(R.wardFront)<1.5,()=>opnCloset(next));try{sxLoop('opnRumble','wind',.5,{fade:1})}catch(x){}
     OPN.panic=setInterval(()=>{if(!OPN.R)return clearInterval(OPN.panic);P.shake=Math.max(P.shake||0,.25);if(OPN.fig)OPN.fig.tick(.1);SM.emit(R.L(rand(-.4,1.6),rand(1,2.6),3.8),{c0:0x0c1e22,c1:0x010304,s0:.6,s1:2.2,life:1.4,a:.5,speed:.6});if(Math.random()<.2)sx('thunder',.25)},100)})}
 /* inside the wardrobe: the whole fight through a crack between two doors */
 function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSetChild(false);OPN.child=0;W.g.visible=false;P.pos.copy(R.L(.6,-30,-3.4));OPN.lightAt=R.L(.6,.78,-3.12);OPN.door=.62;OPN.doorL=-.12;
-  G.g.position.copy(R.L(.6,0,2.7));G.g.rotation.y=0;const hatP=()=>{try{const w=V3();G.head.getWorldPosition(w);return w.add(V3(0,.16,0))}catch(x){return headOf(G.g.position,1.62)}};const eye=R.L(.6,1.05,-3.45),tgt=R.L(.77,1.3,3.6);
+  G.g.position.copy(R.L(.6,0,2.7));G.g.rotation.y=0;const hatP=()=>{try{return opnGranHat(G)}catch(x){return headOf(G.g.position,1.62)}};const eye=R.L(.6,1.05,-3.45),tgt=R.L(.77,1.3,3.6);
   const slit=k=>({pos:eye.clone().add(V3(Math.sin(time*.7)*.01,Math.sin(time*1.1)*.006,0)),look:tgt.clone().add(V3(Math.sin(k*2)*.06,0,0))});
   const F=OPN.fig;if(F){F.g.position.set(R.L(.6,0,0).x,R.fy+1.8,R.L(0,0,9.5).z);F.g.scale.setScalar(3.4);F.set('king')}
   W.broom.visible=false;
@@ -226,7 +238,7 @@ function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSe
     {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('owinburst',1);sx('impact',.45);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
         if(F){F.set('claw');F.burst(2)}OPN.purple=6;opnFlash(350,'#c8a8ff')},
       update:(dt,k)=>{if(F){F.tick(dt);F.g.position.lerp(R.L(.6,1.4,4.4),Math.min(1,dt*1.5))}if(OPN.hatOn)R.hat.position.copy(hatP());for(let i=0;i<4;i++)SM.emit(R.L(rand(-1,2.2),rand(.3,2.8),rand(1.5,4)),{c0:0x0c1e22,c1:0x010304,s0:1.5,s1:5,life:1.6,a:.8,speed:2.5});
-        OPN.purple=k<.55?6*(1-k):0;if(k>.55&&G.g.visible){G.g.visible=false;OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
+        OPN.purple=k<.55?6*(1-k):0;if(k>.18&&k<.62&&G.g.visible)opnGranSwallow(G,(k-.18)/.44);if(k>.62&&G.g.visible){G.g.visible=false;opnGranSwallow(G,1);OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
     {dur:4,fov:40,cam:slit,onStart:()=>{xcFigOff();OPN.fig=null;OPN.wind=.2;sx('heart',.35)},update:(dt,k)=>{if(Math.random()<.3)SM.emit(R.L(rand(-1,2),rand(.2,2),rand(1,3.6)),{c0:0x101418,c1:0x020304,s0:1,s1:3,life:2,a:.35*(1-k),speed:.3});OPN.lightFlick=k<.7}},
     {who:'@',text:'...Grandma?',cam:slit,onStart:()=>{OPN.lightFlick=0}}
   ],()=>opnMemory(next))}

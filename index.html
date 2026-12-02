@@ -16063,16 +16063,28 @@ addEventListener('pointerdown',e=>{if(!OPN.child)return;if(e.target===renderer.d
 /* ---------- 1. cold open ---------- */
 function opnSetChild(on){OPN.child=on?1:0;try{W.g.scale.setScalar(on?.62:1)}catch(x){}if(on){OPN.camD=OPN.camD||camDist;camDist=3.2}else if(OPN.camD){camDist=OPN.camD;OPN.camD=0}
   try{W.g.traverse(o=>{if(o.isMesh&&/hat|brim/i.test(o.name+(o.material&&o.material.name||'')))o.visible=!on})}catch(x){}}
+/* the hat goes on the head of the model you actually see (the swapped GLB), not on the hidden rig's head that sits at her neck */
+function opnGranHat(G){const e=G&&G.g&&G.g.userData.gs;const hb=e&&!e.pending&&e.tb&&(e.tb.Head||e.tb.head||e.tb.mixamorigHead);const v=V3();
+  if(hb){hb.getWorldPosition(v);const top=new THREE.Box3().setFromObject(e.T||G.g).max.y;v.y=Math.max(v.y+.1,Math.min(top-.04,v.y+.24));return v}G.head.getWorldPosition(v);return v.add(V3(0,.16,0))}
+/* the smoke takes her: it coils up around her, thickens, and she fades into it instead of blinking out */
+function opnGranSwallow(G,q){q=Math.min(1,Math.max(0,q));if(!G.swl){G.swl={y:G.g.position.y,m:[]};G.g.traverse(o=>{if(!o.isMesh||!o.material)return;const arr=Array.isArray(o.material)?o.material:[o.material];
+    const nm=arr.map(m=>{const c=m.clone();c.transparent=true;c.depthWrite=true;G.swl.m.push(c);return c});o.material=Array.isArray(o.material)?nm:nm[0]})}
+  const op=Math.max(0,1-Math.pow(q,1.4)*1.05);for(const m of G.swl.m){m.opacity=op;if(m.emissive)m.emissive.setRGB(.06*q,.0,.09*q)}G.g.position.y=G.swl.y-q*q*.22;
+  const c=G.g.position;const n=q<1?7:40;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45*(1-q*.5),h=Math.random()*1.8;
+    SM.emit(V3(c.x+Math.cos(a)*r,c.y+h,c.z+Math.sin(a)*r),{c0:0x0a0712,c1:0x010104,s0:.6+q,s1:2.2+q*2,life:1.2+q,a:.55+q*.35,speed:.6,up:1.2})}
+  if(Math.random()<.4)SP.emit(V3(c.x,c.y+rand(.6,1.6),c.z),{n:3,c0:0xc8a0ff,c1:0x301050,speed:1.4,life:.8,s0:.12,s1:.02})}
 function opnCold(next){opnCSS();const R=opnRoom(),G=opnGran();OPN.on=1;OPN.freeze=1;OPN.lit=1;OPN.tick=1;OPN.bend=0;OPN.wind=0;OPN.dark=0;OPN.green=0;OPN.purple=0;OPN.door=0;document.body.classList.add('opnHide');
   for(const e of enemies.slice())removeEnemy(e);bossTimer=Math.max(bossTimer,9999);try{sxLoop('opnLull','lullaby',.22,{fade:2})}catch(x){}
-  const gp=R.L(2.15,0,-.35);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
+  const gp=R.L(2.75,0,-.4);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
   const win=R.L(.6,1.6,4),out=d=>R.L(.6,1.7,4+d);
-  playCutscene([
+  /* "Ten years ago" on black, like "Tonight", then a quicker glide to the lit window and inside */
+  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',2.4)}catch(x){}
+  after(2.9,()=>{if(OPN.ab)return;playCutscene([
     /* from the river side, the camera drifts to one lit window under the rooftops, and through it */
-    {dur:5.5,fov:46,cut:true,snap:true,title:['Paris','Ten years ago'],cam:k=>{const e=k*k*(3-2*k);return{pos:out(26-e*16).add(V3(-6+e*6,4-e*3.4,0)),look:win}},onStart:()=>{opnBlack(false,2.2);sx('wind',.35)}},
-    {dur:3.6,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
+    {dur:3.4,fov:46,cut:true,snap:true,cam:k=>{const e=k*k*(3-2*k);return{pos:out(26-e*16).add(V3(-6+e*6,4-e*3.4,0)),look:win}},onStart:()=>{opnBlack(false,1.4);sx('wind',.35)}},
+    {dur:2.4,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
     {who:'Grandma',text:'Maëlle. Come here, little one. I have something for you.',cam:()=>({pos:R.L(2.6,1.55,.9),look:headOf(P.pos,.8)}),onStart:()=>{try{G.fire('Interact',1.4)}catch(x){}}}
-  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})}
+  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})})}
 /* a hint that turns into "E · action" when you are close enough, and fires once */
 function opnHint(label,near,fn){OPN.hint={label,near,fn,t:0,last:''}}
 function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();const txt=ok?(isTouch?'Tap · ':'E · ')+H.label:(H.t<8&&!isTouch?H.label+'|WASD or arrows to move':H.label);
@@ -16100,12 +16112,12 @@ function opnStop(next){const R=OPN.R,G=OPN.gran;const pc=V3(OPN_F.x-6,-2.3,4);OP
       update:(dt,k)=>{const F=OPN.fig;if(F){F.tick(dt);F.g.position.y=lerp(pc.y-3,pc.y+13,k*k*(3-2*k));F.g.scale.setScalar(3.2+k*1.4)}for(let i=0;i<3;i++)SP.emit(V3(pc.x+rand(-14,14),-2.2,pc.z+rand(-6,6)),{n:1,c0:0xb0ffe0,c1:0x20a070,speed:1.5,up:3,life:.8,s0:.5,s1:.05});
         if(Math.random()<.6)SM.emit(V3(pc.x+rand(-4,4),pc.y+rand(0,8)*k,pc.z+rand(-2,4)),{c0:0x0c1e22,c1:0x010304,s0:3,s1:9,life:2.4,a:.75,up:2,speed:1})}},
     {who:'Grandma',text:'Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.',cam:()=>({pos:headOf(G.g.position,1.4).add(V3(-1,0,-1.4)),look:headOf(P.pos,.7)}),
-      onStart:()=>{const h=R.hat;R.g.remove(h);scene.add(h);try{const w=V3();G.head.getWorldPosition(w);h.position.copy(w).add(V3(0,.16,0))}catch(x){h.position.copy(headOf(G.g.position,1.62))}h.rotation.set(0,0,0);h.scale.setScalar(.85);OPN.hatOn=1;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
+      onStart:()=>{const h=R.hat;R.g.remove(h);scene.add(h);try{h.position.copy(opnGranHat(G))}catch(x){h.position.copy(headOf(G.g.position,1.62))}h.rotation.set(0,0,0);h.scale.setScalar(.85);OPN.hatOn=1;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
   ],()=>{OPN.door=1.25;try{sx('ocreak',.8)}catch(x){}OPN.wind=.5;P.shake=.4;opnHint('Hide in the wardrobe',()=>P.pos.distanceTo(R.wardFront)<1.5,()=>opnCloset(next));try{sxLoop('opnRumble','wind',.5,{fade:1})}catch(x){}
     OPN.panic=setInterval(()=>{if(!OPN.R)return clearInterval(OPN.panic);P.shake=Math.max(P.shake||0,.25);if(OPN.fig)OPN.fig.tick(.1);SM.emit(R.L(rand(-.4,1.6),rand(1,2.6),3.8),{c0:0x0c1e22,c1:0x010304,s0:.6,s1:2.2,life:1.4,a:.5,speed:.6});if(Math.random()<.2)sx('thunder',.25)},100)})}
 /* inside the wardrobe: the whole fight through a crack between two doors */
 function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSetChild(false);OPN.child=0;W.g.visible=false;P.pos.copy(R.L(.6,-30,-3.4));OPN.lightAt=R.L(.6,.78,-3.12);OPN.door=.62;OPN.doorL=-.12;
-  G.g.position.copy(R.L(.6,0,2.7));G.g.rotation.y=0;const hatP=()=>{try{const w=V3();G.head.getWorldPosition(w);return w.add(V3(0,.16,0))}catch(x){return headOf(G.g.position,1.62)}};const eye=R.L(.6,1.05,-3.45),tgt=R.L(.77,1.3,3.6);
+  G.g.position.copy(R.L(.6,0,2.7));G.g.rotation.y=0;const hatP=()=>{try{return opnGranHat(G)}catch(x){return headOf(G.g.position,1.62)}};const eye=R.L(.6,1.05,-3.45),tgt=R.L(.77,1.3,3.6);
   const slit=k=>({pos:eye.clone().add(V3(Math.sin(time*.7)*.01,Math.sin(time*1.1)*.006,0)),look:tgt.clone().add(V3(Math.sin(k*2)*.06,0,0))});
   const F=OPN.fig;if(F){F.g.position.set(R.L(.6,0,0).x,R.fy+1.8,R.L(0,0,9.5).z);F.g.scale.setScalar(3.4);F.set('king')}
   W.broom.visible=false;
@@ -16117,7 +16129,7 @@ function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSe
     {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('owinburst',1);sx('impact',.45);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
         if(F){F.set('claw');F.burst(2)}OPN.purple=6;opnFlash(350,'#c8a8ff')},
       update:(dt,k)=>{if(F){F.tick(dt);F.g.position.lerp(R.L(.6,1.4,4.4),Math.min(1,dt*1.5))}if(OPN.hatOn)R.hat.position.copy(hatP());for(let i=0;i<4;i++)SM.emit(R.L(rand(-1,2.2),rand(.3,2.8),rand(1.5,4)),{c0:0x0c1e22,c1:0x010304,s0:1.5,s1:5,life:1.6,a:.8,speed:2.5});
-        OPN.purple=k<.55?6*(1-k):0;if(k>.55&&G.g.visible){G.g.visible=false;OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
+        OPN.purple=k<.55?6*(1-k):0;if(k>.18&&k<.62&&G.g.visible)opnGranSwallow(G,(k-.18)/.44);if(k>.62&&G.g.visible){G.g.visible=false;opnGranSwallow(G,1);OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
     {dur:4,fov:40,cam:slit,onStart:()=>{xcFigOff();OPN.fig=null;OPN.wind=.2;sx('heart',.35)},update:(dt,k)=>{if(Math.random()<.3)SM.emit(R.L(rand(-1,2),rand(.2,2),rand(1,3.6)),{c0:0x101418,c1:0x020304,s0:1,s1:3,life:2,a:.35*(1-k),speed:.3});OPN.lightFlick=k<.7}},
     {who:'@',text:'...Grandma?',cam:slit,onStart:()=>{OPN.lightFlick=0}}
   ],()=>opnMemory(next))}
@@ -16407,6 +16419,78 @@ function ck2Hit(){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;const p=headOf(K.
 {const _ch=ckHit;ckHit=function(tg){const C=OPN.chase;if(C&&tg&&tg.real&&C.stun<=0){C.stun=.6;SP.emit(headOf(tg.g.position,1.3),{n:40,c0:0xffffff,c1:0xffa040,speed:5,life:.6});try{sx('impact',.6)}catch(x){}return}if(tg&&!tg.real)return _ch.apply(this,arguments)}}
 {const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C){for(const q of C.sc||[])scene.remove(q.s);for(const f of C.ff||[])scene.remove(f.o);C.sc=[];C.ff=[]}try{$('ckMark').style.display='none'}catch(x){}return _f.apply(this,arguments)}}
 {const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C){for(const q of C.sc||[])scene.remove(q.s);for(const f of C.ff||[])scene.remove(f.o)}try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
+/* ================= the Hakuko chase, on foot =================
+   No broom, no flying. It teaches you to run fast:
+   1. RUN: she races down the quay in a straight line, faster than you run, slower than you sprint. Hold Shift.
+      She waits if you fall far behind, bolts when you close in. Lose her for a few seconds: back to the last checkpoint.
+   2. INTERCEPT: after the corner she is within reach. Cast at her (E or any spell key): she deflects the first two.
+   3. FOCUS: winded, she slows. E · Focus: a short slow motion, the aim locks on her, one bright bolt, she falls.
+   All in game, no cutscene until she is down (then the usual face-off at the Trocadéro). */
+const CK3={slow:0,slowK:1};
+/* a tiny slow motion that every system feels (the frame clock itself is slowed) */
+{const _fr=frame;frame=function(now){if(CK3.slow>0){const real=Math.min(.05,(now-last)/1000);CK3.slow-=real;last=now-(now-last)*CK3.slowK}return _fr.call(this,now)}}
+function ck3Corner(R){let bi=1,bd=1e9;for(let i=1;i<R.length;i++){const d=Math.hypot(R[i].x+106,R[i].z+19);if(d<bd){bd=d;bi=i}}return bi}
+opnChase=function(next){if(OPN.ab)return;const K=opnFox();const R=OPN.route;OPN.freeze=0;P.flying=false;P.glide=false;
+  OPN.chase={v3:1,ph:0,i:1,t:0,next,tAll:0,far:0,cp:1,corner:ck3Corner(R),defl:0,cd:0,focus:0,down:0,bolts:[],tipT:0};opnCSS();
+  const el=$('opnChase');el.classList.add('on');bossTimer=Math.max(bossTimer,9999);try{sxLoop('opnRun','rush',.3,{fade:1})}catch(x){}
+  try{ckPop('CATCH HAKUKO','She is faster than you run · sprint')}catch(x){}
+  after(1.2,()=>{if(OPN.chase&&OPN.chase.ph===0)x5Hint(isTouch?'Push the stick all the way to sprint':'Hold Shift to sprint|stay on her tail')})};
+function ck3Mark(K,d,txt){const m=ck2Mark();const p=headOf(K.g.position,2.3).project(camera);if(p.z>1||p.z<-1){m.style.display='none';return}
+  m.style.display='block';m.style.left=((p.x+1)/2*innerWidth)+'px';m.style.top=((1-p.y)/2*innerHeight)+'px';m.querySelector('b').textContent=txt||Math.round(d)+' m';m.classList.toggle('full',OPN.chase&&OPN.chase.ph===2)}
+opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.v3||CS.active||paused)return;C.tAll+=dt;
+  if(P.flying){P.flying=false;P.glide=false}
+  const d=Math.hypot(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z);
+  for(let i=C.bolts.length-1;i>=0;i--){if(ck3BoltTick(C.bolts[i],dt))C.bolts.splice(i,1)}
+  if(C.down){C.down+=dt;const k=Math.min(1,C.down/.55);K.g.rotation.x=-k*1.35;K.g.position.y=lerp(C.downY,groundAt(K.g.position.x,K.g.position.z)+.25,k);ck3Mark(K,d,'');if(C.down>2.1&&!C.fo){C.fo=1;try{$('ckMark').style.display='none'}catch(x){}opnFaceoff()}return}
+  /* her speed: phase 0 races (rubber band), phase 1 keeps a catchable lead, phase 2 she is winded */
+  let v;if(C.ph===0)v=d>40?3.5:d>26?7:d<7?13.2:10.6;else if(C.ph===1)v=d>30?5:d>18?8.5:d<9?11.5:9.5;else v=d>20?6:3.2;
+  const a=R[C.i],b=R[C.i+1];
+  if(!b){/* end of the street: she turns at bay; whatever phase you are in, finish it here */if(C.ph<2){C.ph=2;C.defl=2;ck3Winded()}v=0}
+  else{const L=Math.max(.5,a.distanceTo(b));C.t+=v*dt/L;if(C.t>=1){C.t=0;C.i++;if(C.i%6===0&&C.ph===0){C.cp=C.i;try{opnCheckpoint()}catch(x){}}
+      if(C.ph===0&&C.i>=C.corner){C.ph=1;C.cp=C.i;ck3Intercept()}}
+    const aa=R[C.i],bb=R[C.i+1]||aa;const y=lerp(aa.y,bb.y,C.t);K.g.position.set(lerp(aa.x,bb.x,C.t),Math.max(y,groundAt(lerp(aa.x,bb.x,C.t),lerp(aa.z,bb.z,C.t))),lerp(aa.z,bb.z,C.t));
+    if(C.ph<2||d>6)K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(bb.x-aa.x,bb.z-aa.z),Math.min(1,dt*8))}
+  if(C.ph===2&&d<14)K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z),Math.min(1,dt*4));
+  if(K.anim){K.fe.t+=dt;try{K.anim(K.fe,dt,v/9,0)}catch(x){}}
+  if(Math.random()<.5)SP.emit(headOf(K.g.position,1.5),{n:1,c0:0xffe0a0,c1:0xff6040,speed:.4,life:.5,s0:.3,s1:.02});
+  /* a speed streak on screen while you sprint: you feel fast */
+  const spr=(keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.93));ck3Streak(spr&&C.ph===0);
+  const el=$('opnChase');el.innerHTML=`<i></i>HAKUKO<b>${Math.round(d)} m</b>`;el.classList.toggle('far',d>40);ck3Mark(K,d);
+  if(C.ph===0&&d>36&&C.tipT<=0){C.tipT=6;try{x5Hint(isTouch?'Push the stick all the way to sprint':'Hold Shift to sprint|she is getting away')}catch(x){}}C.tipT-=dt;
+  if(C.ph>=1){C.cd-=dt;if(C.ph===1&&d<26&&!C.castHint){C.castHint=1;ck3CastHint()}}
+  if(d>60){C.far+=dt;if(C.far>4.5){C.far=0;ck3Restart()}}else C.far=Math.max(0,C.far-dt)};
+function ck3Streak(on){let s=$('ck3Str');if(!s){const st=document.createElement('style');st.textContent=`#ck3Str{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.07) 0 .6deg,transparent .6deg 7deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 75%);mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 75%)}#ck3Str.on{opacity:1;animation:ck3S .35s linear infinite}@keyframes ck3S{to{transform:rotate(1.5deg) scale(1.02)}}`;document.head.appendChild(st);s=document.createElement('div');s.id='ck3Str';document.body.appendChild(s)}s.classList.toggle('on',!!on)}
+function ck3Restart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;K.g.position.copy(R[C.cp]);
+  try{x5Banner('SHE GOT AWAY','BACK TO THE LAST CHECKPOINT','#ff8a9a',1.6)}catch(x){}}
+function ck3Intercept(){ck3Streak(false);try{x5Banner('INTERCEPT','CAST AT HER','#f2d496',1.4)}catch(x){}try{sx('cackle',.6,null,{rate:1.1})}catch(x){}}
+function ck3CastHint(){const C=OPN.chase;if(!C||C.ph!==1)return;try{x5Hint('E · Cast at her',()=>{ck3Cast();setTimeout(ck3CastHint,350)})}catch(x){}}
+function ck3Winded(){const C=OPN.chase;if(!C)return;try{x5Banner('SHE IS WINDED','FOCUS','#fff1c2',1.3)}catch(x){}try{epSay&&epSay('Hakuko','Ngh... persistent little witch!',1)}catch(x){}
+  setTimeout(()=>{try{if(OPN.chase&&OPN.chase.ph===2&&!OPN.chase.focus)x5Hint('E · Focus',()=>ck3Focus())}catch(x){}},500)}
+/* a light bolt from the wand, homing on her (assisted aim) */
+function ck3Cast(){const C=OPN.chase,K=OPN.fox;if(!C||!K||C.ph!==1||C.cd>0)return;C.cd=.55;try{W.a.fire('Spell_Simple_Shoot',.6)}catch(x){}try{sx('olrel',.45,null,{rate:1.4})}catch(x){}
+  const o=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshBasicMaterial({color:0xfff4d8}));o.add(core);o.add(glowSprite(0xffc070,1.4,.85));
+  let from=null;try{from=V3();W.orb.getWorldPosition(from)}catch(x){from=headOf(P.pos,1.3)}o.position.copy(from);scene.add(o);C.bolts.push({o,t:0,v:V3()})}
+function ck3BoltTick(b,dt){const C=OPN.chase,K=OPN.fox;b.t+=dt;if(Math.random()<.9)SP.emit(b.o.position.clone(),{n:1,c0:0xffffff,c1:0xffa040,speed:.6,life:.35,s0:.35,s1:.03});
+  if(b.back){b.o.position.addScaledVector(b.v,dt);b.v.y-=dt*6;if(b.t>1){scene.remove(b.o);return true}return false}
+  const tgt=headOf(K.g.position,1.25);const to=tgt.clone().sub(b.o.position);const dd=to.length();b.v.lerp(to.normalize().multiplyScalar(28),Math.min(1,dt*9));b.o.position.addScaledVector(b.v,dt);
+  if(dd<.9){/* she deflects the first two: a spin, a flash of fox-fire, the bolt bounces away */
+    if(C.defl<2){C.defl++;b.back=1;b.t=0;b.v.set(rand(-6,6),7,rand(-6,6));const p=headOf(K.g.position,1.3);try{SPX.shock(p,0xffb060,.3,3.2,.35)}catch(x){}SP.emit(p,{n:30,c0:0xffffff,c1:0xff7040,speed:6,life:.4});
+      try{sx('clash',.55,null,{rate:1.25})}catch(x){}try{sx('cackle',.45,null,{rate:1.2})}catch(x){}K.g.rotation.y+=Math.PI*.5;
+      try{x5Banner('DEFLECTED',C.defl+' / 2','#ffb08a',.9)}catch(x){}if(C.defl>=2){C.ph=2;x5Hint('');setTimeout(ck3Winded,600)}return false}
+    scene.remove(b.o);return true}
+  if(b.t>2.5){scene.remove(b.o);return true}return false}
+/* focus: slow motion, the aim locks, one bright bolt, she falls */
+function ck3Focus(){const C=OPN.chase,K=OPN.fox;if(!C||!K||C.focus)return;C.focus=1;x5Hint('');CK3.slow=1.5;CK3.slowK=.3;
+  try{ftVig(true)}catch(x){}try{sx('olcharge',.8,null,{rate:1.3})}catch(x){}const cv=renderer.domElement;try{cv.animate([{filter:'saturate(1)'},{filter:'saturate(.55) contrast(1.15)'},{filter:'saturate(1)'}],{duration:1500})}catch(x){}
+  P.face=Math.atan2(K.g.position.x-P.pos.x,K.g.position.z-P.pos.z);try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}
+  let from=V3();try{W.orb.getWorldPosition(from)}catch(x){from=headOf(P.pos,1.3)}const to=headOf(K.g.position,1.2);
+  after(.35,()=>{try{sx('olrel',.9)}catch(x){}try{ftBall(from,to,.35,(p)=>ck3Down(p))}catch(x){ck3Down(to)}})}
+function ck3Down(p){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;try{ftVig(false)}catch(x){}try{SPX.blast(p,4,0xffd080,0x2a1208)}catch(x){}try{SPX.shock(p,0xffffff,.4,7,.5)}catch(x){}
+  try{sx('olimp',.8)}catch(x){}try{sx('oeshriek',.5,null,{rate:1.3})}catch(x){}P.shake=.5;C.down=.001;C.downY=K.g.position.y;$('opnChase').classList.remove('on');
+  SP.emit(p,{n:120,c0:0xffffff,c1:0xffa040,speed:9,life:.8,s0:.4,s1:.03})}
+{const _tc=tryCast;tryCast=function(i){const C=OPN.chase;if(C&&C.v3&&!CS.active){if(C.ph===1)ck3Cast();else if(C.ph===2&&!C.focus)ck3Focus();return}return _tc.apply(this,arguments)}}
+{const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o);C.bolts=[];const K=OPN.fox;if(K){K.g.rotation.x=0}ck3Streak(false);try{$('ckMark').style.display='none'}catch(x){}CK3.slow=0}return _f.apply(this,arguments)}}
+{const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o)}ck3Streak(false);CK3.slow=0;try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
 /* ================= GRANDMOTHER'S ATTIC, REAL: Poly Haven props and plank textures, like the film =================
    Dark wooden planks, worn floorboards, a real grandfather clock, bookshelves, a day bed, a rocking chair,
    piles of books and plants. Loaded from assets/attic.wasm (same pack format as pack.wasm). */
@@ -16625,10 +16709,10 @@ function fstPortrait(seed){return canvasTex(256,320,x=>{const g=x.createRadialGr
   x.fillStyle='rgba(255,240,210,.08)';for(let k=0;k<300;k++)x.fillRect(Math.random()*256,Math.random()*320,2,2)})}
 function fstApply(R){if(R.fst)return;R.fst=1;const M=R.mats,g=R.g,W=R.W,D=R.D,H=R.H;
   const pt=fstPanelTex();pt.wrapS=pt.wrapT=THREE.RepeatWrapping;pt.repeat.set(4,1);pt.anisotropy=8;const wallN=std({map:pt,color:0xb49c86,emissive:0x0a0603,roughness:.66});
-  const ft=fstFloorTex();ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(3,2);const floorN=std({map:ft,color:0x9c8a6c,emissive:0x000000,roughness:.78});g.traverse(o=>{if(!o.isMesh)return;if(o.material===M.wallM)o.material=wallN;else if(o.material===M.floorM)o.material=floorN});
+  const ft=fstFloorTex();ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(3,2);const floorN=std({map:ft,color:0x9c8a6c,emissive:0x000000,roughness:.78});g.traverse(o=>{if(!o.isMesh)return;if(o.material===M.wallM)o.material=wallN;else if(o.material===M.floorM)o.material=floorN});R.fstWall=wallN;R.fstFloor=floorN;
   /* ceiling boards instead of dark beams */
   g.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.parameters||{};if(o.geometry.type==='BoxGeometry'&&Math.abs(p.width-.18)<.001&&Math.abs(p.height-.22)<.001&&o.position.y>H-.3)o.visible=false;
-    if(o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.y-(H-.01))<.02&&o.rotation.x>1.5){const ct=fstCeilTex();ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(3,2);o.material=std({map:ct,color:0x9a7656,roughness:.85,emissive:0x050201})}});
+    if(o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.y-(H-.01))<.02&&o.rotation.x>1.5){const ct=fstCeilTex();ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(3,2);o.material=std({map:ct,color:0x9a7656,roughness:.85,emissive:0x050201});o.userData.ceil=1}});
   /* crown moulding and skirting all round */
   const dk=std({color:0x5a2e14,roughness:.55}),dk2=std({color:0x7a4220,roughness:.6});const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;g.add(o);return o};
   for(const[sx,sz,w,d]of[[0,-D+.06,W*2,.12],[0,D-.06,W*2,.12],[-W+.06,0,.12,D*2],[W-.06,0,.12,D*2]]){B(w,.24,d,dk,sx,H-.13,sz);B(w+(d<.2&&w>2?0:0),.1,d+.04,dk2,sx,H-.3,sz);B(w,.16,d,dk,sx,.08,sz)}
@@ -16647,7 +16731,7 @@ function fstApply(R){if(R.fst)return;R.fst=1;const M=R.mats,g=R.g,W=R.W,D=R.D,H=
   for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.02,.16,4),std({color:0x3a6a2a}));l.position.set(1.15+rand(-.1,.1),1.04,-.05+rand(-.1,.1));l.rotation.z=rand(-.8,.8);g.add(l)}
   /* the old hat hangs flat against the wall */
   if(R.hat){/* the old hat rests on the ottoman, upright: on the peg it stuck out of the wall */R.hat.position.set(-1.55,.44,.55);R.hat.rotation.set(0,.6,.12);R.hat.scale.setScalar(.6)}}
-{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R){const go=()=>{try{fstApply(R)}catch(x){console.warn('fst',x)}};
+{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R){const go=()=>{try{fstApply(R)}catch(x){console.warn('fst',x)}try{brickApply(R)}catch(x){console.warn('brick',x)}};
   /* the plank textures land asynchronously (attic pack): wait for them, then paint over */
   const t0=performance.now();const wait=()=>{if(OPN.R!==R)return;if(ATC.done&&R.atcOK)setTimeout(go,400);else if(performance.now()-t0>9000)go();else setTimeout(wait,200)};wait()}return R}}
 /* the wardrobe moulding and the light panelling look right with a warmer, brighter room */
@@ -16657,6 +16741,44 @@ function fstApply(R){if(R.fst)return;R.fst=1;const M=R.mats,g=R.g,W=R.W,D=R.D,H=
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);const R=OPN.R;if(R&&R.cuN){/* the attic dressing recolours whatever curtain material it finds: keep ours brown */if(R.cuN.color.getHex()!==0x2e160c)R.cuN.color.setHex(0x2e160c);for(const c of R.curt||[])if(c.material!==R.cuN)c.material=R.cuN}if(R&&R.props&&ATC.done&&!R.pilesGone){R.pilesGone=1;for(const w of R.props){if(w.position.y>1)continue;for(const[px,pz]of[[-4.55,-2.95],[-4.1,-3.35],[-1.3,-3.05],[2.05,3.55],[-3.6,2.85]])if(Math.abs(w.position.x-px)<.2&&Math.abs(w.position.z-pz)<.2)w.visible=false}}return r}}
 
 {const _d=atcDress;atcDress=function(R){const r=_d.apply(this,arguments);try{R.atcOK=1}catch(x){}return r}}
+/* ================= the flat in brick and wood, from the user's own texture packs =================
+   castle_brick_02_red (walls, with its normal map) above a wainscot of timber planks, a timber plank floor and ceiling
+   (modular_street_seating_timber). The canvases are built from those photos only; UVs are rewritten in metres
+   so every wall piece lines up and bricks keep their real size. */
+const BRK={img:{}};
+function brkImg(n){if(BRK.img[n])return BRK.img[n];BRK.img[n]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='assets/'+n});return BRK.img[n]}
+/* a 2 m wide x full-height wall tile: brick above, planks below, a dark chair rail between */
+function brkWallTex(br,tb,H){const PX=256,w=2*PX,h=Math.round(H*PX);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+  const wain=1.05*PX;for(let yy=0;yy<h-wain+PX;yy+=PX)for(let xx=0;xx<w;xx+=PX)x.drawImage(br,xx,yy,PX,PX);
+  x.fillStyle='rgba(30,12,6,.18)';x.fillRect(0,0,w,h-wain);
+  /* vertical planks cut from the timber photo */
+  const pw=Math.round(.15*PX);for(let i=0;i*pw<w;i++){x.save();x.beginPath();x.rect(i*pw,h-wain,pw,wain);x.clip();x.translate(i*pw+pw/2,h-wain/2);x.rotate(Math.PI/2);
+    const sx=(i*137)%Math.max(1,tb.width-wain),sy=(i*71)%Math.max(1,tb.height-pw);x.drawImage(tb,sx,sy,wain,pw,-wain/2,-pw/2,wain,pw);x.restore();
+    x.fillStyle=`rgba(${i%3?20:40},10,4,${.08+(i%4)*.04})`;x.fillRect(i*pw,h-wain,pw,wain);x.fillStyle='rgba(20,8,3,.6)';x.fillRect(i*pw,h-wain,2,wain)}
+  x.fillStyle='#3a1c0c';x.fillRect(0,h-wain-10,w,12);x.fillStyle='rgba(255,210,150,.25)';x.fillRect(0,h-wain-10,w,2);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+/* the brick normal map laid out exactly like the colour tile (flat on the wainscot) */
+function brkWallNorm(bn,H){const PX=256,w=2*PX,h=Math.round(H*PX);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const wain=1.05*PX;
+  x.fillStyle='rgb(128,128,255)';x.fillRect(0,0,w,h);for(let yy=0;yy<h-wain+PX;yy+=PX)for(let xx=0;xx<w;xx+=PX)x.drawImage(bn,xx,yy,PX,PX);x.fillStyle='rgb(128,128,255)';x.fillRect(0,h-wain-10,w,wain+10);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+/* plank floor: 16 cm boards, staggered ends, each a different slice of the timber photo */
+function brkFloorTex(tb,dark){const S=1024,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const pw=S/12.5;let k=0;
+  for(let r=0;r*pw<S;r++){let xx=-((r*173)%300);while(xx<S){const L=260+((k*97)%240);x.save();x.beginPath();x.rect(xx,r*pw,L,pw);x.clip();const sx=(k*211)%Math.max(1,tb.width-L),sy=(k*59)%Math.max(1,tb.height-pw);
+      x.drawImage(tb,sx,sy,Math.min(L,tb.width),pw,xx,r*pw,L,pw);x.fillStyle=`rgba(${dark?10:40},${dark?5:22},${dark?2:8},${.05+(k%5)*.035})`;x.fillRect(xx,r*pw,L,pw);x.restore();
+      x.fillStyle='rgba(15,6,2,.7)';x.fillRect(xx,r*pw,2,pw);xx+=L;k++}x.fillStyle='rgba(15,6,2,.75)';x.fillRect(0,r*pw,S,2)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+/* plane UVs in metres: u along the wall, v from the floor up (so pieces around the window line up) */
+function brkMetreUV(o,tileW,H){const p=o.geometry.parameters||{};const w=p.width,h=p.height;if(!w||!h)return;const g=o.geometry.clone();const pos=g.attributes.position,uv=g.attributes.uv;
+  const base=o.position.y-h/2;const along=Math.abs(Math.cos(o.rotation.y))>.5?o.position.x:o.position.z;const sgn=(o.rotation.y>1||o.rotation.y<-1)?-1:1;
+  for(let i=0;i<pos.count;i++){const lx=pos.getX(i),ly=pos.getY(i);uv.setXY(i,(along*sgn+lx)/tileW,(base+ly+h/2)/H)}uv.needsUpdate=true;o.geometry=g}
+async function brickApply(R){if(R.brick)return;R.brick=1;const[br,bn,tb,tn]=await Promise.all(['tx_brick.jpg','tx_brick_n.jpg','tx_timber.jpg','tx_timber_n.jpg'].map(brkImg));if(!br||!tb||OPN.R!==R)return;
+  const H=R.H;const wt=brkWallTex(br,tb,H);const nt=bn?brkWallNorm(bn,H):null;
+  const wallB=std({map:wt,color:0xd8c4b4,emissive:0x0c0603,roughness:.86,normalMap:nt||null});if(nt)wallB.normalScale=new THREE.Vector2(.7,.7);
+  const ft=brkFloorTex(tb,false);ft.repeat.set(R.W*2/2.2,R.D*2/2.2);const tnt=tn?new THREE.Texture(tn):null;if(tnt){tnt.wrapS=tnt.wrapT=THREE.RepeatWrapping;tnt.repeat.set(R.W*2/1.2,R.D*2/1.2);tnt.needsUpdate=true}
+  const floorB=std({map:ft,color:0xc8b49a,roughness:.62});
+  const ct=brkFloorTex(tb,true);ct.repeat.set(R.W*2/2.6,R.D*2/2.6);const ceilB=std({map:ct,color:0x9a7a5e,roughness:.85});
+  R.g.traverse(o=>{if(!o.isMesh)return;if(o.material===R.fstWall||o.material===R.mats.wallM){brkMetreUV(o,2,H);o.material=wallB}else if(o.material===R.fstFloor||o.material===R.mats.floorM)o.material=floorB;else if(o.userData.ceil)o.material=ceilB});
+  R.brickM={wallB,floorB,ceilB}}
 /* ================= STORY THREAD: every guardian of act I carries a wisp of the Crown and one of grandmother's pages ================= */
 const PAGES_OF=['kitsune','beast','giant','catdemon','slug','queen','illusion'];
 function pagesGot(){return PAGES_OF.filter(b=>beaten.has(b)).length}
@@ -16833,18 +16955,18 @@ for(const k in SFX3.idx)SX.sets[k.slice(3,-2)]=1;
 function sfx3Pre(){for(const k in SFX3.idx)try{clipLoad(k)}catch(x){}}
 
 /* ================= the film in 1080p: six chunks (each under the hosting limit) chained on one audio clock ================= */
-const FHQ={ch:[['assets/film_1.mp4',0,19.5],['assets/film_2.mp4',19.5,19.625],['assets/film_3.mp4',39.125,19.5],['assets/film_4.mp4',58.625,19.625],['assets/film_5.mp4',78.25,19.5],['assets/film_6.mp4',97.75,7.083]],au:'assets/film_audio.mp3?v=148',T:104.83,pf:0};
+const FHQ={ch:[['assets/film_1.mp4',0,19.5],['assets/film_2.mp4',19.5,19.625],['assets/film_3.mp4',39.125,19.5],['assets/film_4.mp4',58.625,19.625],['assets/film_5.mp4',78.25,19.5],['assets/film_6.mp4',97.75,7.083]],au:'assets/film_audio.mp3?v=149',T:104.83,pf:0,subs:[[1.16, 5.9, "Paris, after midnight... when the whole city is asleep."], [10.18, 13.2, "Hi. I'm Maëlle. I'm a witch."], [13.5, 15.6, "Well... still learning."], [19.98, 24.5, "I grew up right here, under the rooftops,\nwith my grandparents."], [25.4, 26.62, "Grandma talked to the moon."], [26.66, 29.75, "Everyone thought she was just a sweet old lady..."], [29.9, 31.3, "...she was a witch."], [31.8, 34.6, "She put my very first light in my hands."], [34.8, 36.2, "I was seven."], [39.9, 44.4, "Then, ten years ago... something rose from the river."], [44.5, 46.6, "A crown, made of smoke."], [47.3, 50.3, "That night, every clock in the flat stopped."], [50.6, 52.6, "And in the morning... they were gone."], [52.65, 58.9, "All they left me was her book, her hat...\nand an old broom that wouldn't stop glowing."], [60.5, 65.5, "So I taught myself.\nNight after night, on the roofs of Paris."], [66.1, 69.8, "No coven. No master. A lot of falling."], [74.1, 76.5, "But one night... I flew."], [78.1, 81.4, "Tonight, Paris is far too quiet."], [81.7, 85.1, "And someone is running across my rooftops."], [85.3, 86.7, "There you are."], [88.7, 91.9, "Wherever you are, Grandma...\nI'm coming to find you."]]};
 function fhqSrc(s){return(FILM.pre&&FILM.pre[s]&&FILM.pre[s].url)||s}
 /* fetch the whole film in order while the opening plays */
 function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const list=[FHQ.au].concat(FHQ.ch.map(c=>c[0]));let i=0;
   const nx=()=>{if(i>=list.length)return;const s=list[i++];if(FILM.pre[s])return nx();const P=FILM.pre[s]={url:null};fetch(s).then(r=>r.ok?r.blob():null).then(b=>{if(b)P.url=URL.createObjectURL(b);nx()}).catch(()=>nx())};nx()}
-function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&done();return}FILM.on=true;
+function playFilmHQ(done,opt){const SUBS=opt.subs||FHQ.subs||FILM.subs;if(FILM.on){done&&done();return}FILM.on=true;
   const wasP=paused;paused=true;try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}
   const o=document.createElement('div');o.id='filmO';FILM.el=o;const white=!!opt.white;
   o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:hidden;background:'+(opt.soft?'transparent':white?'#fff4dc':'#000')+';opacity:'+(opt.soft?0:(white||opt.instant?1:0))+';transition:opacity .6s';
   o.innerHTML='<video class="fhq" muted playsinline preload="auto"></video><video class="fhq" muted playsinline preload="auto"></video>'+
     '<div id="filmW" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ffffff 0%,#fff3d6 45%,#ffd99a 100%);opacity:'+(white?1:0)+';transition:opacity 2.6s cubic-bezier(.3,.1,.2,1)"></div>'+
-    '<div id="filmS" style="position:absolute;left:6%;right:6%;bottom:7%;text-align:center;font:600 clamp(16px,2.3vw,30px)/1.35 Outfit,system-ui,sans-serif;color:#fff4e6;letter-spacing:.01em;text-shadow:0 0 6px #000,0 2px 10px rgba(0,0,0,.95),0 0 22px rgba(20,8,16,.8);white-space:pre-line;opacity:0;transition:opacity .15s;pointer-events:none"></div>'+
+    '<div id="filmS" style="position:absolute;z-index:4;left:6%;right:6%;bottom:7%;text-align:center;font:600 clamp(16px,2.3vw,30px)/1.35 Outfit,system-ui,sans-serif;color:#fff4e6;letter-spacing:.01em;text-shadow:0 0 6px #000,0 2px 10px rgba(0,0,0,.95),0 0 22px rgba(20,8,16,.8);white-space:pre-line;opacity:0;transition:opacity .15s;pointer-events:none"></div>'+
     '<button id="filmSkip" style="position:absolute;right:22px;top:18px;font:700 14px/1 Outfit,system-ui,sans-serif;letter-spacing:.08em;color:#f3d79a;background:rgba(10,6,14,.55);border:1px solid rgba(243,215,154,.45);border-radius:999px;padding:10px 16px;cursor:pointer;opacity:.75;z-index:5">SKIP ›</button>'+
     '<button id="filmTap" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;font:700 18px/1 Outfit,system-ui,sans-serif;color:#1a0f06;background:#f3c463;border:0;border-radius:999px;padding:16px 26px;cursor:pointer">▶ Play</button>';
   document.body.appendChild(o);if(opt.noSkip)o.querySelector('#filmSkip').style.display='none';if(!white&&!opt.instant&&!opt.soft)requestAnimationFrame(()=>o.style.opacity='1');
@@ -16871,12 +16993,14 @@ function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&d
   const tick=()=>{if(ended)return;const t=clock();
     if(started&&(t>=to-.03||(A.ended&&!useClock))){finish();return}
     if(started){const i=chAt(t);
+      /* the next part waits, decoded and parked on its first frame, so the change is frame-exact */
+      if(cur+1<FHQ.ch.length&&t>FHQ.ch[cur+1][1]-1.4){const nx=V.find(v=>v._i===cur+1);if(nx&&!nx._armed&&nx.readyState>=1){nx._armed=1;try{nx.pause();nx.currentTime=0}catch(e){}}}
       if(i!==cur){let nv=V.find(v=>v._i===i);if(!nv){nv=V.find(v=>v!==vis);load(nv,i)}
-        try{nv.currentTime=Math.max(0,t-FHQ.ch[i][1])}catch(e){}const pp=nv.play();if(pp&&pp.catch)pp.catch(()=>{});
+        const off=t-FHQ.ch[i][1];if(!(nv._armed&&off<.25)){try{nv.currentTime=Math.max(0,off)}catch(e){}}nv._armed=0;nv.playbackRate=1;const pp=nv.play();if(pp&&pp.catch)pp.catch(()=>{});
         const old=vis;vis=nv;cur=i;nv.style.zIndex='2';old.style.zIndex='1';let sw=false;
         const swap=()=>{if(sw)return;sw=true;nv.style.opacity='1';old.style.opacity='0';try{old.pause()}catch(e){}if(i+1<FHQ.ch.length)setTimeout(()=>{if(!ended)load(old,i+1)},400)};
-        try{if(nv.requestVideoFrameCallback)nv.requestVideoFrameCallback(swap)}catch(e){}setTimeout(swap,160)}
-      else if(vis.readyState>=2&&!vis.seeking){const want=t-FHQ.ch[cur][1];if(Math.abs(vis.currentTime-want)>.3)try{vis.currentTime=want}catch(e){}if(vis.paused&&!vis.ended)vis.play().catch(()=>{})}}
+        try{if(nv.requestVideoFrameCallback)nv.requestVideoFrameCallback(swap)}catch(e){}setTimeout(swap,420)}
+      else if(vis.readyState>=2&&!vis.seeking){const want=t-FHQ.ch[cur][1],dr=vis.currentTime-want;/* drift is eased out with the playback rate, never by jumping */if(Math.abs(dr)>1.2){try{vis.currentTime=want}catch(e){}vis.playbackRate=1}else if(Math.abs(dr)>.06)vis.playbackRate=1-Math.max(-.12,Math.min(.12,dr*.6));else if(vis.playbackRate!==1)vis.playbackRate=1;if(vis.paused&&!vis.ended)vis.play().catch(()=>{})}}
     while(ci<cues.length&&t>=cues[ci][0]){try{cues[ci][1]()}catch(x){}ci++}
     if(opt.nearEnd&&!nearDone&&t>=to-opt.nearEnd[0]){nearDone=true;try{opt.nearEnd[1]()}catch(x){}}
     let k=-1;for(let i=0;i<SUBS.length;i++){const s=SUBS[i];if(t>=s[0]&&t<s[1]){k=i;break}}
@@ -17125,7 +17249,7 @@ const opnMemoryOld=opnMemory;opnMemory=function(next){try{opnEscape(next)}catch(
    the sky is a short cinematic. Then she walks, crying for her grandmother; her voice echoes into silence, the world
    blurs, a rush of light, and the Higgsfield film surfaces slowly out of the blur. */
 const FT={on:0};
-function ftVig(on){let v=$('ftVig');if(!v){v=document.createElement('div');v.id='ftVig';v.style.cssText='position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 35%,rgba(60,24,0,.45) 75%,rgba(20,6,0,.85) 100%)';document.body.appendChild(v)}v.style.opacity=on?'1':'0'}
+function ftVig(on){let v=$('ftVig');if(!v){v=document.createElement('div');v.id='ftVig';v.style.cssText='position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.28) 85%,rgba(0,0,0,.5) 100%)';document.body.appendChild(v)}v.style.opacity=on?'1':'0'}
 function ftBall(from,to,dur,done){const g=new THREE.Group();const core=new THREE.Mesh(SPX_SPH(),SPX.orbMat(0xfff6dc,0xff6a10));core.scale.setScalar(1.25);g.add(core);
   const fl=SPX.flare(0xffd090,9,.95);g.add(fl);const fl2=SPX.flare(0xffffff,3.2,1);g.add(fl2);g.position.copy(from);scene.add(g);let pos=from.clone();
   try{SPX.ribbon(()=>pos,{a:0xfff0c0,b:0xff4a00,w:1.6,n:34,alive:()=>!!g.parent})}catch(x){}
@@ -17172,18 +17296,30 @@ opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(nex
 function ftEcho(key,vol){try{if(!AC)return;const go=b=>{if(!b)return;const s=AC.createBufferSource();s.buffer=b;const dry=AC.createGain();dry.gain.value=vol||1;s.connect(dry);dry.connect(master);
     const dl=AC.createDelay(2);dl.delayTime.value=.34;const fb=AC.createGain();fb.gain.value=.52;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;const wet=AC.createGain();wet.gain.value=.55*(vol||1);
     s.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master);s.start()};if(CLIP.buf[key])go(CLIP.buf[key]);else{const p=clipLoad(key);p&&p.then&&p.then(go)}}catch(x){console.warn('echo',x)}}
-function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face)),sd=()=>V3(Math.cos(P.face),0,-Math.sin(P.face));
-  /* she turns back down the empty street */
-  P.face+=Math.PI*.85;const st=P.pos.clone();let walked=0;try{sxStop('opnShd',1)}catch(x){}
-  try{ftEcho('op_k4',1)}catch(x){}after(2.6,()=>{try{ftEcho('op_k4',.55)}catch(x){}});
-  playCutscene([{dur:7.2,fov:44,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,1.15+e*.6).addScaledVector(f(),3.2+walked*.6).addScaledVector(sd(),1.1-e*.5),look:headOf(P.pos,.72)}},
-    onStart:()=>{P.heroAnim='Walk_Loop';cv.style.transition='filter 4.5s ease-in';try{FT.mg=master.gain.value}catch(x){}
-      /* the sound goes: everything sinks to silence behind the echo */
-      try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value,t+2.8);master.gain.linearRampToValueAtTime(0,t+6.6)}catch(x){}
-      after(2.4,()=>{cv.style.filter='blur(14px) brightness(1.25) saturate(.6)'})},
-    update:(dt,k)=>{const sp=.75*(1-k*.6);P.pos.addScaledVector(f(),sp*dt);P.pos.y=groundAt(P.pos.x,P.pos.z,P.pos.y+2);walked+=sp*dt;
-      if(k>.82&&!FT.kin){FT.kin=1;ftKinetic()}}}],
-  ()=>{if(OPN.ab)return;P.heroAnim=null;opnSoftFilm(next)})}
+/* the ending of the escape: the Crown, high in the sky, throws a purple spell into the night and the prison walls rise
+   around Paris (the same walls as in the game). Maëlle sinks down, hands to her face, and cries for her grandmother;
+   the camera rises away from her, so each cry is further away and softer (no echo), the world blurs, and the film comes */
+function ftCry(vol,lp){const b=CLIP.buf.op_k4;const go=b=>{if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;
+    const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);s.start()}catch(x){}};if(b)go(b);else try{const p=voLoad('op_k4');if(p&&p.then)p.then(go)}catch(x){}}
+function ftWalls(){try{prisonWall()}catch(x){}OPN.pwShow=1;const W0=PW.walls;if(!W0.length)return;const t0=performance.now();for(const w of W0){w.visible=true;w.scale.y=.001;w.userData.y0=w.userData.y0||w.position.y}
+  const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3200),e=1-Math.pow(1-k,3);for(const w of W0){w.visible=!!OPN.pwShow;w.scale.y=Math.max(.001,e);w.position.y=-2+(w.userData.y0+2)*e}if(k>=1||!OPN.pwShow)clearInterval(iv)},33)}
+{const _pb=pmBarrierTick;pmBarrierTick=function(){const r=_pb.apply(this,arguments);try{if(OPN.pwShow)for(const w of PW.walls)w.visible=true}catch(x){}return r}}
+function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const S=SMK.S;const st=P.pos.clone();const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face)),sd=()=>V3(Math.cos(P.face),0,-Math.sin(P.face));
+  try{sxStop('opnShd',1.5)}catch(x){}try{FT.mg=master.gain.value}catch(x){}const sky=()=>S&&S.g.parent?S.g.position.clone():headOf(st,30);
+  playCutscene([
+    /* the purple spell into the sky, the walls come up all around the city */
+    {dur:4.2,fov:56,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,1.0).addScaledVector(f(),-4.5).addScaledVector(sd(),1.6),look:sky().lerp(headOf(st,14).addScaledVector(f(),40),Math.min(1,e*1.3))}},
+      onStart:()=>{P.heroAnim='Idle_Loop';after(.5,()=>{const a=sky(),b=a.clone().add(V3(rand(-6,6),70,rand(-6,6)));try{lightning(a,b,0xa050ff)}catch(x){}try{flash(b,0xb070ff,60)}catch(x){}try{sx('thunder',.7)}catch(x){}try{sx('cackle',.45,null,{rate:.7})}catch(x){}
+          SP.emit(a,{n:120,c0:0xffffff,c1:0x8030ff,speed:10,life:1,s0:.6,s1:.05})});
+        after(1.2,()=>{ftWalls();try{sx('cageform',1,null,{wet:.4})}catch(x){}try{sx('riser',.5,null,{rate:.6})}catch(x){}P.shake=.25})}},
+    /* she sinks down and cries; the camera rises away from her, her voice goes small and far */
+    {dur:7.6,fov:48,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,.9+e*7.5).addScaledVector(f(),2.3+e*5.5).addScaledVector(sd(),.7+e*1.5),look:headOf(st,.45)}},
+      onStart:()=>{P.face+=Math.PI;P.heroAnim='Crouch_Idle_Loop';cv.style.transition='filter 4.6s ease-in';
+        after(.5,()=>ftCry(1,9000));after(2.9,()=>ftCry(.55,2400));after(5.0,()=>ftCry(.28,1000));
+        try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value*.85,t+3.5);master.gain.linearRampToValueAtTime(0,t+7.2)}catch(x){}
+        after(3.4,()=>{cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
+      update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}if(k>.86&&!FT.kin){FT.kin=1;ftKinetic()}}}],
+  ()=>{if(OPN.ab)return;P.heroAnim=null;OPN.pwShow=0;opnSoftFilm(next)})}
 /* the kinetic beat: a soft rush of light streaks toward the centre */
 function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.id='ftKin';k.style.cssText='position:fixed;inset:-20%;z-index:58;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,200,.0) 0deg,rgba(255,236,200,.16) 1.2deg,rgba(255,236,200,0) 3deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 60%);mask:radial-gradient(circle,transparent 8%,#000 60%)';document.body.appendChild(k)}
   k.getAnimations&&k.getAnimations().forEach(a=>a.cancel());k.animate([{opacity:0,transform:'scale(1.4) rotate(0deg)'},{opacity:1,transform:'scale(1) rotate(6deg)',offset:.55},{opacity:0,transform:'scale(.7) rotate(10deg)'}],{duration:1800,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'});
@@ -17207,12 +17343,16 @@ const OKIN={fov:0,i:-1,kick:0,cs:null};
     const lx=p.x-OPN_F.x,lz=p.z-OPN_F.z;p.x=OPN_F.x+clamp(lx,-R.W+.3,R.W-.3);p.z=OPN_F.z+clamp(lz,-R.D+.3,R.D-.3);p.y=clamp(p.y,R.fy+.35,R.fy+R.H-.3);
     /* what the walls would not let the camera back up, the lens makes up for */
     const lost=Math.min(back,p0.distanceTo(p));
-    const t=performance.now()*.001;p.x+=Math.sin(t*.83)*.035+Math.sin(t*2.7)*.008;p.y+=Math.sin(t*1.31)*.022;p.z+=Math.cos(t*.67)*.035;
-    const look=camera.position.clone().addScaledVector(d,4);camera.position.copy(p);camera.lookAt(look);camera.rotateZ(Math.sin(t*.55)*.012);
-    const e=OKIN.kick*OKIN.kick;OKIN.fov=Math.min(22,9+lost*8+e*6);camera.fov+=OKIN.fov;camera.updateProjectionMatrix();
-    if(OKIN.kick>.98){const cv=renderer.domElement;try{cv.animate([{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(x){}}
+    
+    const look=camera.position.clone().addScaledVector(d,4);camera.position.copy(p);camera.lookAt(look);
+    OKIN.fov=Math.min(18,9+lost*8);camera.fov+=OKIN.fov;camera.updateProjectionMatrix();
+    
   }catch(x){}}}
 {const _ec=endCutscene;endCutscene=function(){if(OKIN.fov){camera.fov-=OKIN.fov;OKIN.fov=0;camera.updateProjectionMatrix()}OKIN.i=-1;OKIN.cs=null;return _ec.apply(this,arguments)}}
+
+/* smooth cameras in the opening: no handheld wobble in cutscenes, and only small shakes */
+{const _uc=updateCutscene;updateCutscene=function(dt){const tt=performance.now()*.001;const r=_uc.apply(this,arguments);if(OPN.on&&CS.active){camera.position.x-=Math.sin(tt*1.1)*.04;camera.position.y-=Math.sin(tt*1.7)*.03;camera.lookAt(CS.look)}return r}}
+{const _uc=updateCamera;updateCamera=function(dt){if(OPN.on&&P.shake>.18)P.shake=.18;return _uc.apply(this,arguments)}}
 /* ================= the escape is dangerous: Maëlle has a life bar from the moment she leaves the wardrobe =================
    The smoke hunts her: in the flat it creeps after her and lunges (a short wind-up: it gathers, the eyes flare);
    in the street it also spits bolts of smoke that can be dodged. A hit costs a slice of life, three or four can kill.
@@ -17252,7 +17392,7 @@ function ohpHurt(a){if(OHP.inv>0||OHP.dead||!OHP.on)return;OHP.hp=Math.max(0,OHP
   P.shake=Math.max(P.shake||0,.55);try{vig.classList.remove('hit');void vig.offsetWidth;vig.classList.add('hit')}catch(x){}try{sx('impact',.32,null,{rate:1.35})}catch(x){}try{sfx.hit&&sfx.hit()}catch(x){}try{vib&&vib(40)}catch(x){}
   SP.emit(headOf(P.pos,.7),{n:26,c0:0x9a80ff,c1:0x0a0612,speed:4,life:.5,s0:.35,s1:.03});try{W.a.fire('Hit_Chest',.5)}catch(x){}
   if(OHP.hp<=0)ohpDie()}
-function ohpDie(){OHP.dead=1;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.lockMove=1;try{W.a.fire('Death',1)}catch(x){}try{sx('oeshriek',.5,null,{rate:.8})}catch(x){}
+function ohpDie(){OHP.dead=1;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.lockMove=1;try{W.a.fire('Death01',1)}catch(x){}try{sx('oeshriek',.5,null,{rate:.8})}catch(x){}
   const U=ohpUI();setTimeout(()=>U.dn.classList.add('on'),500);
   setTimeout(()=>{if(OPN.ab){U.dn.classList.remove('on');return}const c=OHP.ck&&OHP.ck();if(c){P.pos.copy(c.p);P.vy=0;P.face=c.face||P.face;yaw=P.face+Math.PI;const S=SMK.S;if(S&&c.s)S.g.position.copy(c.s)}
     OHP.hp=OHP.max;OHP.dead=0;OHP.inv=2;OHP.cd=3;OPN.lockMove=0;ohpDraw();try{W.a.fire('Idle_No_Loop',.6)}catch(x){}U.dn.classList.remove('on')},2300)}
@@ -17260,7 +17400,7 @@ function ohpDie(){OHP.dead=1;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)
 function ohpBolt(S){const from=S.g.position.clone().add(V3(0,1.3*S.sc,0)),to=headOf(P.pos,.8);const v=to.sub(from).normalize().multiplyScalar(8.5);
   const o=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshBasicMaterial({color:0x0a0612,transparent:true,opacity:.9}));const gl=glowSprite(0x8a60ff,1.1,.55);o.add(gl);o.position.copy(from);scene.add(o);
   OHP.bolts.push({o,v,t:0});try{sx('oefizzle',.4,null,{rate:.7})}catch(x){}}
-function ohpTick(dt){if(!OHP.on||OHP.dead)return;const S=SMK.S;if(!S||S.dead||S.fly||CS.active||FT.on||OPN.walk||OPN.flee||(typeof FILM!=='undefined'&&FILM.on))return;
+function ohpTick(dt){if(!OHP.on||OHP.dead||OPN.lockMove)return;const S=SMK.S;if(!S||S.dead||S.fly||CS.active||FT.on||OPN.walk||OPN.flee||(typeof FILM!=='undefined'&&FILM.on))return;
   OHP.inv=Math.max(0,OHP.inv-dt);const R=OPN.R;const gy=(x,z,y)=>OPN.street?groundAt(x,z,y+5):R.fy;
   const sp=S.g.position,to=V3(P.pos.x-sp.x,0,P.pos.z-sp.z);const d=to.length()||1;to.multiplyScalar(1/d);
   /* lunge in progress */
@@ -17292,6 +17432,27 @@ function ohpBolts(dt){for(let i=OHP.bolts.length-1;i>=0;i--){const b=OHP.bolts[i
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(OPN.child||OPN.esc){if(P.invuln<4)P.invuln=4.2}return r}}
 {const _sc=opnSetChild;opnSetChild=function(on){const r=_sc.apply(this,arguments);if(!on&&P.invuln>=4&&P.invuln<=4.3)P.invuln=0;return r}}
 {const _c=opnEscClean;opnEscClean=function(){const r=_c.apply(this,arguments);if(P.invuln>=4&&P.invuln<=4.3)P.invuln=0;return r}}
+/* the child carries her light cupped in her left hand (not floating in front of her chest) */
+function opnKidHand(){const e=W.g.userData.gs;if(!e||e.pending||e.key!=='kid'||!e.tb)return null;const hb=e.tb.LeftHand||e.tb.mixamorigLeftHand;if(!hb)return null;const v=V3();hb.getWorldPosition(v);
+  const f=V3(Math.sin(P.face),0,Math.cos(P.face));return v.addScaledVector(f,.04).add(V3(0,.05,0))}
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);try{const L=OPN.light;if(L&&OPN.child&&!OPN.lightAt&&W.g.visible&&!(typeof FT!=='undefined'&&FT.on)){const h=opnKidHand();if(h)L.position.lerp(h,Math.min(1,dt*18))}}catch(x){}return r}}
+/* Grandma's words mid-fight are a thought, not a cutscene: the game keeps running, the colour drains a little,
+   her voice comes soft and far (filtered, roomy), her words float in italics, and the light in Maëlle's hand answers */
+function opnThought(text,who,dur){let t=$('opnTh');if(!t){const st=document.createElement('style');st.textContent=`#opnTh{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:33;pointer-events:none;max-width:min(80vw,720px);text-align:center;opacity:0;transition:opacity 1s ease,filter 1.4s ease;filter:blur(6px);font:italic 500 clamp(18px,2.3vw,30px)/1.35 Georgia,'Times New Roman',serif;color:#fff3dc;text-shadow:0 0 18px rgba(255,190,110,.55),0 2px 10px rgba(0,0,0,.85);letter-spacing:.01em}#opnTh.on{opacity:1;filter:blur(0)}#opnTh small{display:block;margin-top:10px;font:600 10px/1 Outfit,system-ui;letter-spacing:.42em;font-style:normal;color:rgba(255,220,170,.7)}`;document.head.appendChild(st);t=document.createElement('div');t.id='opnTh';document.body.appendChild(t)}
+  t.innerHTML=`“${text}”${who?`<small>${who.toUpperCase()}</small>`:''}`;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),(dur||3.6)*1000);
+  const k=typeof VO_MAP!=='undefined'&&VO_MAP[text];const play=()=>{const b=CLIP.buf[k];if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.3;
+      const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=160;const g=AC.createGain();g.gain.value=.95;const dl=AC.createDelay(1);dl.delayTime.value=.085;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.35;
+      s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);s.start()}catch(x){}};
+  if(k){if(CLIP.buf[k])play();else try{const p=voLoad(k);if(p&&p.then)p.then(play)}catch(x){}}}
+opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;const cv=renderer.domElement;OPN.lockMove=1;x5Hint('');
+  try{cv.style.transition='filter 1.2s';cv.style.filter='saturate(.5) brightness(.88)'}catch(x){}if(S)S.aT=.7;try{W.a.fire('Hit_Knockback',.8)}catch(x){}
+  after(.6,()=>opnThought('It always finds its way home. Just like you.','Grandma',3.8));
+  const t0=performance.now();const iv=setInterval(()=>{if(OPN.ab){clearInterval(iv);return}const k=Math.min(1,(performance.now()-t0)/4200);OPN.orbBoost=k*2.6;if(OPN.light)OPN.light.scale.setScalar(.55+k*.55);if(k>=1)clearInterval(iv)},50);
+  after(4.4,()=>{if(OPN.ab)return;try{cv.style.filter=''}catch(x){}if(S)S.aT=1;try{sx('ofsparkle',.7,null,{rate:.85})}catch(x){}if(OPN.light)SP.emit(OPN.light.position.clone(),{n:40,c0:0xffffff,c1:0xffb040,speed:1.6,life:.9,s0:.2,s1:.02});
+    try{epSay('@','Please... please work.',1)}catch(x){}OPN.lockMove=0;after(1.6,()=>{if(!OPN.ab)opnThrowHint(next)})})};
+/* every throw starts by turning her to face the smoke */
+{const _th=opnThrow;opnThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _th.apply(this,arguments)}}
+{const _ft=opnFinalThrow;opnFinalThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _ft.apply(this,arguments)}}
 /* ================= on-screen prompts, redesigned =================
    Two kinds: an objective line centred low on screen (no box, a small gold diamond), and an action prompt bottom right
    (a white key cap with a ping, the label in caps). "Label|controls" adds a small second line;
@@ -17304,11 +17465,11 @@ function ohpBolts(dt){for(let i=OHP.bolts.length-1;i>=0;i--){const b=OHP.bolts[i
 #x5hint.obj b::before{content:'';display:inline-block;width:7px;height:7px;margin:0 10px 2px 0;transform:rotate(45deg);background:#f2c86a;box-shadow:0 0 10px rgba(242,200,106,.8);vertical-align:middle}
 #x5hint.obj small{font:600 10.5px/1 Outfit,system-ui!important;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62);text-shadow:0 1px 3px rgba(0,0,0,.9)}
 /* action: bottom right, a key cap and a label, nothing else */
-#x5hint.act{right:calc(26px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:calc(26px + env(safe-area-inset-bottom,0px))!important;align-items:center;gap:12px;cursor:pointer}
-#x5hint.act .ky{flex:0 0 auto;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:#fff;color:#111;font:800 14px/1 Outfit,system-ui;box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.14);position:relative}
+#x5hint.act{right:calc(26px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:calc(26px + env(safe-area-inset-bottom,0px))!important;align-items:center;gap:14px;cursor:pointer;padding:9px 20px 9px 9px;border-radius:14px;background:linear-gradient(90deg,rgba(12,8,18,.78),rgba(12,8,18,.45));box-shadow:0 0 0 1px rgba(255,214,150,.28),0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#x5hint.act .ky{flex:0 0 auto;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#fffaf0,#f1dcb0);color:#14100a;font:900 24px/1 Outfit,system-ui;box-shadow:0 4px 0 #9a7a3e,0 0 0 2px #ffe2a0,0 0 22px rgba(255,200,110,.75);position:relative;animation:ctaKey 1.6s ease-in-out infinite}@keyframes ctaKey{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 #x5hint.act .ky::after{content:'';position:absolute;inset:-7px;border-radius:11px;border:1.5px solid rgba(255,255,255,.55);animation:ctaPing 1.6s ease-out infinite}
 #x5hint.act .ky.tap{border-radius:50%}#x5hint.act .ky.tap::after{border-radius:50%}
-#x5hint.act b{font:700 13px/1.1 Outfit,system-ui!important;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.5)}
+#x5hint.act b{font:800 15px/1.1 Outfit,system-ui!important;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.5)}
 #x5hint.act small{display:block;margin-top:4px;font:600 10px/1 Outfit,system-ui!important;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 #x5hint.act:active .ky{transform:scale(.92)}
 @keyframes ctaPing{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
@@ -17375,10 +17536,22 @@ function wandTrueSize(nw,want){if(!nw||!nw.userData||!nw.parent)return;nw.update
   const L=a.distanceTo(b);if(L<1e-4)return;const k=want/L;if(Math.abs(k-1)>.06){nw.scale.multiplyScalar(k);const w=nw.parent;if(W.orb&&W.orb.parent===w){nw.updateMatrixWorld(true);const t=V3();nw.localToWorld(t.set(0,nw.userData.tipY,0));w.worldToLocal(t);W.orb.position.copy(t)}}}
 {let t=0;const _mt=muTick;muTick=function(dt){_mt(dt);if((t-=dt)>0)return;t=.5;try{const w=W&&W.orb&&W.orb.parent;const nw=w&&w.userData.v2;if(nw)wandTrueSize(nw,w.userData.v2key==='kid'?.19:.28);
   for(const e of GS.list)if(e.g!==W.g&&e.g.userData.wandV2&&e.g.parent){e.g.traverse(o=>{if(o.userData&&o.userData.crystal&&o.userData.tipY)wandTrueSize(o,.28)})}}catch(x){}}}
+/* the grip: every frame the wand is set in the palm of the visible model's right hand, pointing the way the fingers point,
+   so it never sticks out of the sleeve or floats beside the hand */
+const WGRIP={q:new THREE.Quaternion(),q2:new THREE.Quaternion(),Y:new THREE.Vector3(0,1,0)};
+function wandGrip(e,nw,orb){if(!e||e.pending||!e.tb||!nw||!nw.parent)return;const tb=e.tb;const H=tb.RightHand,F=tb.RightForeArm;if(!H||!F)return;
+  if(e._fing===undefined){e._fing=null;for(const n in tb){if(/right/i.test(n)&&/middle/i.test(n)&&/1$/.test(n)){e._fing=tb[n];break}}if(!e._fing)for(const n in tb){if(/right/i.test(n)&&/index/i.test(n)&&/1$/.test(n)){e._fing=tb[n];break}}}
+  const h=V3(),f=V3();H.getWorldPosition(h);F.getWorldPosition(f);const arm=h.distanceTo(f)||.25;let ax,palm;
+  if(e._fing){const m=V3();e._fing.getWorldPosition(m);ax=m.clone().sub(h).normalize();palm=h.clone().lerp(m,.62)}else{ax=h.clone().sub(f).normalize();palm=h.clone().addScaledVector(ax,arm*.3)}
+  const w=nw.parent;w.updateMatrixWorld(true);const L=nw.userData.tipY*nw.scale.y*(w.getWorldScale(V3()).x||1);
+  const base=palm.clone().addScaledVector(ax,-L*.2);/* a fifth of the wand behind the knuckles, the rest out in front */
+  WGRIP.q.setFromUnitVectors(WGRIP.Y,ax);w.getWorldQuaternion(WGRIP.q2);nw.quaternion.copy(WGRIP.q2.invert().multiply(WGRIP.q));nw.position.copy(w.worldToLocal(base.clone()));
+  if(orb){nw.updateMatrixWorld(true);const t=V3();nw.localToWorld(t.set(0,nw.userData.tipY,0));orb.position.copy(w.worldToLocal(t))}}
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{const w=W&&W.orb&&W.orb.parent;const nw=w&&w.userData.v2;if(nw)wandGrip(W.g.userData.gs,nw,W.orb)}catch(x){}}}
 /* ================= sound pass: cleaner hits, a warm gift, an aesthetic first light =================
    assets/sfx4.mp3 (ElevenLabs): hitarc/hitfire/hitice (4 short variants each), ogift (warm fire + chimes),
    olcharge (rising shimmer), olrel (comet whoosh with bells), olimp (light bloom over a soft sub). */
-const SFX4={idx:{"sx_hitarc_0": [0, 9762], "sx_hitarc_1": [9762, 9762], "sx_hitarc_2": [19524, 9762], "sx_hitarc_3": [29286, 9762], "sx_hitfire_0": [39048, 9762], "sx_hitfire_1": [48810, 9762], "sx_hitfire_2": [58572, 9762], "sx_hitfire_3": [68334, 9762], "sx_hitice_0": [78096, 9762], "sx_hitice_1": [87858, 9762], "sx_hitice_2": [97620, 9762], "sx_hitice_3": [107382, 9762], "sx_ogift_0": [117144, 51767], "sx_ogift_1": [168911, 47065], "sx_olcharge_0": [215976, 45811], "sx_olcharge_1": [261787, 48946], "sx_olrel_0": [310733, 21674], "sx_olrel_1": [332407, 15091], "sx_olimp_0": [347498, 47378], "sx_olimp_1": [394876, 41423]},t:0,proj:0,quiet:0};
+const SFX4={idx:{"sx_hitarc_0": [0, 9762], "sx_hitarc_1": [9762, 9762], "sx_hitarc_2": [19524, 9762], "sx_hitarc_3": [29286, 9762], "sx_hitfire_0": [39048, 9762], "sx_hitfire_1": [48810, 9762], "sx_hitfire_2": [58572, 9762], "sx_hitfire_3": [68334, 9762], "sx_hitice_0": [78096, 9762], "sx_hitice_1": [87858, 9762], "sx_hitice_2": [97620, 9762], "sx_hitice_3": [107382, 9762], "sx_ogift_0": [117144, 51767], "sx_ogift_1": [168911, 47065], "sx_olcharge_0": [215976, 45811], "sx_olcharge_1": [261787, 48946], "sx_olrel_0": [310733, 21674], "sx_olrel_1": [332407, 15091], "sx_olimp_0": [347498, 47378], "sx_olimp_1": [394876, 41423], "sx_mmno_0": [436299, 23868], "sx_mmargh_0": [460167, 42049]},t:0,proj:0,quiet:0};
 for(const k in SFX4.idx)SX.sets[k.slice(3,k.lastIndexOf('_'))]=(SX.sets[k.slice(3,k.lastIndexOf('_'))]||0)+1;
 {const _cl=clipLoad;clipLoad=function(k){const ix=SFX4.idx[k];if(!ix||CLIP.req[k])return _cl.apply(this,arguments);if(!SFX4.p)SFX4.p=fetch('assets/sfx4.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
   CLIP.req[k]=SFX4.p.then(b=>new Promise(res=>{if(!b)return res(null);const go=()=>{if(!AC){setTimeout(go,300);return}try{const p=AC.decodeAudioData(b.slice(ix[0],ix[0]+ix[1]),x=>{CLIP.buf[k]=x;res(x)},()=>res(null));if(p&&p.catch)p.catch(()=>{})}catch(e){res(null)}};go()}));return CLIP.req[k]}}
@@ -17400,6 +17573,80 @@ function sfx4Hit(kind,vol,big){const now=performance.now();if(now-SFX4.t<(big?40
 /* the projectile glass-shatter on every bolt becomes a short arcane snap (the strike itself already sounds) */
 {const _up=updateProjs;updateProjs=function(){SFX4.proj=1;try{return _up.apply(this,arguments)}finally{SFX4.proj=0}}}
 {const _sh=sfx.shatter;sfx.shatter=function(){if(SFX4.proj){sfx4Hit('hitarc',.2);return}return _sh.apply(this,arguments)}}
+/* ================= Maëlle against the Crown's Maëlle: a void surge, then a fire finisher =================
+   1. At the end of her life bar the mirror does not fall at once: a void surge (in game, no cutscene) gives her back 13%.
+      You must bring her down a second time.
+   2. The finisher uses Maëlle's real fireball (plasma core, ribbon, flare), thrown in slow motion.
+   3. The mirror is hit, screams "NOOO", breaks up in a kinetic fade (glitching, colour split, smoke), groans, and is gone;
+      the Crown comes back out of her and lashes out, then flees (the existing ending continues from there).
+   4. The fight music keeps going through all of it. */
+const XF2={surge:0,keep:null};
+/* the music: hold the track that was playing when the ending started */
+{const _bw=bmWant;bmWant=function(){const w=_bw.apply(this,arguments);if(w)XF2.last=w;if(!w&&XF2.keep)return XF2.keep;return w}}
+function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCenter(m);const want=Math.round(m.maxhp*(m.hpFloor+.13));
+  try{x5Banner('VOID SURGE','SHE WILL NOT FALL SO EASILY','#c08aff',1.5)}catch(x){}try{sx('dcharge',.9,null,{rate:.8})}catch(x){}try{sx('cackle',.6,null,{rate:.75})}catch(x){}
+  try{m.m.actor.setBase('Spell_Simple_Idle_Loop',.1)}catch(x){}P.shake=Math.max(P.shake,.6);
+  /* a black-violet implosion, then the burst that pushes Maëlle back */
+  for(let i=0;i<3;i++)after(i*.12,()=>{try{ring(V3(c.x,groundAt(c.x,c.z)+.1,c.z),i%2?0x8a40ff:0x120418,8-i*2,1,.5)}catch(x){}});
+  const t0=performance.now();const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/1100);m.hp=Math.max(m.hp,Math.round(m.maxhp*m.hpFloor+(want-m.maxhp*m.hpFloor)*k));
+    for(let i=0;i<3;i++){const a=Math.random()*6.28,r=3-k*2.6;SM.emit(V3(c.x+Math.cos(a)*r,c.y+rand(-.5,1.2),c.z+Math.sin(a)*r),{c0:0x2a0a4a,c1:0x020004,s0:.6,s1:1.8,life:.6,a:.7,speed:-2})}
+    if(k>=1){clearInterval(iv);m.hp=want;m.invuln=false;try{m.m.actor.setBase('Idle_Loop',.3)}catch(x){}try{SPX.shock(c,0xa060ff,.5,9,.5)}catch(x){}flash(c,0x9a50ff,18);sx('impact',.7,null,{rate:.7});
+      const d=V3(P.pos.x-c.x,0,P.pos.z-c.z);const L=d.length()||1;if(L<7){P.pos.addScaledVector(d,(7-L)/L*.6)}SP.emit(c,{n:140,c0:0xffffff,c1:0x7a30ff,speed:14,life:.8,s0:.6,s1:.04})}},33)}
+{const _xe=xoEnd;xoEnd=function(){const m=XO.mir;if(m&&!XF2.surge&&!CS.active){xf2Surge(m);return}if(!CS.active)XF2.keep=XF2.last||XF2.keep||'boss1';return _xe.apply(this,arguments)}}
+/* the finisher */
+xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headOf(p,h);const hand=()=>{let v=null;try{v=V3();W.orb.getWorldPosition(v)}catch(x){v=headOf(P.pos,1.25).addScaledVector(dir,-.55)}return v};
+  const mats=()=>{if(S.mats)return S.mats;S.mats=[];if(m&&m.m&&m.m.g)m.m.g.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){const n=o.material.clone();if(n.emissive===undefined)return;n.transparent=true;o.material=n;S.mats.push(n)}});return S.mats};
+  const cv=renderer.domElement;
+  return[
+    /* over her shoulder, time slows: her fire gathers, and she throws her fireball */
+    {dur:3.4,fov:46,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:V3(hp.x+dir.x*(2.7-e*.7)+sd.x*1.15,1.95-e*.2,hp.z+dir.z*(2.7-e*.7)+sd.z*1.15),look:body(1.2)}},
+      onStart:()=>{CS.speed=.55;P.face=Math.atan2(p.x-P.pos.x,p.z-P.pos.z);P.heroAnim='Spell_Simple_Idle_Loop';try{ftVig(true)}catch(x){}try{sx('olcharge',.8,null,{rate:.9})}catch(x){}try{sfx.fire()}catch(x){}
+        try{cv.animate([{filter:'saturate(1)'},{filter:'saturate(.65) contrast(1.12)'}],{duration:900,fill:'forwards'})}catch(x){}},
+      update:(dt,k)=>{const h=hand();if(k<.38){if(Math.random()<.9)FL.emit(h,{n:3,c0:0xfff0b0,c1:0xff4000,s0:.5+k*2,s1:.05,life:.3,speed:1});for(let i=0;i<2;i++){const a=Math.random()*6.28,r=1.6;const q=h.clone().add(V3(Math.cos(a)*r,rand(-.4,.8),Math.sin(a)*r));SP.emit(q,{n:1,c0:0xffffff,c1:0xff8020,s0:.15,s1:.02,life:.35,dir:h.clone().sub(q).multiplyScalar(2.6)})}}
+        if(k>=.38&&!S.fb){S.fb=1;P.heroAnim='Spell_Simple_Shoot';try{sx('fireball',1,null,{rate:.8})}catch(x){}try{sx('olrel',.5,null,{rate:.8})}catch(x){}x5Punch(12,.4);
+          try{ftBall(h,body(1.1),1.05,()=>{S.hit=1})}catch(x){S.hit=1}}
+        if(S.hit&&!S.boom){S.boom=1;const t=body(1.1);try{SPX.blast(t,7,0xff8a2a,0x2a1208)}catch(x){}try{SPX.shock(t,0xffffff,.5,14,.7)}catch(x){}flash(t,0xffc060,40);x5Impact(150,.2);P.shake=1.6;
+          try{sfx.boom()}catch(x){}sx('impact',1,null,{rate:.75});sx('mmno',1,null,{wet:.25});try{m.m.actor.setBase('Hit_Knockback',.05)}catch(x){}
+          FL.emit(t,{n:90,c0:0xfff0b0,c1:0xff3000,s0:3,s1:.4,life:.9,speed:9});SP.emit(t,{n:200,c0:0xffffff,c1:0xffa040,speed:16,life:1,s0:.5,s1:.03})}}},
+    /* close on her: she glitches, splits, burns away into smoke; the crown knots itself out of what is left */
+    {dur:3.8,fov:42,cut:true,cam:k=>{const a=.6+k*.9;return{pos:V3(p.x+Math.cos(a)*3.6*dir.x-Math.sin(a)*3.6*sd.x,1.5+k*.4,p.z+Math.cos(a)*3.6*dir.z-Math.sin(a)*3.6*sd.z),look:body(1.2+k*.3)}},
+      onStart:()=>{CS.speed=.8;try{ftVig(false)}catch(x){}try{cv.animate([{filter:'saturate(.65) contrast(1.12)'},{filter:'none'}],{duration:700,fill:'forwards'})}catch(x){}try{ftKinetic()}catch(x){}after(.5,()=>sx('mmargh',1,null,{wet:.3}));try{m.m.actor.setBase('Hit_Chest',.1)}catch(x){}},
+      update:(dt,k)=>{if(k>.97)CS.speed=1;const g=m&&m.m&&m.m.g;const burn=Math.min(1,k/.6);
+        if(g&&!S.gone){/* glitch: jitter, squash, colour flicker between red and violet, fading in steps */
+          g.position.x=p.x+(Math.random()-.5)*.12*burn;g.position.z=p.z+(Math.random()-.5)*.12*burn;g.scale.set(1+(Math.random()-.5)*.08*burn,1-(Math.random()*.06)*burn,1);
+          const fl=Math.random()<.5;for(const n of mats()){n.emissive.setRGB(fl?1.2*burn:.5*burn,fl?.25*burn:.1*burn,fl?.05:.9*burn);n.emissiveIntensity=1+burn*2.5;n.opacity=Math.max(0,1-Math.pow(Math.max(0,k-.25)/.4,1.5))*(Math.random()<.15*burn?.35:1)}
+          if(Math.random()<.9)SM.emit(body(rand(0,2)).add(V3(rand(-.6,.6),0,rand(-.6,.6))),{c0:0x0c0610,c1:0x000000,s0:.8,s1:3.5,life:1.4,a:.6,speed:1.2,up:1.6});
+          if(Math.random()<.8)SP.emit(body(rand(0,1.9)).add(V3(rand(-.4,.4),0,rand(-.4,.4))),{n:3,c0:0xffe090,c1:0xff2a00,speed:1.6,up:3,life:.7,s0:.4,s1:.02})}
+        if(k>=.66&&!S.gone){S.gone=1;try{scene.remove(m.m.g)}catch(x){}m.dead=true;XO.mir=null;flash(body(1.2),0xb070ff,26);sx('cageform',.8);P.shake=1;
+          SM.emit(body(1.2),{n:80,c0:0x140a1c,c1:0x000000,s0:2,s1:7,life:2,a:.75,speed:6});const f=xcFig(1);f.g.position.copy(p);f.set('ball');f.cyc=.25;f.g.scale.setScalar(.05);C.setFig(f);S.fig=f;try{f.burst(1.2)}catch(x){}}
+        if(S.fig){const q=clamp((k-.66)/.34,0,1),e=1-Math.pow(1-q,3);S.fig.g.scale.setScalar(.05+e*.95);S.fig.g.position.y=p.y+e*.4;S.fig.g.rotation.y+=dt*(4-e*3)}}}]};
+/* once the whole ending is over, the music may stop as it used to */
+{const _ec=endCutscene;endCutscene=function(){const r=_ec.apply(this,arguments);if(XF2.keep&&!CS.active)setTimeout(()=>{if(!CS.active)XF2.keep=null},4000);return r}}
+/* ================= camera zoom, in game and in cutscenes =================
+   In game: the wheel (or a two-finger pinch, or + / -) zooms from close over the shoulder (2 m) out to a high wide view (30 m),
+   in smooth exponential steps, like an MMO camera. In cutscenes: the same controls pull the camera back from what it frames
+   (up to 2.6x), so a shot that is too tight can be opened up; a small hint says so the first time. Tight shots outside the
+   opening also start a little wider by default. */
+const ZM={cs:1,csT:1,hint:0,pinch:0};
+function zmStep(dir){if(CS.active){ZM.csT=clamp(ZM.csT*(dir>0?1.18:1/1.18),1,2.6);return}camDist=clamp(camDist*(dir>0?1.12:1/1.12),2,30)}
+canvas.addEventListener('wheel',e=>{e.preventDefault();e.stopImmediatePropagation();zmStep(Math.sign(e.deltaY))},{passive:false,capture:true});
+addEventListener('wheel',e=>{if(!CS.active)return;if(e.target&&e.target.closest&&e.target.closest('button,#filmO'))return;zmStep(Math.sign(e.deltaY))},{passive:true});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Equal'||e.code==='NumpadAdd')zmStep(-1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zmStep(1)},true);
+/* pinch with two fingers */
+addEventListener('touchstart',e=>{if(e.touches.length===2){const a=e.touches[0],b=e.touches[1];ZM.pinch=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}},{passive:true});
+addEventListener('touchmove',e=>{if(e.touches.length!==2||!ZM.pinch)return;const a=e.touches[0],b=e.touches[1];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(Math.abs(d-ZM.pinch)>28){zmStep(d<ZM.pinch?1:-1);ZM.pinch=d}},{passive:true});
+addEventListener('touchend',e=>{if(e.touches.length<2)ZM.pinch=0},{passive:true});
+function zmHint(){if(ZM.hint)return;ZM.hint=1;let h=$('zmHint');if(!h){h=document.createElement('div');h.id='zmHint';h.style.cssText='position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:100000;pointer-events:none;font:700 10.5px/1 Outfit,system-ui;letter-spacing:.24em;color:rgba(255,240,220,.8);background:rgba(10,8,14,.5);padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .6s';document.body.appendChild(h)}
+  h.textContent=isTouch?'PINCH TO ZOOM OUT':'SCROLL TO ZOOM OUT';h.style.opacity='1';setTimeout(()=>h.style.opacity='0',3500)}
+{const _uc=updateCutscene;updateCutscene=function(dt){const r=_uc.apply(this,arguments);try{if(!CS.active)return r;
+    /* outside the opening flat, very tight shots start a bit wider */
+    const look=CS.look;const d=camera.position.distanceTo(look);const auto=(!OPN.on&&d<2.6)?1.22:1;
+    ZM.cs+=(ZM.csT*auto-ZM.cs)*Math.min(1,dt*5);if(Math.abs(ZM.cs-1)>.01){const p=look.clone().add(camera.position.clone().sub(look).multiplyScalar(ZM.cs));
+      /* keep the camera out of the ground */try{p.y=Math.max(p.y,groundAt(p.x,p.z,p.y+1)+.4)}catch(x){}
+      /* inside Grandma's flat, stay inside the room */if(OPN.R&&OPN.on&&!OPN.street){const R=OPN.R;const cx=camera.position.x-OPN_F.x,cz=camera.position.z-OPN_F.z;if(Math.abs(cx)<R.W&&Math.abs(cz)<R.D){p.x=OPN_F.x+clamp(p.x-OPN_F.x,-R.W+.3,R.W-.3);p.z=OPN_F.z+clamp(p.z-OPN_F.z,-R.D+.3,R.D-.3);p.y=clamp(p.y,R.fy+.3,R.fy+R.H-.25)}}
+      camera.position.copy(p);camera.lookAt(look)}
+    if(CS.t>.4)zmHint()}catch(x){}return r}}
+{const _ec=endCutscene;endCutscene=function(){ZM.csT=1;ZM.cs=1;return _ec.apply(this,arguments)}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 

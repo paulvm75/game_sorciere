@@ -4,7 +4,7 @@
    the sky is a short cinematic. Then she walks, crying for her grandmother; her voice echoes into silence, the world
    blurs, a rush of light, and the Higgsfield film surfaces slowly out of the blur. */
 const FT={on:0};
-function ftVig(on){let v=$('ftVig');if(!v){v=document.createElement('div');v.id='ftVig';v.style.cssText='position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 35%,rgba(60,24,0,.45) 75%,rgba(20,6,0,.85) 100%)';document.body.appendChild(v)}v.style.opacity=on?'1':'0'}
+function ftVig(on){let v=$('ftVig');if(!v){v=document.createElement('div');v.id='ftVig';v.style.cssText='position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 50%,rgba(0,0,0,.28) 85%,rgba(0,0,0,.5) 100%)';document.body.appendChild(v)}v.style.opacity=on?'1':'0'}
 function ftBall(from,to,dur,done){const g=new THREE.Group();const core=new THREE.Mesh(SPX_SPH(),SPX.orbMat(0xfff6dc,0xff6a10));core.scale.setScalar(1.25);g.add(core);
   const fl=SPX.flare(0xffd090,9,.95);g.add(fl);const fl2=SPX.flare(0xffffff,3.2,1);g.add(fl2);g.position.copy(from);scene.add(g);let pos=from.clone();
   try{SPX.ribbon(()=>pos,{a:0xfff0c0,b:0xff4a00,w:1.6,n:34,alive:()=>!!g.parent})}catch(x){}
@@ -51,18 +51,30 @@ opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(nex
 function ftEcho(key,vol){try{if(!AC)return;const go=b=>{if(!b)return;const s=AC.createBufferSource();s.buffer=b;const dry=AC.createGain();dry.gain.value=vol||1;s.connect(dry);dry.connect(master);
     const dl=AC.createDelay(2);dl.delayTime.value=.34;const fb=AC.createGain();fb.gain.value=.52;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;const wet=AC.createGain();wet.gain.value=.55*(vol||1);
     s.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(master);s.start()};if(CLIP.buf[key])go(CLIP.buf[key]);else{const p=clipLoad(key);p&&p.then&&p.then(go)}}catch(x){console.warn('echo',x)}}
-function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face)),sd=()=>V3(Math.cos(P.face),0,-Math.sin(P.face));
-  /* she turns back down the empty street */
-  P.face+=Math.PI*.85;const st=P.pos.clone();let walked=0;try{sxStop('opnShd',1)}catch(x){}
-  try{ftEcho('op_k4',1)}catch(x){}after(2.6,()=>{try{ftEcho('op_k4',.55)}catch(x){}});
-  playCutscene([{dur:7.2,fov:44,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,1.15+e*.6).addScaledVector(f(),3.2+walked*.6).addScaledVector(sd(),1.1-e*.5),look:headOf(P.pos,.72)}},
-    onStart:()=>{P.heroAnim='Walk_Loop';cv.style.transition='filter 4.5s ease-in';try{FT.mg=master.gain.value}catch(x){}
-      /* the sound goes: everything sinks to silence behind the echo */
-      try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value,t+2.8);master.gain.linearRampToValueAtTime(0,t+6.6)}catch(x){}
-      after(2.4,()=>{cv.style.filter='blur(14px) brightness(1.25) saturate(.6)'})},
-    update:(dt,k)=>{const sp=.75*(1-k*.6);P.pos.addScaledVector(f(),sp*dt);P.pos.y=groundAt(P.pos.x,P.pos.z,P.pos.y+2);walked+=sp*dt;
-      if(k>.82&&!FT.kin){FT.kin=1;ftKinetic()}}}],
-  ()=>{if(OPN.ab)return;P.heroAnim=null;opnSoftFilm(next)})}
+/* the ending of the escape: the Crown, high in the sky, throws a purple spell into the night and the prison walls rise
+   around Paris (the same walls as in the game). Maëlle sinks down, hands to her face, and cries for her grandmother;
+   the camera rises away from her, so each cry is further away and softer (no echo), the world blurs, and the film comes */
+function ftCry(vol,lp){const b=CLIP.buf.op_k4;const go=b=>{if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;
+    const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);s.start()}catch(x){}};if(b)go(b);else try{const p=voLoad('op_k4');if(p&&p.then)p.then(go)}catch(x){}}
+function ftWalls(){try{prisonWall()}catch(x){}OPN.pwShow=1;const W0=PW.walls;if(!W0.length)return;const t0=performance.now();for(const w of W0){w.visible=true;w.scale.y=.001;w.userData.y0=w.userData.y0||w.position.y}
+  const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3200),e=1-Math.pow(1-k,3);for(const w of W0){w.visible=!!OPN.pwShow;w.scale.y=Math.max(.001,e);w.position.y=-2+(w.userData.y0+2)*e}if(k>=1||!OPN.pwShow)clearInterval(iv)},33)}
+{const _pb=pmBarrierTick;pmBarrierTick=function(){const r=_pb.apply(this,arguments);try{if(OPN.pwShow)for(const w of PW.walls)w.visible=true}catch(x){}return r}}
+function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const S=SMK.S;const st=P.pos.clone();const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face)),sd=()=>V3(Math.cos(P.face),0,-Math.sin(P.face));
+  try{sxStop('opnShd',1.5)}catch(x){}try{FT.mg=master.gain.value}catch(x){}const sky=()=>S&&S.g.parent?S.g.position.clone():headOf(st,30);
+  playCutscene([
+    /* the purple spell into the sky, the walls come up all around the city */
+    {dur:4.2,fov:56,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,1.0).addScaledVector(f(),-4.5).addScaledVector(sd(),1.6),look:sky().lerp(headOf(st,14).addScaledVector(f(),40),Math.min(1,e*1.3))}},
+      onStart:()=>{P.heroAnim='Idle_Loop';after(.5,()=>{const a=sky(),b=a.clone().add(V3(rand(-6,6),70,rand(-6,6)));try{lightning(a,b,0xa050ff)}catch(x){}try{flash(b,0xb070ff,60)}catch(x){}try{sx('thunder',.7)}catch(x){}try{sx('cackle',.45,null,{rate:.7})}catch(x){}
+          SP.emit(a,{n:120,c0:0xffffff,c1:0x8030ff,speed:10,life:1,s0:.6,s1:.05})});
+        after(1.2,()=>{ftWalls();try{sx('cageform',1,null,{wet:.4})}catch(x){}try{sx('riser',.5,null,{rate:.6})}catch(x){}P.shake=.25})}},
+    /* she sinks down and cries; the camera rises away from her, her voice goes small and far */
+    {dur:7.6,fov:48,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,.9+e*7.5).addScaledVector(f(),2.3+e*5.5).addScaledVector(sd(),.7+e*1.5),look:headOf(st,.45)}},
+      onStart:()=>{P.face+=Math.PI;P.heroAnim='Crouch_Idle_Loop';cv.style.transition='filter 4.6s ease-in';
+        after(.5,()=>ftCry(1,9000));after(2.9,()=>ftCry(.55,2400));after(5.0,()=>ftCry(.28,1000));
+        try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value*.85,t+3.5);master.gain.linearRampToValueAtTime(0,t+7.2)}catch(x){}
+        after(3.4,()=>{cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
+      update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}if(k>.86&&!FT.kin){FT.kin=1;ftKinetic()}}}],
+  ()=>{if(OPN.ab)return;P.heroAnim=null;OPN.pwShow=0;opnSoftFilm(next)})}
 /* the kinetic beat: a soft rush of light streaks toward the centre */
 function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.id='ftKin';k.style.cssText='position:fixed;inset:-20%;z-index:58;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,200,.0) 0deg,rgba(255,236,200,.16) 1.2deg,rgba(255,236,200,0) 3deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 60%);mask:radial-gradient(circle,transparent 8%,#000 60%)';document.body.appendChild(k)}
   k.getAnimations&&k.getAnimations().forEach(a=>a.cancel());k.animate([{opacity:0,transform:'scale(1.4) rotate(0deg)'},{opacity:1,transform:'scale(1) rotate(6deg)',offset:.55},{opacity:0,transform:'scale(.7) rotate(10deg)'}],{duration:1800,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'});
@@ -86,9 +98,13 @@ const OKIN={fov:0,i:-1,kick:0,cs:null};
     const lx=p.x-OPN_F.x,lz=p.z-OPN_F.z;p.x=OPN_F.x+clamp(lx,-R.W+.3,R.W-.3);p.z=OPN_F.z+clamp(lz,-R.D+.3,R.D-.3);p.y=clamp(p.y,R.fy+.35,R.fy+R.H-.3);
     /* what the walls would not let the camera back up, the lens makes up for */
     const lost=Math.min(back,p0.distanceTo(p));
-    const t=performance.now()*.001;p.x+=Math.sin(t*.83)*.035+Math.sin(t*2.7)*.008;p.y+=Math.sin(t*1.31)*.022;p.z+=Math.cos(t*.67)*.035;
-    const look=camera.position.clone().addScaledVector(d,4);camera.position.copy(p);camera.lookAt(look);camera.rotateZ(Math.sin(t*.55)*.012);
-    const e=OKIN.kick*OKIN.kick;OKIN.fov=Math.min(22,9+lost*8+e*6);camera.fov+=OKIN.fov;camera.updateProjectionMatrix();
-    if(OKIN.kick>.98){const cv=renderer.domElement;try{cv.animate([{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(x){}}
+    
+    const look=camera.position.clone().addScaledVector(d,4);camera.position.copy(p);camera.lookAt(look);
+    OKIN.fov=Math.min(18,9+lost*8);camera.fov+=OKIN.fov;camera.updateProjectionMatrix();
+    
   }catch(x){}}}
 {const _ec=endCutscene;endCutscene=function(){if(OKIN.fov){camera.fov-=OKIN.fov;OKIN.fov=0;camera.updateProjectionMatrix()}OKIN.i=-1;OKIN.cs=null;return _ec.apply(this,arguments)}}
+
+/* smooth cameras in the opening: no handheld wobble in cutscenes, and only small shakes */
+{const _uc=updateCutscene;updateCutscene=function(dt){const tt=performance.now()*.001;const r=_uc.apply(this,arguments);if(OPN.on&&CS.active){camera.position.x-=Math.sin(tt*1.1)*.04;camera.position.y-=Math.sin(tt*1.7)*.03;camera.lookAt(CS.look)}return r}}
+{const _uc=updateCamera;updateCamera=function(dt){if(OPN.on&&P.shake>.18)P.shake=.18;return _uc.apply(this,arguments)}}

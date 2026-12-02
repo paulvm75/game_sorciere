@@ -37,3 +37,15 @@ function wandTrueSize(nw,want){if(!nw||!nw.userData||!nw.parent)return;nw.update
   const L=a.distanceTo(b);if(L<1e-4)return;const k=want/L;if(Math.abs(k-1)>.06){nw.scale.multiplyScalar(k);const w=nw.parent;if(W.orb&&W.orb.parent===w){nw.updateMatrixWorld(true);const t=V3();nw.localToWorld(t.set(0,nw.userData.tipY,0));w.worldToLocal(t);W.orb.position.copy(t)}}}
 {let t=0;const _mt=muTick;muTick=function(dt){_mt(dt);if((t-=dt)>0)return;t=.5;try{const w=W&&W.orb&&W.orb.parent;const nw=w&&w.userData.v2;if(nw)wandTrueSize(nw,w.userData.v2key==='kid'?.19:.28);
   for(const e of GS.list)if(e.g!==W.g&&e.g.userData.wandV2&&e.g.parent){e.g.traverse(o=>{if(o.userData&&o.userData.crystal&&o.userData.tipY)wandTrueSize(o,.28)})}}catch(x){}}}
+/* the grip: every frame the wand is set in the palm of the visible model's right hand, pointing the way the fingers point,
+   so it never sticks out of the sleeve or floats beside the hand */
+const WGRIP={q:new THREE.Quaternion(),q2:new THREE.Quaternion(),Y:new THREE.Vector3(0,1,0)};
+function wandGrip(e,nw,orb){if(!e||e.pending||!e.tb||!nw||!nw.parent)return;const tb=e.tb;const H=tb.RightHand,F=tb.RightForeArm;if(!H||!F)return;
+  if(e._fing===undefined){e._fing=null;for(const n in tb){if(/right/i.test(n)&&/middle/i.test(n)&&/1$/.test(n)){e._fing=tb[n];break}}if(!e._fing)for(const n in tb){if(/right/i.test(n)&&/index/i.test(n)&&/1$/.test(n)){e._fing=tb[n];break}}}
+  const h=V3(),f=V3();H.getWorldPosition(h);F.getWorldPosition(f);const arm=h.distanceTo(f)||.25;let ax,palm;
+  if(e._fing){const m=V3();e._fing.getWorldPosition(m);ax=m.clone().sub(h).normalize();palm=h.clone().lerp(m,.62)}else{ax=h.clone().sub(f).normalize();palm=h.clone().addScaledVector(ax,arm*.3)}
+  const w=nw.parent;w.updateMatrixWorld(true);const L=nw.userData.tipY*nw.scale.y*(w.getWorldScale(V3()).x||1);
+  const base=palm.clone().addScaledVector(ax,-L*.2);/* a fifth of the wand behind the knuckles, the rest out in front */
+  WGRIP.q.setFromUnitVectors(WGRIP.Y,ax);w.getWorldQuaternion(WGRIP.q2);nw.quaternion.copy(WGRIP.q2.invert().multiply(WGRIP.q));nw.position.copy(w.worldToLocal(base.clone()));
+  if(orb){nw.updateMatrixWorld(true);const t=V3();nw.localToWorld(t.set(0,nw.userData.tipY,0));orb.position.copy(w.worldToLocal(t))}}
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{const w=W&&W.orb&&W.orb.parent;const nw=w&&w.userData.v2;if(nw)wandGrip(W.g.userData.gs,nw,W.orb)}catch(x){}}}

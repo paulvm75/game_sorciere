@@ -10,11 +10,11 @@
 #x5hint.obj b::before{content:'';display:inline-block;width:7px;height:7px;margin:0 10px 2px 0;transform:rotate(45deg);background:#f2c86a;box-shadow:0 0 10px rgba(242,200,106,.8);vertical-align:middle}
 #x5hint.obj small{font:600 10.5px/1 Outfit,system-ui!important;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.62);text-shadow:0 1px 3px rgba(0,0,0,.9)}
 /* action: bottom right, a key cap and a label, nothing else */
-#x5hint.act{right:calc(26px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:calc(26px + env(safe-area-inset-bottom,0px))!important;align-items:center;gap:12px;cursor:pointer}
-#x5hint.act .ky{flex:0 0 auto;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:#fff;color:#111;font:800 14px/1 Outfit,system-ui;box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.14);position:relative}
+#x5hint.act{right:calc(26px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:calc(26px + env(safe-area-inset-bottom,0px))!important;align-items:center;gap:14px;cursor:pointer;padding:9px 20px 9px 9px;border-radius:14px;background:linear-gradient(90deg,rgba(12,8,18,.78),rgba(12,8,18,.45));box-shadow:0 0 0 1px rgba(255,214,150,.28),0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#x5hint.act .ky{flex:0 0 auto;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#fffaf0,#f1dcb0);color:#14100a;font:900 24px/1 Outfit,system-ui;box-shadow:0 4px 0 #9a7a3e,0 0 0 2px #ffe2a0,0 0 22px rgba(255,200,110,.75);position:relative;animation:ctaKey 1.6s ease-in-out infinite}@keyframes ctaKey{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 #x5hint.act .ky::after{content:'';position:absolute;inset:-7px;border-radius:11px;border:1.5px solid rgba(255,255,255,.55);animation:ctaPing 1.6s ease-out infinite}
 #x5hint.act .ky.tap{border-radius:50%}#x5hint.act .ky.tap::after{border-radius:50%}
-#x5hint.act b{font:700 13px/1.1 Outfit,system-ui!important;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.5)}
+#x5hint.act b{font:800 15px/1.1 Outfit,system-ui!important;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.5)}
 #x5hint.act small{display:block;margin-top:4px;font:600 10px/1 Outfit,system-ui!important;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
 #x5hint.act:active .ky{transform:scale(.92)}
 @keyframes ctaPing{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}

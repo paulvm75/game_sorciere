@@ -10,18 +10,18 @@ for(const k in SFX3.idx)SX.sets[k.slice(3,-2)]=1;
 function sfx3Pre(){for(const k in SFX3.idx)try{clipLoad(k)}catch(x){}}
 
 /* ================= the film in 1080p: six chunks (each under the hosting limit) chained on one audio clock ================= */
-const FHQ={ch:[['assets/film_1.mp4',0,19.5],['assets/film_2.mp4',19.5,19.625],['assets/film_3.mp4',39.125,19.5],['assets/film_4.mp4',58.625,19.625],['assets/film_5.mp4',78.25,19.5],['assets/film_6.mp4',97.75,7.083]],au:'assets/film_audio.mp3?v=148',T:104.83,pf:0};
+const FHQ={ch:[['assets/film_1.mp4',0,19.5],['assets/film_2.mp4',19.5,19.625],['assets/film_3.mp4',39.125,19.5],['assets/film_4.mp4',58.625,19.625],['assets/film_5.mp4',78.25,19.5],['assets/film_6.mp4',97.75,7.083]],au:'assets/film_audio.mp3?v=149',T:104.83,pf:0,subs:[[1.16, 5.9, "Paris, after midnight... when the whole city is asleep."], [10.18, 13.2, "Hi. I'm Maëlle. I'm a witch."], [13.5, 15.6, "Well... still learning."], [19.98, 24.5, "I grew up right here, under the rooftops,\nwith my grandparents."], [25.4, 26.62, "Grandma talked to the moon."], [26.66, 29.75, "Everyone thought she was just a sweet old lady..."], [29.9, 31.3, "...she was a witch."], [31.8, 34.6, "She put my very first light in my hands."], [34.8, 36.2, "I was seven."], [39.9, 44.4, "Then, ten years ago... something rose from the river."], [44.5, 46.6, "A crown, made of smoke."], [47.3, 50.3, "That night, every clock in the flat stopped."], [50.6, 52.6, "And in the morning... they were gone."], [52.65, 58.9, "All they left me was her book, her hat...\nand an old broom that wouldn't stop glowing."], [60.5, 65.5, "So I taught myself.\nNight after night, on the roofs of Paris."], [66.1, 69.8, "No coven. No master. A lot of falling."], [74.1, 76.5, "But one night... I flew."], [78.1, 81.4, "Tonight, Paris is far too quiet."], [81.7, 85.1, "And someone is running across my rooftops."], [85.3, 86.7, "There you are."], [88.7, 91.9, "Wherever you are, Grandma...\nI'm coming to find you."]]};
 function fhqSrc(s){return(FILM.pre&&FILM.pre[s]&&FILM.pre[s].url)||s}
 /* fetch the whole film in order while the opening plays */
 function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const list=[FHQ.au].concat(FHQ.ch.map(c=>c[0]));let i=0;
   const nx=()=>{if(i>=list.length)return;const s=list[i++];if(FILM.pre[s])return nx();const P=FILM.pre[s]={url:null};fetch(s).then(r=>r.ok?r.blob():null).then(b=>{if(b)P.url=URL.createObjectURL(b);nx()}).catch(()=>nx())};nx()}
-function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&done();return}FILM.on=true;
+function playFilmHQ(done,opt){const SUBS=opt.subs||FHQ.subs||FILM.subs;if(FILM.on){done&&done();return}FILM.on=true;
   const wasP=paused;paused=true;try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}
   const o=document.createElement('div');o.id='filmO';FILM.el=o;const white=!!opt.white;
   o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:hidden;background:'+(opt.soft?'transparent':white?'#fff4dc':'#000')+';opacity:'+(opt.soft?0:(white||opt.instant?1:0))+';transition:opacity .6s';
   o.innerHTML='<video class="fhq" muted playsinline preload="auto"></video><video class="fhq" muted playsinline preload="auto"></video>'+
     '<div id="filmW" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ffffff 0%,#fff3d6 45%,#ffd99a 100%);opacity:'+(white?1:0)+';transition:opacity 2.6s cubic-bezier(.3,.1,.2,1)"></div>'+
-    '<div id="filmS" style="position:absolute;left:6%;right:6%;bottom:7%;text-align:center;font:600 clamp(16px,2.3vw,30px)/1.35 Outfit,system-ui,sans-serif;color:#fff4e6;letter-spacing:.01em;text-shadow:0 0 6px #000,0 2px 10px rgba(0,0,0,.95),0 0 22px rgba(20,8,16,.8);white-space:pre-line;opacity:0;transition:opacity .15s;pointer-events:none"></div>'+
+    '<div id="filmS" style="position:absolute;z-index:4;left:6%;right:6%;bottom:7%;text-align:center;font:600 clamp(16px,2.3vw,30px)/1.35 Outfit,system-ui,sans-serif;color:#fff4e6;letter-spacing:.01em;text-shadow:0 0 6px #000,0 2px 10px rgba(0,0,0,.95),0 0 22px rgba(20,8,16,.8);white-space:pre-line;opacity:0;transition:opacity .15s;pointer-events:none"></div>'+
     '<button id="filmSkip" style="position:absolute;right:22px;top:18px;font:700 14px/1 Outfit,system-ui,sans-serif;letter-spacing:.08em;color:#f3d79a;background:rgba(10,6,14,.55);border:1px solid rgba(243,215,154,.45);border-radius:999px;padding:10px 16px;cursor:pointer;opacity:.75;z-index:5">SKIP ›</button>'+
     '<button id="filmTap" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;font:700 18px/1 Outfit,system-ui,sans-serif;color:#1a0f06;background:#f3c463;border:0;border-radius:999px;padding:16px 26px;cursor:pointer">▶ Play</button>';
   document.body.appendChild(o);if(opt.noSkip)o.querySelector('#filmSkip').style.display='none';if(!white&&!opt.instant&&!opt.soft)requestAnimationFrame(()=>o.style.opacity='1');
@@ -48,12 +48,14 @@ function playFilmHQ(done,opt){const SUBS=opt.subs||FILM.subs;if(FILM.on){done&&d
   const tick=()=>{if(ended)return;const t=clock();
     if(started&&(t>=to-.03||(A.ended&&!useClock))){finish();return}
     if(started){const i=chAt(t);
+      /* the next part waits, decoded and parked on its first frame, so the change is frame-exact */
+      if(cur+1<FHQ.ch.length&&t>FHQ.ch[cur+1][1]-1.4){const nx=V.find(v=>v._i===cur+1);if(nx&&!nx._armed&&nx.readyState>=1){nx._armed=1;try{nx.pause();nx.currentTime=0}catch(e){}}}
       if(i!==cur){let nv=V.find(v=>v._i===i);if(!nv){nv=V.find(v=>v!==vis);load(nv,i)}
-        try{nv.currentTime=Math.max(0,t-FHQ.ch[i][1])}catch(e){}const pp=nv.play();if(pp&&pp.catch)pp.catch(()=>{});
+        const off=t-FHQ.ch[i][1];if(!(nv._armed&&off<.25)){try{nv.currentTime=Math.max(0,off)}catch(e){}}nv._armed=0;nv.playbackRate=1;const pp=nv.play();if(pp&&pp.catch)pp.catch(()=>{});
         const old=vis;vis=nv;cur=i;nv.style.zIndex='2';old.style.zIndex='1';let sw=false;
         const swap=()=>{if(sw)return;sw=true;nv.style.opacity='1';old.style.opacity='0';try{old.pause()}catch(e){}if(i+1<FHQ.ch.length)setTimeout(()=>{if(!ended)load(old,i+1)},400)};
-        try{if(nv.requestVideoFrameCallback)nv.requestVideoFrameCallback(swap)}catch(e){}setTimeout(swap,160)}
-      else if(vis.readyState>=2&&!vis.seeking){const want=t-FHQ.ch[cur][1];if(Math.abs(vis.currentTime-want)>.3)try{vis.currentTime=want}catch(e){}if(vis.paused&&!vis.ended)vis.play().catch(()=>{})}}
+        try{if(nv.requestVideoFrameCallback)nv.requestVideoFrameCallback(swap)}catch(e){}setTimeout(swap,420)}
+      else if(vis.readyState>=2&&!vis.seeking){const want=t-FHQ.ch[cur][1],dr=vis.currentTime-want;/* drift is eased out with the playback rate, never by jumping */if(Math.abs(dr)>1.2){try{vis.currentTime=want}catch(e){}vis.playbackRate=1}else if(Math.abs(dr)>.06)vis.playbackRate=1-Math.max(-.12,Math.min(.12,dr*.6));else if(vis.playbackRate!==1)vis.playbackRate=1;if(vis.paused&&!vis.ended)vis.play().catch(()=>{})}}
     while(ci<cues.length&&t>=cues[ci][0]){try{cues[ci][1]()}catch(x){}ci++}
     if(opt.nearEnd&&!nearDone&&t>=to-opt.nearEnd[0]){nearDone=true;try{opt.nearEnd[1]()}catch(x){}}
     let k=-1;for(let i=0;i<SUBS.length;i++){const s=SUBS[i];if(t>=s[0]&&t<s[1]){k=i;break}}

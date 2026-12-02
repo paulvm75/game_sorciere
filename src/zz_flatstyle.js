@@ -15,10 +15,10 @@ function fstPortrait(seed){return canvasTex(256,320,x=>{const g=x.createRadialGr
   x.fillStyle='rgba(255,240,210,.08)';for(let k=0;k<300;k++)x.fillRect(Math.random()*256,Math.random()*320,2,2)})}
 function fstApply(R){if(R.fst)return;R.fst=1;const M=R.mats,g=R.g,W=R.W,D=R.D,H=R.H;
   const pt=fstPanelTex();pt.wrapS=pt.wrapT=THREE.RepeatWrapping;pt.repeat.set(4,1);pt.anisotropy=8;const wallN=std({map:pt,color:0xb49c86,emissive:0x0a0603,roughness:.66});
-  const ft=fstFloorTex();ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(3,2);const floorN=std({map:ft,color:0x9c8a6c,emissive:0x000000,roughness:.78});g.traverse(o=>{if(!o.isMesh)return;if(o.material===M.wallM)o.material=wallN;else if(o.material===M.floorM)o.material=floorN});
+  const ft=fstFloorTex();ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(3,2);const floorN=std({map:ft,color:0x9c8a6c,emissive:0x000000,roughness:.78});g.traverse(o=>{if(!o.isMesh)return;if(o.material===M.wallM)o.material=wallN;else if(o.material===M.floorM)o.material=floorN});R.fstWall=wallN;R.fstFloor=floorN;
   /* ceiling boards instead of dark beams */
   g.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.parameters||{};if(o.geometry.type==='BoxGeometry'&&Math.abs(p.width-.18)<.001&&Math.abs(p.height-.22)<.001&&o.position.y>H-.3)o.visible=false;
-    if(o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.y-(H-.01))<.02&&o.rotation.x>1.5){const ct=fstCeilTex();ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(3,2);o.material=std({map:ct,color:0x9a7656,roughness:.85,emissive:0x050201})}});
+    if(o.geometry.type==='PlaneGeometry'&&Math.abs(o.position.y-(H-.01))<.02&&o.rotation.x>1.5){const ct=fstCeilTex();ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(3,2);o.material=std({map:ct,color:0x9a7656,roughness:.85,emissive:0x050201});o.userData.ceil=1}});
   /* crown moulding and skirting all round */
   const dk=std({color:0x5a2e14,roughness:.55}),dk2=std({color:0x7a4220,roughness:.6});const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;g.add(o);return o};
   for(const[sx,sz,w,d]of[[0,-D+.06,W*2,.12],[0,D-.06,W*2,.12],[-W+.06,0,.12,D*2],[W-.06,0,.12,D*2]]){B(w,.24,d,dk,sx,H-.13,sz);B(w+(d<.2&&w>2?0:0),.1,d+.04,dk2,sx,H-.3,sz);B(w,.16,d,dk,sx,.08,sz)}
@@ -37,7 +37,7 @@ function fstApply(R){if(R.fst)return;R.fst=1;const M=R.mats,g=R.g,W=R.W,D=R.D,H=
   for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.02,.16,4),std({color:0x3a6a2a}));l.position.set(1.15+rand(-.1,.1),1.04,-.05+rand(-.1,.1));l.rotation.z=rand(-.8,.8);g.add(l)}
   /* the old hat hangs flat against the wall */
   if(R.hat){/* the old hat rests on the ottoman, upright: on the peg it stuck out of the wall */R.hat.position.set(-1.55,.44,.55);R.hat.rotation.set(0,.6,.12);R.hat.scale.setScalar(.6)}}
-{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R){const go=()=>{try{fstApply(R)}catch(x){console.warn('fst',x)}};
+{const _r=opnRoom;opnRoom=function(){const fresh=!OPN.R;const R=_r.apply(this,arguments);if(fresh&&R){const go=()=>{try{fstApply(R)}catch(x){console.warn('fst',x)}try{brickApply(R)}catch(x){console.warn('brick',x)}};
   /* the plank textures land asynchronously (attic pack): wait for them, then paint over */
   const t0=performance.now();const wait=()=>{if(OPN.R!==R)return;if(ATC.done&&R.atcOK)setTimeout(go,400);else if(performance.now()-t0>9000)go();else setTimeout(wait,200)};wait()}return R}}
 /* the wardrobe moulding and the light panelling look right with a warmer, brighter room */

@@ -37,7 +37,7 @@ function ohpHurt(a){if(OHP.inv>0||OHP.dead||!OHP.on)return;OHP.hp=Math.max(0,OHP
   P.shake=Math.max(P.shake||0,.55);try{vig.classList.remove('hit');void vig.offsetWidth;vig.classList.add('hit')}catch(x){}try{sx('impact',.32,null,{rate:1.35})}catch(x){}try{sfx.hit&&sfx.hit()}catch(x){}try{vib&&vib(40)}catch(x){}
   SP.emit(headOf(P.pos,.7),{n:26,c0:0x9a80ff,c1:0x0a0612,speed:4,life:.5,s0:.35,s1:.03});try{W.a.fire('Hit_Chest',.5)}catch(x){}
   if(OHP.hp<=0)ohpDie()}
-function ohpDie(){OHP.dead=1;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.lockMove=1;try{W.a.fire('Death',1)}catch(x){}try{sx('oeshriek',.5,null,{rate:.8})}catch(x){}
+function ohpDie(){OHP.dead=1;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.lockMove=1;try{W.a.fire('Death01',1)}catch(x){}try{sx('oeshriek',.5,null,{rate:.8})}catch(x){}
   const U=ohpUI();setTimeout(()=>U.dn.classList.add('on'),500);
   setTimeout(()=>{if(OPN.ab){U.dn.classList.remove('on');return}const c=OHP.ck&&OHP.ck();if(c){P.pos.copy(c.p);P.vy=0;P.face=c.face||P.face;yaw=P.face+Math.PI;const S=SMK.S;if(S&&c.s)S.g.position.copy(c.s)}
     OHP.hp=OHP.max;OHP.dead=0;OHP.inv=2;OHP.cd=3;OPN.lockMove=0;ohpDraw();try{W.a.fire('Idle_No_Loop',.6)}catch(x){}U.dn.classList.remove('on')},2300)}
@@ -45,7 +45,7 @@ function ohpDie(){OHP.dead=1;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)
 function ohpBolt(S){const from=S.g.position.clone().add(V3(0,1.3*S.sc,0)),to=headOf(P.pos,.8);const v=to.sub(from).normalize().multiplyScalar(8.5);
   const o=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshBasicMaterial({color:0x0a0612,transparent:true,opacity:.9}));const gl=glowSprite(0x8a60ff,1.1,.55);o.add(gl);o.position.copy(from);scene.add(o);
   OHP.bolts.push({o,v,t:0});try{sx('oefizzle',.4,null,{rate:.7})}catch(x){}}
-function ohpTick(dt){if(!OHP.on||OHP.dead)return;const S=SMK.S;if(!S||S.dead||S.fly||CS.active||FT.on||OPN.walk||OPN.flee||(typeof FILM!=='undefined'&&FILM.on))return;
+function ohpTick(dt){if(!OHP.on||OHP.dead||OPN.lockMove)return;const S=SMK.S;if(!S||S.dead||S.fly||CS.active||FT.on||OPN.walk||OPN.flee||(typeof FILM!=='undefined'&&FILM.on))return;
   OHP.inv=Math.max(0,OHP.inv-dt);const R=OPN.R;const gy=(x,z,y)=>OPN.street?groundAt(x,z,y+5):R.fy;
   const sp=S.g.position,to=V3(P.pos.x-sp.x,0,P.pos.z-sp.z);const d=to.length()||1;to.multiplyScalar(1/d);
   /* lunge in progress */
@@ -77,3 +77,24 @@ function ohpBolts(dt){for(let i=OHP.bolts.length-1;i>=0;i--){const b=OHP.bolts[i
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(OPN.child||OPN.esc){if(P.invuln<4)P.invuln=4.2}return r}}
 {const _sc=opnSetChild;opnSetChild=function(on){const r=_sc.apply(this,arguments);if(!on&&P.invuln>=4&&P.invuln<=4.3)P.invuln=0;return r}}
 {const _c=opnEscClean;opnEscClean=function(){const r=_c.apply(this,arguments);if(P.invuln>=4&&P.invuln<=4.3)P.invuln=0;return r}}
+/* the child carries her light cupped in her left hand (not floating in front of her chest) */
+function opnKidHand(){const e=W.g.userData.gs;if(!e||e.pending||e.key!=='kid'||!e.tb)return null;const hb=e.tb.LeftHand||e.tb.mixamorigLeftHand;if(!hb)return null;const v=V3();hb.getWorldPosition(v);
+  const f=V3(Math.sin(P.face),0,Math.cos(P.face));return v.addScaledVector(f,.04).add(V3(0,.05,0))}
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);try{const L=OPN.light;if(L&&OPN.child&&!OPN.lightAt&&W.g.visible&&!(typeof FT!=='undefined'&&FT.on)){const h=opnKidHand();if(h)L.position.lerp(h,Math.min(1,dt*18))}}catch(x){}return r}}
+/* Grandma's words mid-fight are a thought, not a cutscene: the game keeps running, the colour drains a little,
+   her voice comes soft and far (filtered, roomy), her words float in italics, and the light in Maëlle's hand answers */
+function opnThought(text,who,dur){let t=$('opnTh');if(!t){const st=document.createElement('style');st.textContent=`#opnTh{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:33;pointer-events:none;max-width:min(80vw,720px);text-align:center;opacity:0;transition:opacity 1s ease,filter 1.4s ease;filter:blur(6px);font:italic 500 clamp(18px,2.3vw,30px)/1.35 Georgia,'Times New Roman',serif;color:#fff3dc;text-shadow:0 0 18px rgba(255,190,110,.55),0 2px 10px rgba(0,0,0,.85);letter-spacing:.01em}#opnTh.on{opacity:1;filter:blur(0)}#opnTh small{display:block;margin-top:10px;font:600 10px/1 Outfit,system-ui;letter-spacing:.42em;font-style:normal;color:rgba(255,220,170,.7)}`;document.head.appendChild(st);t=document.createElement('div');t.id='opnTh';document.body.appendChild(t)}
+  t.innerHTML=`“${text}”${who?`<small>${who.toUpperCase()}</small>`:''}`;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),(dur||3.6)*1000);
+  const k=typeof VO_MAP!=='undefined'&&VO_MAP[text];const play=()=>{const b=CLIP.buf[k];if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.3;
+      const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=160;const g=AC.createGain();g.gain.value=.95;const dl=AC.createDelay(1);dl.delayTime.value=.085;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.35;
+      s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);s.start()}catch(x){}};
+  if(k){if(CLIP.buf[k])play();else try{const p=voLoad(k);if(p&&p.then)p.then(play)}catch(x){}}}
+opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;const cv=renderer.domElement;OPN.lockMove=1;x5Hint('');
+  try{cv.style.transition='filter 1.2s';cv.style.filter='saturate(.5) brightness(.88)'}catch(x){}if(S)S.aT=.7;try{W.a.fire('Hit_Knockback',.8)}catch(x){}
+  after(.6,()=>opnThought('It always finds its way home. Just like you.','Grandma',3.8));
+  const t0=performance.now();const iv=setInterval(()=>{if(OPN.ab){clearInterval(iv);return}const k=Math.min(1,(performance.now()-t0)/4200);OPN.orbBoost=k*2.6;if(OPN.light)OPN.light.scale.setScalar(.55+k*.55);if(k>=1)clearInterval(iv)},50);
+  after(4.4,()=>{if(OPN.ab)return;try{cv.style.filter=''}catch(x){}if(S)S.aT=1;try{sx('ofsparkle',.7,null,{rate:.85})}catch(x){}if(OPN.light)SP.emit(OPN.light.position.clone(),{n:40,c0:0xffffff,c1:0xffb040,speed:1.6,life:.9,s0:.2,s1:.02});
+    try{epSay('@','Please... please work.',1)}catch(x){}OPN.lockMove=0;after(1.6,()=>{if(!OPN.ab)opnThrowHint(next)})})};
+/* every throw starts by turning her to face the smoke */
+{const _th=opnThrow;opnThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _th.apply(this,arguments)}}
+{const _ft=opnFinalThrow;opnFinalThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _ft.apply(this,arguments)}}
