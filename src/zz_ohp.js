@@ -98,3 +98,5 @@ opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;const cv=renderer.d
 /* every throw starts by turning her to face the smoke */
 {const _th=opnThrow;opnThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _th.apply(this,arguments)}}
 {const _ft=opnFinalThrow;opnFinalThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _ft.apply(this,arguments)}}
+
+{const _sc=opnSetChild;opnSetChild=function(){OPN.kcam=null;return _sc.apply(this,arguments)}}

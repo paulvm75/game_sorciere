@@ -154,7 +154,7 @@ function opnLightsOff(){OPN.lit=0;for(const l of lampLights){l.color.setHex(0xff
 
 /* ---------- per-frame: clocks, pendulum, candles, curtains, the child's light, controls ---------- */
 {const _mt=muTick;muTick=function(dt){_mt(dt);try{opnTick(dt)}catch(x){if(!OPN.err){OPN.err=1;console.warn(x)}}}}
-function opnTick(dt){try{if(OPN.tick&&OPN.R&&!OPN.tickL){if(sxLoop('opnTicks','oticks',.6,{fade:.5}))OPN.tickL=1}else if(!OPN.tick&&OPN.tickL){OPN.tickL=0;sxStop('opnTicks',.06)}}catch(x){}OPN.clk=(OPN.clk||0)+dt;const time=OPN.clk;const R=OPN.R;{const K=OPN.fox;if(K&&K.anim&&K.g.visible&&(CS.active||!OPN.chase)){K.fe.t+=dt;try{K.anim(K.fe,dt,0,0)}catch(x){}}}if(OPN.on)try{for(const w of PB.walls)w.visible=false}catch(x){}if(OPN.on!==OPN.pbOn){OPN.pbOn=OPN.on;try{for(const w of PB.walls)w.visible=!OPN.on}catch(x){}}if(OPN.gran)try{OPN.gran.update(dt)}catch(x){}if(R){opnLights(dt);if(OPN.tick){OPN.tt=(OPN.tt||0)+dt;if(OPN.tt>=1){OPN.tt-=1;OPN.tk=!OPN.tk;}
+function opnTick(dt){try{if(OPN.tick&&OPN.R&&!OPN.tickL){if(sxLoop('opnTicks','oticks',.2,{fade:1.2,lp:2600}))OPN.tickL=1}else if(!OPN.tick&&OPN.tickL){OPN.tickL=0;sxStop('opnTicks',.06)}}catch(x){}OPN.clk=(OPN.clk||0)+dt;const time=OPN.clk;const R=OPN.R;{const K=OPN.fox;if(K&&K.anim&&K.g.visible&&(CS.active||!OPN.chase)){K.fe.t+=dt;try{K.anim(K.fe,dt,0,0)}catch(x){}}}if(OPN.on)try{for(const w of PB.walls)w.visible=false}catch(x){}if(OPN.on!==OPN.pbOn){OPN.pbOn=OPN.on;try{for(const w of PB.walls)w.visible=!OPN.on}catch(x){}}if(OPN.gran)try{OPN.gran.update(dt)}catch(x){}if(R){opnLights(dt);if(OPN.tick){OPN.tt=(OPN.tt||0)+dt;if(OPN.tt>=1){OPN.tt-=1;OPN.tk=!OPN.tk;}
     for(const c of R.clocks){c.s.rotation.z-=dt*Math.PI*2/60*c.rate*60/60*6;c.m.rotation.z-=dt*.0017*c.rate;c.h.rotation.z-=dt*.00015}R.pend.rotation.x=Math.sin(time*Math.PI)*.22}
     for(const f of R.flames){const bend=OPN.bend||0;f.s.position.set(f.x+bend*.05,f.y+Math.sin(time*17+f.x)*.01,f.z+bend*.12);f.s.scale.setScalar((OPN.dark?0:.35)*(OPN.frozenF?1:1+Math.sin(time*23+f.z)*.12))}
     for(const c of R.curt){c.rotation.x=OPN.wind?Math.sin(time*9+c.position.x)*.25-OPN.wind*.6:Math.sin(time*.7+c.position.x)*.02}
@@ -182,6 +182,7 @@ function opnGranSwallow(G,q){q=Math.min(1,Math.max(0,q));if(!G.swl){G.swl={y:G.g
   const c=G.g.position;const n=q<1?7:40;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=.25+Math.random()*.45*(1-q*.5),h=Math.random()*1.8;
     SM.emit(V3(c.x+Math.cos(a)*r,c.y+h,c.z+Math.sin(a)*r),{c0:0x0a0712,c1:0x010104,s0:.6+q,s1:2.2+q*2,life:1.2+q,a:.55+q*.35,speed:.6,up:1.2})}
   if(Math.random()<.4)SP.emit(V3(c.x,c.y+rand(.6,1.6),c.z),{n:3,c0:0xc8a0ff,c1:0x301050,speed:1.4,life:.8,s0:.12,s1:.02})}
+function opnGranHands(G){const e=G&&G.g&&G.g.userData.gs;try{const a=V3(),b=V3();e.tb.LeftHand.getWorldPosition(a);e.tb.RightHand.getWorldPosition(b);const m=a.add(b).multiplyScalar(.5);m.addScaledVector(V3(Math.sin(G.g.rotation.y),0,Math.cos(G.g.rotation.y)),.12);return m}catch(x){return headOf(G.g.position,.95).addScaledVector(V3(Math.sin(G.g.rotation.y),0,Math.cos(G.g.rotation.y)),.3)}}
 function opnCold(next){opnCSS();const R=opnRoom(),G=opnGran();OPN.on=1;OPN.freeze=1;OPN.lit=1;OPN.tick=1;OPN.bend=0;OPN.wind=0;OPN.dark=0;OPN.green=0;OPN.purple=0;OPN.door=0;document.body.classList.add('opnHide');
   for(const e of enemies.slice())removeEnemy(e);bossTimer=Math.max(bossTimer,9999);try{sxLoop('opnLull','lullaby',.22,{fade:2})}catch(x){}
   const gp=R.L(2.75,0,-.4);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
@@ -204,7 +205,7 @@ function opnGift(next){const R=OPN.R,G=OPN.gran;const mid=()=>P.pos.clone().lerp
   G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z);P.face=Math.atan2(G.g.position.x-P.pos.x,G.g.position.z-P.pos.z);
   playCutscene([
     {dur:2.8,fov:38,cut:true,cam:k=>{const m=mid(),s=V3(G.g.position.z-P.pos.z,0,-(G.g.position.x-P.pos.x)).normalize();return{pos:m.clone().addScaledVector(s,1.6).add(V3(0,.95+k*.1,0)),look:m.clone().add(V3(0,.85,0))}},
-      onStart:()=>{try{G.fire('Interact',1.6)}catch(x){}after(.7,()=>{const L=glowSprite(0xfff0c8,.1,1);L.position.copy(headOf(G.g.position,1.15));scene.add(L);OPN.light=L;OPN.lightAt=headOf(G.g.position,1.15).lerp(P.pos,.25);try{sx('ogift',.6,null,{wet:.25})}catch(x){}
+      onStart:()=>{try{G.fire('Interact',1.6)}catch(x){}after(.7,()=>{const L=glowSprite(0xfff0c8,.1,1);const hp=opnGranHands(G);L.position.copy(hp);scene.add(L);OPN.light=L;OPN.lightAt=hp.clone().lerp(headOf(P.pos,.6),.35);try{sx('ogift',.6,null,{wet:.25})}catch(x){}
         SP.emit(L.position.clone(),{n:30,c0:0xffffff,c1:0xb58cff,speed:1.2,life:.8,s0:.25,s1:.02});after(.9,()=>{OPN.lightAt=null;try{sx('olightborn',.35,null,{rate:.9})}catch(x){}})})}},
     {who:'Grandma',text:'Your very first light. Hold it close, and never let it go out.',cam:()=>({pos:headOf(P.pos,1.3).addScaledVector(V3(Math.sin(P.face),0,Math.cos(P.face)),-1.1),look:headOf(G.g.position,1.25)})},
     {who:'@',text:'It\'s warm!',cam:()=>({pos:headOf(G.g.position,1.2).addScaledVector(V3(Math.sin(P.face),0,Math.cos(P.face)),-.4).add(V3(.3,0,0)),look:headOf(P.pos,.6)})},
@@ -350,7 +351,7 @@ function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next
 function opnReplay(){if(MODE==='open'||OPN.on)return;after(.3,()=>{for(const e of enemies.slice())removeEnemy(e);opnBlack(true,0);opnCold(()=>{})})}
 /* inside the flat the camera stays inside the flat: clamp it to the room and frame the child */
 {const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{const R=OPN.R;if(R&&OPN.child&&!CS.active&&!OPN.street){const F=OPN_F,c=camera.position;
-  const want=headOf(P.pos,1.25).add(V3(Math.sin(yaw)*2.6,.35,Math.cos(yaw)*2.6));c.lerp(want,Math.min(1,dt*8));
+  const want=headOf(P.pos,1.25).add(V3(Math.sin(yaw)*2.6,.35,Math.cos(yaw)*2.6));if(!OPN.kcam)OPN.kcam=want.clone();OPN.kcam.lerp(want,Math.min(1,dt*7));c.copy(OPN.kcam);
   c.x=clamp(c.x,F.x-R.W+.3,F.x+R.W-.3);c.z=clamp(c.z,F.z-R.D+.3,F.z+R.D-.3);c.y=clamp(c.y,R.fy+.6,R.fy+R.H-.25);camera.lookAt(headOf(P.pos,.75))}
   /* the quay is lined with plane trees: during the chase the camera runs low, under the canopies */
   else if(OPN.chase&&!CS.active&&!P.flying&&P.alive){const c=camera.position,vx=Math.sin(yaw),vz=Math.cos(yaw);let hl=4.4;
