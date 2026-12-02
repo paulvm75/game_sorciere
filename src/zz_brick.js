@@ -30,9 +30,9 @@ function brkMetreUV(o,tileW,H){const p=o.geometry.parameters||{};const w=p.width
   for(let i=0;i<pos.count;i++){const lx=pos.getX(i),ly=pos.getY(i);uv.setXY(i,(along*sgn+lx)/tileW,(base+ly+h/2)/H)}uv.needsUpdate=true;o.geometry=g}
 async function brickApply(R){if(R.brick)return;R.brick=1;const[br,bn,tb,tn]=await Promise.all(['tx_brick.jpg','tx_brick_n.jpg','tx_timber.jpg','tx_timber_n.jpg'].map(brkImg));if(!br||!tb||OPN.R!==R)return;
   const H=R.H;const wt=brkWallTex(br,tb,H);const nt=bn?brkWallNorm(bn,H):null;
-  const wallB=std({map:wt,color:0xd8c4b4,emissive:0x0c0603,roughness:.86,normalMap:nt||null});if(nt)wallB.normalScale=new THREE.Vector2(.7,.7);
+  const wallB=std({map:wt,color:0xb39a88,emissive:0x060302,roughness:.9,normalMap:nt||null});if(nt)wallB.normalScale=new THREE.Vector2(.7,.7);
   const ft=brkFloorTex(tb,false);ft.repeat.set(R.W*2/2.2,R.D*2/2.2);const tnt=tn?new THREE.Texture(tn):null;if(tnt){tnt.wrapS=tnt.wrapT=THREE.RepeatWrapping;tnt.repeat.set(R.W*2/1.2,R.D*2/1.2);tnt.needsUpdate=true}
-  const floorB=std({map:ft,color:0xc8b49a,roughness:.62});
+  const floorB=std({map:ft,color:0xa99682,roughness:.66});
   const ct=brkFloorTex(tb,true);ct.repeat.set(R.W*2/2.6,R.D*2/2.6);const ceilB=std({map:ct,color:0x9a7a5e,roughness:.85});
   R.g.traverse(o=>{if(!o.isMesh)return;if(o.material===R.fstWall||o.material===R.mats.wallM){brkMetreUV(o,2,H);o.material=wallB}else if(o.material===R.fstFloor||o.material===R.mats.floorM)o.material=floorB;else if(o.userData.ceil)o.material=ceilB});
   R.brickM={wallB,floorB,ceilB}}
