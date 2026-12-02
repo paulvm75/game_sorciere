@@ -73,3 +73,7 @@ function ohpBolts(dt){for(let i=OHP.bolts.length-1;i>=0;i--){const b=OHP.bolts[i
 {const _f=opnFinalThrow;opnFinalThrow=function(){ohpStop(false);return _f.apply(this,arguments)}}
 {const _w=opnWalkCry;opnWalkCry=function(){ohpStop(true);return _w.apply(this,arguments)}}
 {const _c=opnEscClean;opnEscClean=function(){ohpStop(true);OHP.dead=0;OPN.lockMove=0;try{ohpUI().dn.classList.remove('on')}catch(x){}return _c.apply(this,arguments)}}
+/* the child never blinks: the damage-flicker of the main game (invulnerability frames) was making her flash on and off in the flat */
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(OPN.child||OPN.esc){if(P.invuln<4)P.invuln=4.2}return r}}
+{const _sc=opnSetChild;opnSetChild=function(on){const r=_sc.apply(this,arguments);if(!on&&P.invuln>=4&&P.invuln<=4.3)P.invuln=0;return r}}
+{const _c=opnEscClean;opnEscClean=function(){const r=_c.apply(this,arguments);if(P.invuln>=4&&P.invuln<=4.3)P.invuln=0;return r}}
