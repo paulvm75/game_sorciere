@@ -56,6 +56,8 @@ function ftEcho(key,vol){try{if(!AC)return;const go=b=>{if(!b)return;const s=AC.
    the camera rises away from her, so each cry is further away and softer (no echo), the world blurs, and the film comes */
 function ftCry(vol,lp){const b=CLIP.buf.op_k4;const go=b=>{if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;
     const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);s.start()}catch(x){}};if(b)go(b);else try{const p=voLoad('op_k4');if(p&&p.then)p.then(go)}catch(x){}}
+/* the point on the nearest prison wall, to look at while it rises */
+function ftWallPt(st){try{const{x0,x1,z0,z1}=WB;const c=[[x0,st.z,st.x-x0],[x1,st.z,x1-st.x],[st.x,z0,st.z-z0],[st.x,z1,z1-st.z]].sort((a,b)=>a[2]-b[2])[0];return V3(c[0],0,c[1])}catch(x){return V3(st.x+100,0,st.z)}}
 function ftWalls(){try{prisonWall()}catch(x){}OPN.pwShow=1;const W0=PW.walls;if(!W0.length)return;const t0=performance.now();for(const w of W0){w.visible=true;w.scale.y=.001;w.userData.y0=w.userData.y0||w.position.y}
   const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3200),e=1-Math.pow(1-k,3);for(const w of W0){w.visible=!!OPN.pwShow;w.scale.y=Math.max(.001,e);w.position.y=-2+(w.userData.y0+2)*e}if(k>=1||!OPN.pwShow)clearInterval(iv)},33)}
 {const _pb=pmBarrierTick;pmBarrierTick=function(){const r=_pb.apply(this,arguments);try{if(OPN.pwShow)for(const w of PW.walls)w.visible=true}catch(x){}return r}}
@@ -63,7 +65,7 @@ function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const S=
   try{sxStop('opnShd',1.5)}catch(x){}try{FT.mg=master.gain.value}catch(x){}const sky=()=>S&&S.g.parent?S.g.position.clone():headOf(st,30);
   playCutscene([
     /* the purple spell into the sky, the walls come up all around the city */
-    {dur:4.2,fov:56,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,1.0).addScaledVector(f(),-4.5).addScaledVector(sd(),1.6),look:sky().lerp(headOf(st,14).addScaledVector(f(),40),Math.min(1,e*1.3))}},
+    {dur:4.6,fov:60,cut:true,cam:k=>{const e=k*k*(3-2*k);const wl=ftWallPt(st);const d=V3(wl.x-st.x,0,wl.z-st.z).normalize();return{pos:headOf(st,1.1+e*.6).addScaledVector(d,-5.5).add(V3(d.z*1.4,0,-d.x*1.4)),look:sky().lerp(V3(wl.x,40,wl.z),Math.min(1,.25+e*1.1))}},
       onStart:()=>{P.heroAnim='Idle_Loop';after(.5,()=>{const a=sky(),b=a.clone().add(V3(rand(-6,6),70,rand(-6,6)));try{lightning(a,b,0xa050ff)}catch(x){}try{flash(b,0xb070ff,60)}catch(x){}try{sx('thunder',.7)}catch(x){}try{sx('cackle',.45,null,{rate:.7})}catch(x){}
           SP.emit(a,{n:120,c0:0xffffff,c1:0x8030ff,speed:10,life:1,s0:.6,s1:.05})});
         after(1.2,()=>{ftWalls();try{sx('cageform',1,null,{wet:.4})}catch(x){}try{sx('riser',.5,null,{rate:.6})}catch(x){}P.shake=.25})}},
