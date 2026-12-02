@@ -274,7 +274,7 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
   const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face)),r=()=>V3(Math.cos(P.face),0,-Math.sin(P.face));
   const tolls=n=>{for(let i=0;i<n;i++)after(i*.85,()=>{try{sx('toll',.7-i*.08,null,{rate:.94})}catch(x){}})};
   playCutscene([
-    {dur:3.2,fov:40,cut:true,snap:true,cam:k=>({pos:headOf(P.pos,1.9).addScaledVector(r(),2.8-k*.4).addScaledVector(f(),1.4),look:headOf(P.pos,1.45)}),onStart:()=>{opnBlack(false,.45);tolls(4);P.heroAnim='Idle_Loop'}},
+    {dur:3.2,fov:40,cut:true,snap:true,cam:k=>({pos:headOf(P.pos,1.9).addScaledVector(r(),2.8-k*.4).addScaledVector(f(),1.4),look:headOf(P.pos,1.45)}),onStart:()=>{opnBlack(false,1.6);tolls(4);P.heroAnim='Idle_Loop'}},
     {who:'@',text:'Four... five...',cam:k=>RR?({pos:RR.L(2.05,2.15,RR.D+.55),look:RR.L(0,1.85,RR.D+3.2)}):({pos:headOf(P.pos,1.6).addScaledVector(r(),2.2).addScaledVector(f(),.9),look:headOf(P.pos,1.5).addScaledVector(f(),6)}),onStart:()=>{after(.6,()=>{try{noise(.12,.04,500)}catch(x){}})}},
     {dur:2.6,fov:42,cut:true,cam:k=>({pos:headOf(P.pos,1.3+k*.05).addScaledVector(f(),1.7-k*.12).addScaledVector(r(),.38),look:headOf(P.pos,1.55).addScaledVector(f(),.2)}),onStart:()=>{P.heroAnim='Spell_Simple_Idle_Loop';OPN.watch=opnWatch();scene.add(OPN.watch)},
       update:()=>{const w=OPN.watch;if(!w)return;w.position.copy(headOf(P.pos,1.22).addScaledVector(f(),.36));w.rotation.set(-.52,P.face,0,'YXZ')}},

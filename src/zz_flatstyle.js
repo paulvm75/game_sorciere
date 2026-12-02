@@ -23,7 +23,7 @@ function fstApply(R){if(R.fst)return;R.fst=1;const M=R.mats,g=R.g,W=R.W,D=R.D,H=
   const dk=std({color:0x5a2e14,roughness:.55}),dk2=std({color:0x7a4220,roughness:.6});const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.receiveShadow=true;g.add(o);return o};
   for(const[sx,sz,w,d]of[[0,-D+.06,W*2,.12],[0,D-.06,W*2,.12],[-W+.06,0,.12,D*2],[W-.06,0,.12,D*2]]){B(w,.24,d,dk,sx,H-.13,sz);B(w+(d<.2&&w>2?0:0),.1,d+.04,dk2,sx,H-.3,sz);B(w,.16,d,dk,sx,.08,sz)}
   /* dark brown curtains under a pelmet */
-  const cuN=std({color:0x2e160c,roughness:.95,side:THREE.DoubleSide});R.cuN=cuN;for(const c of R.curt||[]){c.material=cuN;c.scale.y=1.08}B(3.4,.34,.22,std({color:0x5a2c14,roughness:.8}),.6,3.0,D-.14);
+  const cuN=std({color:0x2e160c,roughness:.95,side:THREE.DoubleSide});/* no curtains, no pelmet: the window stays bare */for(const c of R.curt||[]){c.visible=false;c.scale.setScalar(.0001)}
   /* portraits in gilt frames */
   const gold=std({color:0xc89a40,metalness:.75,roughness:.35,emissive:0x1a1004});const port=(x,y,z,ry,w,h,seed)=>{const fr=new THREE.Group();fr.position.set(x,y,z);fr.rotation.y=ry;g.add(fr);
     const pic=new THREE.Mesh(new THREE.PlaneGeometry(w,h),std({map:fstPortrait(seed),roughness:.7}));pic.position.z=.03;fr.add(pic);
@@ -44,6 +44,6 @@ function fstApply(R){if(R.fst)return;R.fst=1;const M=R.mats,g=R.g,W=R.W,D=R.D,H=
 {const _l=opnLights;opnLights=function(dt){_l.apply(this,arguments);const R=OPN.R;if(!R||!OPN.lit||OPN.dark)return;lampLights[0].position.copy(R.L(1.4,2.25,-.2));lampLights[0].intensity=Math.max(lampLights[0].intensity,1.3);lampLights[0].distance=11}}
 /* tidy: the orange cubby shelf and the white book piles read as clutter */
 {const _p=atc2Put;atc2Put=function(R,P,n){if(n==='wooden_display_shelves_01')return Promise.resolve(null);return _p.apply(this,arguments)}}
-{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);const R=OPN.R;if(R&&R.cuN){/* the attic dressing recolours whatever curtain material it finds: keep ours brown */if(R.cuN.color.getHex()!==0x2e160c)R.cuN.color.setHex(0x2e160c);for(const c of R.curt||[])if(c.material!==R.cuN)c.material=R.cuN}if(R&&R.props&&ATC.done&&!R.pilesGone){R.pilesGone=1;for(const w of R.props){if(w.position.y>1)continue;for(const[px,pz]of[[-4.55,-2.95],[-4.1,-3.35],[-1.3,-3.05],[2.05,3.55],[-3.6,2.85]])if(Math.abs(w.position.x-px)<.2&&Math.abs(w.position.z-pz)<.2)w.visible=false}}return r}}
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);const R=OPN.R;if(R){for(const c of R.curt||[])if(c.visible)c.visible=false}if(R&&R.props&&ATC.done&&!R.pilesGone){R.pilesGone=1;for(const w of R.props){if(w.position.y>1)continue;for(const[px,pz]of[[-4.55,-2.95],[-4.1,-3.35],[-1.3,-3.05],[2.05,3.55],[-3.6,2.85]])if(Math.abs(w.position.x-px)<.2&&Math.abs(w.position.z-pz)<.2)w.visible=false}}return r}}
 
 {const _d=atcDress;atcDress=function(R){const r=_d.apply(this,arguments);try{R.atcOK=1}catch(x){}return r}}

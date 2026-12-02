@@ -42,3 +42,14 @@ opnReplay=function(){if(MODE==='open'||OPN.on)return;opnCSS();const b=$('opnLtr'
   after(.35,()=>{for(const e of enemies.slice())removeEnemy(e);opnCold(()=>{})})};
 /* prompts never sit on top of a cutscene */
 {const _mt=muTick;muTick=function(dt){_mt(dt);try{const h=X5UI&&X5UI.hint;if(h){const v=CS.active||(typeof FILM!=='undefined'&&FILM.on)?'hidden':'';if(h.style.visibility!==v)h.style.visibility=v}}catch(x){}}}
+
+/* ================= soft handovers between cutscenes and play =================
+   Every time a cutscene starts from gameplay, or gameplay resumes after one, the picture comes up out of black (half a second)
+   and the sound dips a little and swells back, so nothing lands like a slap. Back-to-back cutscenes are not touched. */
+const CSF={el:null};
+function csfEl(){if(CSF.el)return CSF.el;const d=document.createElement('div');d.id='csFade';d.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none;z-index:9990;opacity:0';document.body.appendChild(d);return CSF.el=d}
+function csfIn(ms,from){try{if(typeof FILM!=='undefined'&&FILM.on)return;const d=csfEl();d.getAnimations().forEach(a=>a.cancel());d.animate([{opacity:from||1},{opacity:0}],{duration:ms||550,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'})}catch(x){}}
+function csfSound(){try{if(!AC||!master||(typeof FILM!=='undefined'&&FILM.on))return;const g=master.gain,t=AC.currentTime,v=g.value;if(v<.3||(typeof FT!=='undefined'&&FT.mg!=null&&OPN.on&&!OPN.chase&&OPN.street))return;
+  g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.linearRampToValueAtTime(v*.55,t+.12);g.linearRampToValueAtTime(v,t+1.1)}catch(x){}}
+{const _pc=playCutscene;playCutscene=function(){const fromPlay=!CS.active&&!CS.chainEnd;const r=_pc.apply(this,arguments);if(fromPlay){csfIn(520,.92);csfSound()}return r}}
+{const _ec=endCutscene;endCutscene=function(){const was=CS.active;const r=_ec.apply(this,arguments);if(was)requestAnimationFrame(()=>{if(!CS.active){csfIn(650,.95);csfSound()}});return r}}

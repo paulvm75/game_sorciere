@@ -87,5 +87,5 @@ function ckHit(tg){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;const hp=headOf(
   else if(C.hits>=3){ckPop('CAUGHT','');ckDecoysOff();after(.9,()=>opnFaceoff())}}
 {const _tc=tryCast;tryCast=function(i){const C=OPN.chase,cd0=P.cds[i],mp0=P.mp;const r=_tc.apply(this,arguments);try{if(C&&!CS.active&&(P.cds[i]!==cd0||P.mp!==mp0)){const tg=ckTarget();if(tg)ckBolt(tg)}}catch(x){console.warn('ck',x)}return r}}
 /* clean up on the face-off or an abort */
-{const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C){for(const f of C.fire)scene.remove(f.dc);C.fire=[];ckDecoysOff()}try{CK.ui&&(CK.ui.h.classList.remove('on'),CK.ui.r.style.display='none')}catch(x){}return _f.apply(this,arguments)}}
-{const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C){for(const f of C.fire)scene.remove(f.dc);ckDecoysOff()}try{CK.ui&&(CK.ui.h.classList.remove('on'),CK.ui.r.style.display='none')}catch(x){}return _a.apply(this,arguments)}}
+{const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C){for(const f of C.fire||[])scene.remove(f.dc);C.fire=[];try{ckDecoysOff()}catch(x){}}try{CK.ui&&(CK.ui.h.classList.remove('on'),CK.ui.r.style.display='none')}catch(x){}return _f.apply(this,arguments)}}
+{const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C){for(const f of C.fire||[])scene.remove(f.dc);try{ckDecoysOff()}catch(x){}}try{CK.ui&&(CK.ui.h.classList.remove('on'),CK.ui.r.style.display='none')}catch(x){}return _a.apply(this,arguments)}}

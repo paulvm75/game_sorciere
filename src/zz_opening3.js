@@ -82,7 +82,7 @@ function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.i
   k.getAnimations&&k.getAnimations().forEach(a=>a.cancel());k.animate([{opacity:0,transform:'scale(1.4) rotate(0deg)'},{opacity:1,transform:'scale(1) rotate(6deg)',offset:.55},{opacity:0,transform:'scale(.7) rotate(10deg)'}],{duration:1800,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'});
   const cv=renderer.domElement;cv.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:1800,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});try{sx('riser',.35,null,{rate:.6})}catch(x){}}
 function opnSoftFilm(next){if(OPN.ab)return;const cv=renderer.domElement;FT.kin=0;
-  playFilm(()=>{try{cv.getAnimations().forEach(a=>a.cancel())}catch(x){}cv.style.transition='none';cv.style.filter='';try{master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg!=null?FT.mg:.9}catch(x){}
+  playFilm(()=>{try{cv.getAnimations().forEach(a=>a.cancel())}catch(x){}cv.style.transition='none';cv.style.filter='';/* the game's sound comes back slowly */try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(FT.mg!=null?FT.mg:.9,t+3.2)}catch(x){}
       opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Tonight</span>','',2.2)}catch(x){}after(2.4,()=>opnRoof(next))},
     {soft:true,onFirst:()=>{setTimeout(()=>{if(!FILM.on)return;opnEscClean();const R=OPN.R;if(R)P.pos.copy(R.L(0,-40,0));W.g.visible=false;opnBlack(true,0)},2800)}})}
 /* the old white flash path still exists as a fallback, the escape now ends with the walk */
