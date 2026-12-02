@@ -7,8 +7,13 @@
    4. The fight music keeps going through all of it. */
 const XF2={surge:0,keep:null};
 /* the music: hold the track that was playing when the ending started */
-{const _bw=bmWant;bmWant=function(){const w=_bw.apply(this,arguments);if(w)XF2.last=w;if(!w&&XF2.keep)return XF2.keep;return w}}
-function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCenter(m);const want=Math.round(m.maxhp*(m.hpFloor+.13));
+/* (the old hold went through the generic boss track, which is why another music started when she fell: now the mirror fight's own
+   track is held through the whole ending, then it fades out slowly into London's music) */
+{const _mw=muWant;muWant=function(){if(XF2.keep&&started&&MODE!=='open'){const t=bmTrack('mus_b_mirror');if(t.ok)return 'mus_b_mirror'}return _mw.apply(this,arguments)}}
+{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{if(XF2.rel){const k=(performance.now()-XF2.rel)/7000;const t=BM.tr.mus_b_mirror;if(k>=1||!t)XF2.rel=0;else if(t.playing)t.v=Math.max(t.v,1-k)}}catch(x){}return r}}
+/* in the fight, not at her death: when she is down to her last 1% she surges back to 16%. Time slows a little for a breath,
+   Maëlle keeps control (slowed with everything else), the surge pushes her back */
+function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCenter(m);const want=Math.round(m.maxhp*.16);try{CK3.slow=1.9;CK3.slowK=.42}catch(x){}
   try{x5Banner('VOID SURGE','SHE WILL NOT FALL SO EASILY','#c08aff',1.5)}catch(x){}try{sx('dcharge',.9,null,{rate:.8})}catch(x){}try{sx('cackle',.6,null,{rate:.75})}catch(x){}
   try{m.m.actor.setBase('Spell_Simple_Idle_Loop',.1)}catch(x){}P.shake=Math.max(P.shake,.6);
   /* a black-violet implosion, then the burst that pushes Maëlle back */
@@ -17,7 +22,10 @@ function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCen
     for(let i=0;i<3;i++){const a=Math.random()*6.28,r=3-k*2.6;SM.emit(V3(c.x+Math.cos(a)*r,c.y+rand(-.5,1.2),c.z+Math.sin(a)*r),{c0:0x2a0a4a,c1:0x020004,s0:.6,s1:1.8,life:.6,a:.7,speed:-2})}
     if(k>=1){clearInterval(iv);m.hp=want;m.invuln=false;try{m.m.actor.setBase('Idle_Loop',.3)}catch(x){}try{SPX.shock(c,0xa060ff,.5,9,.5)}catch(x){}flash(c,0x9a50ff,18);sx('impact',.7,null,{rate:.7});
       const d=V3(P.pos.x-c.x,0,P.pos.z-c.z);const L=d.length()||1;if(L<7){P.pos.addScaledVector(d,(7-L)/L*.6)}SP.emit(c,{n:140,c0:0xffffff,c1:0x7a30ff,speed:14,life:.8,s0:.6,s1:.04})}},33)}
-{const _xe=xoEnd;xoEnd=function(){const m=XO.mir;if(m&&!XF2.surge&&!CS.active){xf2Surge(m);return}if(!CS.active)XF2.keep=XF2.last||XF2.keep||'boss1';return _xe.apply(this,arguments)}}
+{const _xe=xoEnd;xoEnd=function(){const m=XO.mir;if(m&&!XF2.surge&&!CS.active){xf2Surge(m);return}if(m)XF2.keep=1;return _xe.apply(this,arguments)}}
+/* the surge comes at 1%, while the fight is on (the end only comes on the second fall) */
+{const _st=xmSagaTick;xmSagaTick=function(dt){const r=_st.apply(this,arguments);try{const m=XO.mir;if(m&&!m.dead&&!XF2.surge&&!CS.active&&!m.invuln&&XO.ph>0&&XO.ph<3&&m.hp<=m.maxhp*.01+1)xf2Surge(m)}catch(x){}return r}}
+{const _g=xoMirrorGo;xoMirrorGo=function(){XF2.surge=0;return _g.apply(this,arguments)}}
 /* the finisher */
 xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headOf(p,h);const hand=()=>{let v=null;try{v=V3();W.orb.getWorldPosition(v)}catch(x){v=headOf(P.pos,1.25).addScaledVector(dir,-.55)}return v};
   const mats=()=>{if(S.mats)return S.mats;S.mats=[];if(m&&m.m&&m.m.g)m.m.g.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){const n=o.material.clone();if(n.emissive===undefined)return;n.transparent=true;o.material=n;S.mats.push(n)}});return S.mats};
@@ -39,11 +47,12 @@ xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headO
       update:(dt,k)=>{if(k>.97)CS.speed=1;const g=m&&m.m&&m.m.g;const burn=Math.min(1,k/.6);
         if(g&&!S.gone){/* glitch: jitter, squash, colour flicker between red and violet, fading in steps */
           g.position.x=p.x+(Math.random()-.5)*.12*burn;g.position.z=p.z+(Math.random()-.5)*.12*burn;g.scale.set(1+(Math.random()-.5)*.08*burn,1-(Math.random()*.06)*burn,1);
-          const fl=Math.random()<.5;for(const n of mats()){n.emissive.setRGB(fl?1.2*burn:.5*burn,fl?.25*burn:.1*burn,fl?.05:.9*burn);n.emissiveIntensity=1+burn*2.5;n.opacity=Math.max(0,1-Math.pow(Math.max(0,k-.25)/.4,1.5))*(Math.random()<.15*burn?.35:1)}
-          if(Math.random()<.9)SM.emit(body(rand(0,2)).add(V3(rand(-.6,.6),0,rand(-.6,.6))),{c0:0x0c0610,c1:0x000000,s0:.8,s1:3.5,life:1.4,a:.6,speed:1.2,up:1.6});
+          const fl=Math.random()<.5;for(const n of mats()){n.emissive.setRGB(1.3*burn,(fl?.45:.25)*burn,.03*burn);n.emissiveIntensity=1+burn*3;n.opacity=Math.max(0,1-Math.pow(Math.max(0,k-.25)/.4,1.5))*(Math.random()<.15*burn?.35:1)}
+          /* she burns: flames climb her from the feet up, embers and ash rise */const fy=Math.min(2,k*3.2);for(let i=0;i<4;i++)FL.emit(body(rand(0,fy)).add(V3(rand(-.45,.45),0,rand(-.45,.45))),{n:2,c0:0xfff0b0,c1:0xff2a00,s0:.9+burn,s1:.1,life:.55,speed:1.2,up:3.2});
+          if(Math.random()<.7)SM.emit(body(rand(.8,2.2)).add(V3(rand(-.5,.5),0,rand(-.5,.5))),{c0:0x2a1a14,c1:0x050302,s0:.8,s1:3.2,life:1.6,a:.45,speed:1,up:2});
           if(Math.random()<.8)SP.emit(body(rand(0,1.9)).add(V3(rand(-.4,.4),0,rand(-.4,.4))),{n:3,c0:0xffe090,c1:0xff2a00,speed:1.6,up:3,life:.7,s0:.4,s1:.02})}
-        if(k>=.66&&!S.gone){S.gone=1;try{scene.remove(m.m.g)}catch(x){}m.dead=true;XO.mir=null;flash(body(1.2),0xb070ff,26);sx('cageform',.8);P.shake=1;
+        if(k>=.66&&!S.gone){S.gone=1;try{scene.remove(m.m.g)}catch(x){}m.dead=true;XO.mir=null;flash(body(1.2),0xff8030,30);FL.emit(body(1),{n:120,c0:0xfff0b0,c1:0xff2a00,s0:2.6,s1:.3,life:1,speed:6,up:3});SP.emit(body(1),{n:160,c0:0xffffff,c1:0xff7020,speed:9,life:1.4,s0:.3,s1:.02,up:2});sx('cageform',.8);P.shake=1;
           SM.emit(body(1.2),{n:80,c0:0x140a1c,c1:0x000000,s0:2,s1:7,life:2,a:.75,speed:6});const f=xcFig(1);f.g.position.copy(p);f.set('ball');f.cyc=.25;f.g.scale.setScalar(.05);C.setFig(f);S.fig=f;try{f.burst(1.2)}catch(x){}}
         if(S.fig){const q=clamp((k-.66)/.34,0,1),e=1-Math.pow(1-q,3);S.fig.g.scale.setScalar(.05+e*.95);S.fig.g.position.y=p.y+e*.4;S.fig.g.rotation.y+=dt*(4-e*3)}}}]};
 /* once the whole ending is over, the music may stop as it used to */
-{const _ec=endCutscene;endCutscene=function(){const r=_ec.apply(this,arguments);if(XF2.keep&&!CS.active)setTimeout(()=>{if(!CS.active)XF2.keep=null},4000);return r}}
+{const _ec=endCutscene;endCutscene=function(){const r=_ec.apply(this,arguments);if(XF2.keep&&!CS.active&&!XF2.relT)XF2.relT=setTimeout(()=>{XF2.relT=0;if(CS.active)return;XF2.keep=null;XF2.rel=performance.now()},4000);return r}}

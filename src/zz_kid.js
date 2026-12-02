@@ -90,3 +90,17 @@ opnThrow=function(strong,done){const S=SMK.S,L=OPN.light;if(!S||!L){done&&done()
     try{shdShape(S,'claw');S.mt=1}catch(x){}
     OPN.lightFlick=1;L.visible=true;L.scale.setScalar(.2);setTimeout(()=>{OPN.lightFlick=0},1400);done&&done()})};
 try{ksUI()}catch(x){}
+
+/* Grandma's words: the smoke cannot reach her while she listens (no lunge, no bolt in flight, no knock), and she gets a moment after */
+{const _g=opnGrandmaEcho;opnGrandmaEcho=function(){OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.kb=null;OHP.inv=99;OHP.thought=1;
+  try{const S=SMK.S;if(S){const d=V3(S.g.position.x-P.pos.x,0,S.g.position.z-P.pos.z);if(d.length()<4.5){d.normalize();S.g.position.x=P.pos.x+d.x*4.5;S.g.position.z=P.pos.z+d.z*4.5}}}catch(x){}
+  return _g.apply(this,arguments)}}
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(OHP.thought&&!OPN.lockMove){OHP.thought=0;OHP.inv=1.6;OHP.cd=Math.max(OHP.cd,2.4)}return r}}
+
+/* the walk and the cry cannot be skipped (skipping it used to leave her cries and the blur running into the next scene) */
+document.addEventListener('click',e=>{if(CS.noSkip&&e.target&&e.target.closest&&e.target.closest('#skipBtn')){e.stopImmediatePropagation();e.preventDefault()}},true);
+{const st=document.createElement('style');st.textContent='body.csNoSkip #skipBtn{display:none!important}';document.head.appendChild(st)}
+{const _w=opnWalkCry;opnWalkCry=function(){const r=_w.apply(this,arguments);if(CS.active){CS.noSkip=1;document.body.classList.add('csNoSkip')}return r}}
+{const _e=endCutscene;endCutscene=function(){CS.noSkip=0;document.body.classList.remove('csNoSkip');return _e.apply(this,arguments)}}
+/* and whatever happens, the roof scene starts clean: no cry, no blur */
+{const _r=opnRoof;opnRoof=function(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;cv.getAnimations().forEach(a=>a.cancel());cv.style.transition='none';cv.style.filter=''}catch(x){}return _r.apply(this,arguments)}}

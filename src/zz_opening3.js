@@ -56,8 +56,8 @@ function ftEcho(key,vol){try{if(!AC)return;const go=b=>{if(!b)return;const s=AC.
 /* the ending of the escape: the Crown, high in the sky, throws a purple spell into the night and the prison walls rise
    around Paris (the same walls as in the game). Maëlle sinks down, hands to her face, and cries for her grandmother;
    the camera rises away from her, so each cry is further away and softer (no echo), the world blurs, and the film comes */
-function ftCry(vol,lp){const b=CLIP.buf.op_k4;const go=b=>{if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;
-    const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);s.start()}catch(x){}};if(b)go(b);else try{const p=voLoad('op_k4');if(p&&p.then)p.then(go)}catch(x){}}
+function ftCry(vol,lp,tail){const b=CLIP.buf.op_k4;const go=b=>{if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;
+    const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);/* tail: only the last call of her name, softer, so it does not sound like a repeat */if(tail)s.start(0,b.duration*.55);else s.start();FT.cries=(FT.cries||[]);FT.cries.push(s)}catch(x){}};if(b)go(b);else try{const p=voLoad('op_k4');if(p&&p.then)p.then(go)}catch(x){}}
 /* the point on the nearest prison wall, to look at while it rises */
 function ftWallPt(st){try{const{x0,x1,z0,z1}=WB;const c=[[x0,st.z,st.x-x0],[x1,st.z,x1-st.x],[st.x,z0,st.z-z0],[st.x,z1,z1-st.z]].sort((a,b)=>a[2]-b[2])[0];return V3(c[0],0,c[1])}catch(x){return V3(st.x+100,0,st.z)}}
 function ftWalls(){try{prisonWall()}catch(x){}OPN.pwShow=1;const W0=PW.walls;if(!W0.length)return;const t0=performance.now();for(const w of W0){w.visible=true;w.scale.y=.001;w.userData.y0=w.userData.y0||w.position.y}
@@ -74,19 +74,22 @@ function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const S=
     /* she sinks down and cries; the camera rises away from her, her voice goes small and far */
     {dur:7.6,fov:48,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,.9+e*7.5).addScaledVector(f(),2.3+e*5.5).addScaledVector(sd(),.7+e*1.5),look:headOf(st,.45)}},
       onStart:()=>{P.face+=Math.PI;P.heroAnim='Crouch_Idle_Loop';cv.style.transition='filter 4.6s ease-in';
-        after(.5,()=>ftCry(1,9000));after(2.9,()=>ftCry(.55,2400));after(5.0,()=>ftCry(.28,1000));
+        const tok=FT.tok=(FT.tok||0)+1;const ok=()=>FT.tok===tok&&CS.active&&!OPN.ab;
+        after(.5,()=>{if(ok())ftCry(1,9000)});after(3.6,()=>{if(ok())ftCry(.4,1800,true)});
         try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value*.85,t+3.5);master.gain.linearRampToValueAtTime(0,t+7.2)}catch(x){}
-        after(3.4,()=>{cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
+        after(3.4,()=>{if(ok())cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
       update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}if(k>.86&&!FT.kin){FT.kin=1;ftKinetic()}}}],
   ()=>{if(OPN.ab)return;P.heroAnim=null;OPN.pwShow=0;opnSoftFilm(next)})}
 /* the kinetic beat: a soft rush of light streaks toward the centre */
 function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.id='ftKin';k.style.cssText='position:fixed;inset:-20%;z-index:58;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,200,.0) 0deg,rgba(255,236,200,.16) 1.2deg,rgba(255,236,200,0) 3deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 60%);mask:radial-gradient(circle,transparent 8%,#000 60%)';document.body.appendChild(k)}
   k.getAnimations&&k.getAnimations().forEach(a=>a.cancel());k.animate([{opacity:0,transform:'scale(1.4) rotate(0deg)'},{opacity:1,transform:'scale(1) rotate(6deg)',offset:.55},{opacity:0,transform:'scale(.7) rotate(10deg)'}],{duration:1800,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'});
   const cv=renderer.domElement;cv.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:1800,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});try{sx('riser',.35,null,{rate:.6})}catch(x){}}
+/* nothing from the cry may leak past it: stop pending cries and timers, the blur goes when the film is up */
+function ftCryStop(){FT.tok=(FT.tok||0)+1;for(const s of FT.cries||[])try{s.stop()}catch(x){}FT.cries=[]}
 function opnSoftFilm(next){if(OPN.ab)return;const cv=renderer.domElement;FT.kin=0;
   playFilm(()=>{try{cv.getAnimations().forEach(a=>a.cancel())}catch(x){}cv.style.transition='none';cv.style.filter='';/* the game's sound comes back slowly */try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(FT.mg!=null?FT.mg:.9,t+3.2)}catch(x){}
       opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Tonight</span>','',2.2)}catch(x){}after(2.4,()=>opnRoof(next))},
-    {soft:true,onFirst:()=>{setTimeout(()=>{if(!FILM.on)return;opnEscClean();const R=OPN.R;if(R)P.pos.copy(R.L(0,-40,0));W.g.visible=false;opnBlack(true,0)},2800)}})}
+    {soft:true,onFirst:()=>{setTimeout(()=>{ftCryStop();try{cv.getAnimations().forEach(a=>a.cancel())}catch(x){}cv.style.transition='none';cv.style.filter='';if(!FILM.on)return;opnEscClean();const R=OPN.R;if(R)P.pos.copy(R.L(0,-40,0));W.g.visible=false;opnBlack(true,0)},2800)}})}
 /* the old white flash path still exists as a fallback, the escape now ends with the walk */
 opnToFilm=function(next){opnWalkCry(next)};
 {const _a=opnAbort;opnAbort=function(){FT.on=0;FT.cam=null;OPN.lockMove=0;ftVig(false);try{renderer.domElement.style.filter='';renderer.domElement.getAnimations().forEach(a=>a.cancel())}catch(x){}try{if(FT.mg!=null){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg}}catch(x){}return _a.apply(this,arguments)}}

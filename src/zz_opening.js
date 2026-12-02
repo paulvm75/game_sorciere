@@ -223,7 +223,7 @@ function opnStop(next){const R=OPN.R,G=OPN.gran;const pc=V3(OPN_F.x-6,-2.3,4);OP
       update:(dt,k)=>{const F=OPN.fig;if(F){F.tick(dt);F.g.position.y=lerp(pc.y-3,pc.y+13,k*k*(3-2*k));F.g.scale.setScalar(3.2+k*1.4)}for(let i=0;i<3;i++)SP.emit(V3(pc.x+rand(-14,14),-2.2,pc.z+rand(-6,6)),{n:1,c0:0xb0ffe0,c1:0x20a070,speed:1.5,up:3,life:.8,s0:.5,s1:.05});
         if(Math.random()<.6)SM.emit(V3(pc.x+rand(-4,4),pc.y+rand(0,8)*k,pc.z+rand(-2,4)),{c0:0x0c1e22,c1:0x010304,s0:3,s1:9,life:2.4,a:.75,up:2,speed:1})}},
     {who:'Grandma',text:'Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.',cam:()=>({pos:headOf(G.g.position,1.4).add(V3(-1,0,-1.4)),look:headOf(P.pos,.7)}),
-      onStart:()=>{const h=R.hat;R.g.remove(h);scene.add(h);try{h.position.copy(opnGranHat(G))}catch(x){h.position.copy(headOf(G.g.position,1.62))}h.rotation.set(0,0,0);h.scale.setScalar(.85);OPN.hatOn=1;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
+      onStart:()=>{/* no hat on Grandma: it stays on the ottoman */OPN.hatOn=0;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
   ],()=>{OPN.door=1.25;try{sx('ocreak',.8)}catch(x){}OPN.wind=.5;P.shake=.4;opnHint('Hide in the wardrobe',()=>P.pos.distanceTo(R.wardFront)<1.5,()=>opnCloset(next));try{sxLoop('opnRumble','wind',.5,{fade:1})}catch(x){}
     OPN.panic=setInterval(()=>{if(!OPN.R)return clearInterval(OPN.panic);P.shake=Math.max(P.shake||0,.25);if(OPN.fig)OPN.fig.tick(.1);SM.emit(R.L(rand(-.4,1.6),rand(1,2.6),3.8),{c0:0x0c1e22,c1:0x010304,s0:.6,s1:2.2,life:1.4,a:.5,speed:.6});if(Math.random()<.2)sx('thunder',.25)},100)})}
 /* inside the wardrobe: the whole fight through a crack between two doors */
@@ -240,7 +240,7 @@ function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSe
     {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('owinburst',1);sx('impact',.45);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
         if(F){F.set('claw');F.burst(2)}OPN.purple=6;opnFlash(350,'#c8a8ff')},
       update:(dt,k)=>{if(F){F.tick(dt);F.g.position.lerp(R.L(.6,1.4,4.4),Math.min(1,dt*1.5))}if(OPN.hatOn)R.hat.position.copy(hatP());for(let i=0;i<4;i++)SM.emit(R.L(rand(-1,2.2),rand(.3,2.8),rand(1.5,4)),{c0:0x0c1e22,c1:0x010304,s0:1.5,s1:5,life:1.6,a:.8,speed:2.5});
-        OPN.purple=k<.55?6*(1-k):0;if(k>.18&&k<.62&&G.g.visible)opnGranSwallow(G,(k-.18)/.44);if(k>.62&&G.g.visible){G.g.visible=false;opnGranSwallow(G,1);OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
+        OPN.purple=k<.55?6*(1-k):0;if(k>.18&&k<.62&&G.g.visible)opnGranSwallow(G,(k-.18)/.44);if(k>.62&&G.g.visible){G.g.visible=false;opnGranSwallow(G,1);OPN.hatOn=0;sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
     {dur:4,fov:40,cam:slit,onStart:()=>{xcFigOff();OPN.fig=null;OPN.wind=.2;sx('heart',.35)},update:(dt,k)=>{if(Math.random()<.3)SM.emit(R.L(rand(-1,2),rand(.2,2),rand(1,3.6)),{c0:0x101418,c1:0x020304,s0:1,s1:3,life:2,a:.35*(1-k),speed:.3});OPN.lightFlick=k<.7}},
     {who:'@',text:'...Grandma?',cam:slit,onStart:()=>{OPN.lightFlick=0}}
   ],()=>opnMemory(next))}

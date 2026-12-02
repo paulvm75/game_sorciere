@@ -16114,7 +16114,7 @@ function opnStop(next){const R=OPN.R,G=OPN.gran;const pc=V3(OPN_F.x-6,-2.3,4);OP
       update:(dt,k)=>{const F=OPN.fig;if(F){F.tick(dt);F.g.position.y=lerp(pc.y-3,pc.y+13,k*k*(3-2*k));F.g.scale.setScalar(3.2+k*1.4)}for(let i=0;i<3;i++)SP.emit(V3(pc.x+rand(-14,14),-2.2,pc.z+rand(-6,6)),{n:1,c0:0xb0ffe0,c1:0x20a070,speed:1.5,up:3,life:.8,s0:.5,s1:.05});
         if(Math.random()<.6)SM.emit(V3(pc.x+rand(-4,4),pc.y+rand(0,8)*k,pc.z+rand(-2,4)),{c0:0x0c1e22,c1:0x010304,s0:3,s1:9,life:2.4,a:.75,up:2,speed:1})}},
     {who:'Grandma',text:'Maëlle. The wardrobe. Now. Whatever you hear, you keep that light burning.',cam:()=>({pos:headOf(G.g.position,1.4).add(V3(-1,0,-1.4)),look:headOf(P.pos,.7)}),
-      onStart:()=>{const h=R.hat;R.g.remove(h);scene.add(h);try{h.position.copy(opnGranHat(G))}catch(x){h.position.copy(headOf(G.g.position,1.62))}h.rotation.set(0,0,0);h.scale.setScalar(.85);OPN.hatOn=1;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
+      onStart:()=>{/* no hat on Grandma: it stays on the ottoman */OPN.hatOn=0;G.g.rotation.y=Math.atan2(P.pos.x-G.g.position.x,P.pos.z-G.g.position.z)}}
   ],()=>{OPN.door=1.25;try{sx('ocreak',.8)}catch(x){}OPN.wind=.5;P.shake=.4;opnHint('Hide in the wardrobe',()=>P.pos.distanceTo(R.wardFront)<1.5,()=>opnCloset(next));try{sxLoop('opnRumble','wind',.5,{fade:1})}catch(x){}
     OPN.panic=setInterval(()=>{if(!OPN.R)return clearInterval(OPN.panic);P.shake=Math.max(P.shake||0,.25);if(OPN.fig)OPN.fig.tick(.1);SM.emit(R.L(rand(-.4,1.6),rand(1,2.6),3.8),{c0:0x0c1e22,c1:0x010304,s0:.6,s1:2.2,life:1.4,a:.5,speed:.6});if(Math.random()<.2)sx('thunder',.25)},100)})}
 /* inside the wardrobe: the whole fight through a crack between two doors */
@@ -16131,7 +16131,7 @@ function opnCloset(next){const R=OPN.R,G=OPN.gran;clearInterval(OPN.panic);opnSe
     {dur:3.6,fov:40,cam:slit,onStart:()=>{sx('owinburst',1);sx('impact',.45);P.shake=1.6;OPN.wind=1;for(const gl of R.glass)gl.visible=false;SP.emit(R.L(.6,1.6,3.9),{n:160,c0:0xffffff,c1:0x9ab8ff,speed:9,life:1,s0:.25,s1:.02});
         if(F){F.set('claw');F.burst(2)}OPN.purple=6;opnFlash(350,'#c8a8ff')},
       update:(dt,k)=>{if(F){F.tick(dt);F.g.position.lerp(R.L(.6,1.4,4.4),Math.min(1,dt*1.5))}if(OPN.hatOn)R.hat.position.copy(hatP());for(let i=0;i<4;i++)SM.emit(R.L(rand(-1,2.2),rand(.3,2.8),rand(1.5,4)),{c0:0x0c1e22,c1:0x010304,s0:1.5,s1:5,life:1.6,a:.8,speed:2.5});
-        OPN.purple=k<.55?6*(1-k):0;if(k>.18&&k<.62&&G.g.visible)opnGranSwallow(G,(k-.18)/.44);if(k>.62&&G.g.visible){G.g.visible=false;opnGranSwallow(G,1);OPN.hatOn=0;R.hat.position.copy(R.L(.9,.06,2.4));R.hat.rotation.set(.1,0,1.4);sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
+        OPN.purple=k<.55?6*(1-k):0;if(k>.18&&k<.62&&G.g.visible)opnGranSwallow(G,(k-.18)/.44);if(k>.62&&G.g.visible){G.g.visible=false;opnGranSwallow(G,1);OPN.hatOn=0;sx('osmoke',.95);OPN.dark=1;OPN.green=0;OPN.lightFlick=1}}},
     {dur:4,fov:40,cam:slit,onStart:()=>{xcFigOff();OPN.fig=null;OPN.wind=.2;sx('heart',.35)},update:(dt,k)=>{if(Math.random()<.3)SM.emit(R.L(rand(-1,2),rand(.2,2),rand(1,3.6)),{c0:0x101418,c1:0x020304,s0:1,s1:3,life:2,a:.35*(1-k),speed:.3});OPN.lightFlick=k<.7}},
     {who:'@',text:'...Grandma?',cam:slit,onStart:()=>{OPN.lightFlick=0}}
   ],()=>opnMemory(next))}
@@ -17142,7 +17142,7 @@ function opnKnock(from,str){const d=V3(P.pos.x-from.x,0,P.pos.z-from.z);if(d.len
   try{opnFlash(380,'#3a0418')}catch(x){}try{sx('oeshriek',.35,null,{rate:.75})}catch(x){}try{vib&&vib([60,40,90])}catch(x){}}
 function opnEscTick(dt){const S=SMK.S;if(!OPN.esc||!S||S.dead)return;
   if(OPN.kb){const k=OPN.kb;k.t-=dt;P.pos.addScaledVector(k.v,dt);k.v.multiplyScalar(1-dt*6);if(k.t<=0)OPN.kb=null}
-  if(CS.active)return;const tp=P.pos.clone();shdFace(S,tp);const d=Math.hypot(tp.x-S.g.position.x,tp.z-S.g.position.z);OPN.escCD=(OPN.escCD||0)-dt;
+  if(CS.active)return;/* while she is frozen (Grandma's words, the last throw) the smoke holds back and cannot touch her */if(OPN.lockMove){OPN.escCD=Math.max(OPN.escCD||0,2.2);shdFace(S,P.pos.clone());return}const tp=P.pos.clone();shdFace(S,tp);const d=Math.hypot(tp.x-S.g.position.x,tp.z-S.g.position.z);OPN.escCD=(OPN.escCD||0)-dt;
   const sp=OPN.street?(d>9?3.4:1.9):1.1,keep=OPN.street?2.8:2.3;if(d>keep){const v=V3(tp.x-S.g.position.x,0,tp.z-S.g.position.z).normalize();S.g.position.addScaledVector(v,sp*dt*Math.min(1,(d-keep)))}
   if(OPN.street){const gy=groundAt(S.g.position.x,S.g.position.z,S.g.position.y+3);S.g.position.y=lerp(S.g.position.y,gy+Math.sin(S.t*1.3)*.15,Math.min(1,dt*3))}
   if(d<keep+.35&&OPN.escCD<=0){OPN.escCD=2.6;shdShape(S,'claw');S.mt=1.2;opnKnock(S.g.position,OPN.street?6:4.5)}}
@@ -17303,8 +17303,8 @@ function ftEcho(key,vol){try{if(!AC)return;const go=b=>{if(!b)return;const s=AC.
 /* the ending of the escape: the Crown, high in the sky, throws a purple spell into the night and the prison walls rise
    around Paris (the same walls as in the game). Maëlle sinks down, hands to her face, and cries for her grandmother;
    the camera rises away from her, so each cry is further away and softer (no echo), the world blurs, and the film comes */
-function ftCry(vol,lp){const b=CLIP.buf.op_k4;const go=b=>{if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;
-    const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);s.start()}catch(x){}};if(b)go(b);else try{const p=voLoad('op_k4');if(p&&p.then)p.then(go)}catch(x){}}
+function ftCry(vol,lp,tail){const b=CLIP.buf.op_k4;const go=b=>{if(!b||!AC)return;try{const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;f.Q.value=.4;
+    const g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master);/* tail: only the last call of her name, softer, so it does not sound like a repeat */if(tail)s.start(0,b.duration*.55);else s.start();FT.cries=(FT.cries||[]);FT.cries.push(s)}catch(x){}};if(b)go(b);else try{const p=voLoad('op_k4');if(p&&p.then)p.then(go)}catch(x){}}
 /* the point on the nearest prison wall, to look at while it rises */
 function ftWallPt(st){try{const{x0,x1,z0,z1}=WB;const c=[[x0,st.z,st.x-x0],[x1,st.z,x1-st.x],[st.x,z0,st.z-z0],[st.x,z1,z1-st.z]].sort((a,b)=>a[2]-b[2])[0];return V3(c[0],0,c[1])}catch(x){return V3(st.x+100,0,st.z)}}
 function ftWalls(){try{prisonWall()}catch(x){}OPN.pwShow=1;const W0=PW.walls;if(!W0.length)return;const t0=performance.now();for(const w of W0){w.visible=true;w.scale.y=.001;w.userData.y0=w.userData.y0||w.position.y}
@@ -17321,19 +17321,22 @@ function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const S=
     /* she sinks down and cries; the camera rises away from her, her voice goes small and far */
     {dur:7.6,fov:48,cut:true,cam:k=>{const e=k*k*(3-2*k);return{pos:headOf(st,.9+e*7.5).addScaledVector(f(),2.3+e*5.5).addScaledVector(sd(),.7+e*1.5),look:headOf(st,.45)}},
       onStart:()=>{P.face+=Math.PI;P.heroAnim='Crouch_Idle_Loop';cv.style.transition='filter 4.6s ease-in';
-        after(.5,()=>ftCry(1,9000));after(2.9,()=>ftCry(.55,2400));after(5.0,()=>ftCry(.28,1000));
+        const tok=FT.tok=(FT.tok||0)+1;const ok=()=>FT.tok===tok&&CS.active&&!OPN.ab;
+        after(.5,()=>{if(ok())ftCry(1,9000)});after(3.6,()=>{if(ok())ftCry(.4,1800,true)});
         try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value*.85,t+3.5);master.gain.linearRampToValueAtTime(0,t+7.2)}catch(x){}
-        after(3.4,()=>{cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
+        after(3.4,()=>{if(ok())cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
       update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}if(k>.86&&!FT.kin){FT.kin=1;ftKinetic()}}}],
   ()=>{if(OPN.ab)return;P.heroAnim=null;OPN.pwShow=0;opnSoftFilm(next)})}
 /* the kinetic beat: a soft rush of light streaks toward the centre */
 function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.id='ftKin';k.style.cssText='position:fixed;inset:-20%;z-index:58;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,200,.0) 0deg,rgba(255,236,200,.16) 1.2deg,rgba(255,236,200,0) 3deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 60%);mask:radial-gradient(circle,transparent 8%,#000 60%)';document.body.appendChild(k)}
   k.getAnimations&&k.getAnimations().forEach(a=>a.cancel());k.animate([{opacity:0,transform:'scale(1.4) rotate(0deg)'},{opacity:1,transform:'scale(1) rotate(6deg)',offset:.55},{opacity:0,transform:'scale(.7) rotate(10deg)'}],{duration:1800,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'});
   const cv=renderer.domElement;cv.animate([{transform:'scale(1)'},{transform:'scale(1.12)'}],{duration:1800,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});try{sx('riser',.35,null,{rate:.6})}catch(x){}}
+/* nothing from the cry may leak past it: stop pending cries and timers, the blur goes when the film is up */
+function ftCryStop(){FT.tok=(FT.tok||0)+1;for(const s of FT.cries||[])try{s.stop()}catch(x){}FT.cries=[]}
 function opnSoftFilm(next){if(OPN.ab)return;const cv=renderer.domElement;FT.kin=0;
   playFilm(()=>{try{cv.getAnimations().forEach(a=>a.cancel())}catch(x){}cv.style.transition='none';cv.style.filter='';/* the game's sound comes back slowly */try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(FT.mg!=null?FT.mg:.9,t+3.2)}catch(x){}
       opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Tonight</span>','',2.2)}catch(x){}after(2.4,()=>opnRoof(next))},
-    {soft:true,onFirst:()=>{setTimeout(()=>{if(!FILM.on)return;opnEscClean();const R=OPN.R;if(R)P.pos.copy(R.L(0,-40,0));W.g.visible=false;opnBlack(true,0)},2800)}})}
+    {soft:true,onFirst:()=>{setTimeout(()=>{ftCryStop();try{cv.getAnimations().forEach(a=>a.cancel())}catch(x){}cv.style.transition='none';cv.style.filter='';if(!FILM.on)return;opnEscClean();const R=OPN.R;if(R)P.pos.copy(R.L(0,-40,0));W.g.visible=false;opnBlack(true,0)},2800)}})}
 /* the old white flash path still exists as a fallback, the escape now ends with the walk */
 opnToFilm=function(next){opnWalkCry(next)};
 {const _a=opnAbort;opnAbort=function(){FT.on=0;FT.cam=null;OPN.lockMove=0;ftVig(false);try{renderer.domElement.style.filter='';renderer.domElement.getAnimations().forEach(a=>a.cancel())}catch(x){}try{if(FT.mg!=null){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg}}catch(x){}return _a.apply(this,arguments)}}
@@ -17547,6 +17550,20 @@ opnThrow=function(strong,done){const S=SMK.S,L=OPN.light;if(!S||!L){done&&done()
     try{shdShape(S,'claw');S.mt=1}catch(x){}
     OPN.lightFlick=1;L.visible=true;L.scale.setScalar(.2);setTimeout(()=>{OPN.lightFlick=0},1400);done&&done()})};
 try{ksUI()}catch(x){}
+
+/* Grandma's words: the smoke cannot reach her while she listens (no lunge, no bolt in flight, no knock), and she gets a moment after */
+{const _g=opnGrandmaEcho;opnGrandmaEcho=function(){OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.kb=null;OHP.inv=99;OHP.thought=1;
+  try{const S=SMK.S;if(S){const d=V3(S.g.position.x-P.pos.x,0,S.g.position.z-P.pos.z);if(d.length()<4.5){d.normalize();S.g.position.x=P.pos.x+d.x*4.5;S.g.position.z=P.pos.z+d.z*4.5}}}catch(x){}
+  return _g.apply(this,arguments)}}
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(OHP.thought&&!OPN.lockMove){OHP.thought=0;OHP.inv=1.6;OHP.cd=Math.max(OHP.cd,2.4)}return r}}
+
+/* the walk and the cry cannot be skipped (skipping it used to leave her cries and the blur running into the next scene) */
+document.addEventListener('click',e=>{if(CS.noSkip&&e.target&&e.target.closest&&e.target.closest('#skipBtn')){e.stopImmediatePropagation();e.preventDefault()}},true);
+{const st=document.createElement('style');st.textContent='body.csNoSkip #skipBtn{display:none!important}';document.head.appendChild(st)}
+{const _w=opnWalkCry;opnWalkCry=function(){const r=_w.apply(this,arguments);if(CS.active){CS.noSkip=1;document.body.classList.add('csNoSkip')}return r}}
+{const _e=endCutscene;endCutscene=function(){CS.noSkip=0;document.body.classList.remove('csNoSkip');return _e.apply(this,arguments)}}
+/* and whatever happens, the roof scene starts clean: no cry, no blur */
+{const _r=opnRoof;opnRoof=function(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;cv.getAnimations().forEach(a=>a.cancel());cv.style.transition='none';cv.style.filter=''}catch(x){}return _r.apply(this,arguments)}}
 /* ================= on-screen prompts, redesigned =================
    Two kinds: an objective line centred low on screen (no box, a small gold diamond), and an action prompt bottom right
    (a white key cap with a ping, the label in caps). "Label|controls" adds a small second line;
@@ -17680,6 +17697,38 @@ CAST.lance=function(t){const o=orbPos();const full=ispFull();const dir=aimDir(o,
 /* the open-world impact effects still treat it as ice */
 {const _oi=owImpact;owImpact=function(pos,r,color){return _oi.call(this,pos,r,color===0x8fe4ff?0x8fe3ff:color)}}
 try{SPELL_INFO.lance='Ice spike. Full charge throws three. 14% chance to slow for 2 s (33% fully charged). Three hits freeze. Combo: freeze, then fire = Steam Burst.'}catch(x){}
+/* ================= the fireball looks like fire, the ice spike looks like a cut crystal =================
+   Damage, speed, cost and timing are untouched; only the look changes.
+   Fireball (2): no plasma orb and no smooth magic ribbon any more. A small white-hot heart, a big orange glow, real flames
+   licking off it all the way, embers and a little dark smoke behind.
+   Ice spike: bigger, a long faceted crystal with a bright core and two small side shards, a cold glow, a glittering
+   frost trail, and it bursts into ice splinters with a frost ring when it hits. */
+delete SPX_PROJ[0xff7a2e];
+{const _mp=makeProj;makeProj=function(o){const p=_mp.apply(this,arguments);try{if(o&&o.color===0xff7a2e&&p&&p.g){
+    const core=p.g.children.find(c=>c.isMesh);if(core){core.material=new THREE.MeshBasicMaterial({color:0xfff2c8});core.scale.multiplyScalar(.42)}
+    /* a soft round glow, not a star */for(const c of p.g.children)if(c.isSprite)c.scale.multiplyScalar(.3);const fl=glowSprite(0xff7a20,1.5,.55);p.g.add(fl);const fl2=glowSprite(0xfff0c0,.6,.8);p.g.add(fl2);p._fire={fl,fl2,last:p.pos.clone()}}}catch(x){}return p}}
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{for(const p of projs){const F=p._fire;if(!F)continue;
+    const fk=.85+Math.random()*.3;F.fl.scale.setScalar(1.5*fk);F.fl2.scale.setScalar(.8*(.9+Math.random()*.2));
+    /* flames along the path since the last frame, so the trail is continuous */
+    const n=3;for(let i=0;i<n;i++){const q=F.last.clone().lerp(p.pos,i/n);FL.emit(q.add(V3(rand(-.15,.15),rand(-.1,.15),rand(-.15,.15))),{n:3,c0:0xfff0b0,c1:0xff2a00,s0:1.5,s1:.15,life:.4,speed:.9,up:1.4})}
+    if(Math.random()<.5)SP.emit(p.pos.clone(),{n:1,c0:0xffe0a0,c1:0xff5010,speed:1.2,up:1.4,life:.6,s0:.12,s1:.02});
+    if(Math.random()<.25)SM.emit(F.last.clone(),{c0:0x3a2418,c1:0x080404,s0:.35,s1:1.2,life:.8,a:.3,up:.8,speed:.2});
+    F.last.copy(p.pos)}}catch(x){}}}
+/* a bigger, prettier impact for the fireball: a burst of real flame */
+{const _ex=explode;explode=function(pos,r,dmg,color){const R=_ex.apply(this,arguments);try{if(color===0xff7a2e){FL.emit(V3(pos.x,pos.y+.6,pos.z),{n:40,c0:0xfff0b0,c1:0xff2a00,s0:2.4,s1:.25,life:.6,speed:5,up:2.5});
+  SM.emit(V3(pos.x,pos.y+1,pos.z),{c0:0x2a1a12,c1:0x050302,s0:1,s1:3.4,life:1.4,a:.4,up:1.6,speed:1.2})}}catch(x){}return R}}
+
+/* ---------- the ice spike, as a crystal ---------- */
+{const shard=(r,len)=>{/* a faceted crystal: a short back point, a waist, a long front point (six facets, flat shaded) */const g=new THREE.LatheGeometry([[0,-len*.2],[r,-len*.04],[r*.92,len*.1],[0,len*.8]].map(([x,y])=>new THREE.Vector2(x,y)),6);g.rotateX(Math.PI/2);g.computeVertexNormals();g.__shared=true;return g};
+  ispMesh=function(){if(!ISP.geo2){ISP.geo2=shard(.12,1.6);ISP.side=shard(.055,.62);ISP.core2=new THREE.ConeGeometry(.035,1.25,5,1);ISP.core2.rotateX(Math.PI/2);ISP.core2.__shared=true;
+      ISP.mat2=new THREE.MeshStandardMaterial({color:0xc8f2ff,emissive:0x2a7ad8,emissiveIntensity:.55,roughness:.05,metalness:.45,transparent:true,opacity:.9,flatShading:true});ISP.mat2.__shared=true;
+      ISP.cmat2=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});ISP.cmat2.__shared=true}
+    const m=new THREE.Mesh(ISP.geo2,ISP.mat2);const c=new THREE.Mesh(ISP.core2,ISP.cmat2);c.position.z=.15;m.add(c);
+    for(const s of[-1,1]){const sd=new THREE.Mesh(ISP.side,ISP.mat2);sd.position.set(s*.1,0,-.2);sd.rotation.y=s*.32;m.add(sd)}
+    try{m.add(glowSprite(0x8fdcff,1.1,.5))}catch(x){}return m}}
+{const _one=ispOne;ispOne=function(o,dir,t,full){const p=_one.apply(this,arguments);try{if(p){let pos=p.pos;SPX.ribbon(()=>p.pos,{a:0xf0fcff,b:0x4ab0ff,w:.22,n:18,alive:()=>!!p.g.parent});
+    const ot=p.trail;p.trail=q=>{try{ot&&ot(q)}catch(x){}if(Math.random()<.8)SP.emit(q.pos.clone().add(V3(rand(-.12,.12),rand(-.12,.12),rand(-.12,.12))),{n:1,c0:0xffffff,c1:0x9fe6ff,s0:.18,s1:.02,life:.5,speed:.2,grav:2})};
+    const oh=p.onHit;p.onHit=e=>{try{oh&&oh(e)}catch(x){}try{const c=eCenter(e);SP.emit(c,{n:22,c0:0xffffff,c1:0x6ac8ff,speed:6,life:.5,s0:.22,s1:.02,grav:6});SPX.shock(c,0xbff0ff,.3,2.6,.35)}catch(x){}}}}catch(x){}return p}}
 /* ================= Maëlle against the Crown's Maëlle: a void surge, then a fire finisher =================
    1. At the end of her life bar the mirror does not fall at once: a void surge (in game, no cutscene) gives her back 13%.
       You must bring her down a second time.
@@ -17689,8 +17738,13 @@ try{SPELL_INFO.lance='Ice spike. Full charge throws three. 14% chance to slow fo
    4. The fight music keeps going through all of it. */
 const XF2={surge:0,keep:null};
 /* the music: hold the track that was playing when the ending started */
-{const _bw=bmWant;bmWant=function(){const w=_bw.apply(this,arguments);if(w)XF2.last=w;if(!w&&XF2.keep)return XF2.keep;return w}}
-function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCenter(m);const want=Math.round(m.maxhp*(m.hpFloor+.13));
+/* (the old hold went through the generic boss track, which is why another music started when she fell: now the mirror fight's own
+   track is held through the whole ending, then it fades out slowly into London's music) */
+{const _mw=muWant;muWant=function(){if(XF2.keep&&started&&MODE!=='open'){const t=bmTrack('mus_b_mirror');if(t.ok)return 'mus_b_mirror'}return _mw.apply(this,arguments)}}
+{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{if(XF2.rel){const k=(performance.now()-XF2.rel)/7000;const t=BM.tr.mus_b_mirror;if(k>=1||!t)XF2.rel=0;else if(t.playing)t.v=Math.max(t.v,1-k)}}catch(x){}return r}}
+/* in the fight, not at her death: when she is down to her last 1% she surges back to 16%. Time slows a little for a breath,
+   Maëlle keeps control (slowed with everything else), the surge pushes her back */
+function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCenter(m);const want=Math.round(m.maxhp*.16);try{CK3.slow=1.9;CK3.slowK=.42}catch(x){}
   try{x5Banner('VOID SURGE','SHE WILL NOT FALL SO EASILY','#c08aff',1.5)}catch(x){}try{sx('dcharge',.9,null,{rate:.8})}catch(x){}try{sx('cackle',.6,null,{rate:.75})}catch(x){}
   try{m.m.actor.setBase('Spell_Simple_Idle_Loop',.1)}catch(x){}P.shake=Math.max(P.shake,.6);
   /* a black-violet implosion, then the burst that pushes Maëlle back */
@@ -17699,7 +17753,10 @@ function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCen
     for(let i=0;i<3;i++){const a=Math.random()*6.28,r=3-k*2.6;SM.emit(V3(c.x+Math.cos(a)*r,c.y+rand(-.5,1.2),c.z+Math.sin(a)*r),{c0:0x2a0a4a,c1:0x020004,s0:.6,s1:1.8,life:.6,a:.7,speed:-2})}
     if(k>=1){clearInterval(iv);m.hp=want;m.invuln=false;try{m.m.actor.setBase('Idle_Loop',.3)}catch(x){}try{SPX.shock(c,0xa060ff,.5,9,.5)}catch(x){}flash(c,0x9a50ff,18);sx('impact',.7,null,{rate:.7});
       const d=V3(P.pos.x-c.x,0,P.pos.z-c.z);const L=d.length()||1;if(L<7){P.pos.addScaledVector(d,(7-L)/L*.6)}SP.emit(c,{n:140,c0:0xffffff,c1:0x7a30ff,speed:14,life:.8,s0:.6,s1:.04})}},33)}
-{const _xe=xoEnd;xoEnd=function(){const m=XO.mir;if(m&&!XF2.surge&&!CS.active){xf2Surge(m);return}if(!CS.active)XF2.keep=XF2.last||XF2.keep||'boss1';return _xe.apply(this,arguments)}}
+{const _xe=xoEnd;xoEnd=function(){const m=XO.mir;if(m&&!XF2.surge&&!CS.active){xf2Surge(m);return}if(m)XF2.keep=1;return _xe.apply(this,arguments)}}
+/* the surge comes at 1%, while the fight is on (the end only comes on the second fall) */
+{const _st=xmSagaTick;xmSagaTick=function(dt){const r=_st.apply(this,arguments);try{const m=XO.mir;if(m&&!m.dead&&!XF2.surge&&!CS.active&&!m.invuln&&XO.ph>0&&XO.ph<3&&m.hp<=m.maxhp*.01+1)xf2Surge(m)}catch(x){}return r}}
+{const _g=xoMirrorGo;xoMirrorGo=function(){XF2.surge=0;return _g.apply(this,arguments)}}
 /* the finisher */
 xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headOf(p,h);const hand=()=>{let v=null;try{v=V3();W.orb.getWorldPosition(v)}catch(x){v=headOf(P.pos,1.25).addScaledVector(dir,-.55)}return v};
   const mats=()=>{if(S.mats)return S.mats;S.mats=[];if(m&&m.m&&m.m.g)m.m.g.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){const n=o.material.clone();if(n.emissive===undefined)return;n.transparent=true;o.material=n;S.mats.push(n)}});return S.mats};
@@ -17721,14 +17778,15 @@ xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headO
       update:(dt,k)=>{if(k>.97)CS.speed=1;const g=m&&m.m&&m.m.g;const burn=Math.min(1,k/.6);
         if(g&&!S.gone){/* glitch: jitter, squash, colour flicker between red and violet, fading in steps */
           g.position.x=p.x+(Math.random()-.5)*.12*burn;g.position.z=p.z+(Math.random()-.5)*.12*burn;g.scale.set(1+(Math.random()-.5)*.08*burn,1-(Math.random()*.06)*burn,1);
-          const fl=Math.random()<.5;for(const n of mats()){n.emissive.setRGB(fl?1.2*burn:.5*burn,fl?.25*burn:.1*burn,fl?.05:.9*burn);n.emissiveIntensity=1+burn*2.5;n.opacity=Math.max(0,1-Math.pow(Math.max(0,k-.25)/.4,1.5))*(Math.random()<.15*burn?.35:1)}
-          if(Math.random()<.9)SM.emit(body(rand(0,2)).add(V3(rand(-.6,.6),0,rand(-.6,.6))),{c0:0x0c0610,c1:0x000000,s0:.8,s1:3.5,life:1.4,a:.6,speed:1.2,up:1.6});
+          const fl=Math.random()<.5;for(const n of mats()){n.emissive.setRGB(1.3*burn,(fl?.45:.25)*burn,.03*burn);n.emissiveIntensity=1+burn*3;n.opacity=Math.max(0,1-Math.pow(Math.max(0,k-.25)/.4,1.5))*(Math.random()<.15*burn?.35:1)}
+          /* she burns: flames climb her from the feet up, embers and ash rise */const fy=Math.min(2,k*3.2);for(let i=0;i<4;i++)FL.emit(body(rand(0,fy)).add(V3(rand(-.45,.45),0,rand(-.45,.45))),{n:2,c0:0xfff0b0,c1:0xff2a00,s0:.9+burn,s1:.1,life:.55,speed:1.2,up:3.2});
+          if(Math.random()<.7)SM.emit(body(rand(.8,2.2)).add(V3(rand(-.5,.5),0,rand(-.5,.5))),{c0:0x2a1a14,c1:0x050302,s0:.8,s1:3.2,life:1.6,a:.45,speed:1,up:2});
           if(Math.random()<.8)SP.emit(body(rand(0,1.9)).add(V3(rand(-.4,.4),0,rand(-.4,.4))),{n:3,c0:0xffe090,c1:0xff2a00,speed:1.6,up:3,life:.7,s0:.4,s1:.02})}
-        if(k>=.66&&!S.gone){S.gone=1;try{scene.remove(m.m.g)}catch(x){}m.dead=true;XO.mir=null;flash(body(1.2),0xb070ff,26);sx('cageform',.8);P.shake=1;
+        if(k>=.66&&!S.gone){S.gone=1;try{scene.remove(m.m.g)}catch(x){}m.dead=true;XO.mir=null;flash(body(1.2),0xff8030,30);FL.emit(body(1),{n:120,c0:0xfff0b0,c1:0xff2a00,s0:2.6,s1:.3,life:1,speed:6,up:3});SP.emit(body(1),{n:160,c0:0xffffff,c1:0xff7020,speed:9,life:1.4,s0:.3,s1:.02,up:2});sx('cageform',.8);P.shake=1;
           SM.emit(body(1.2),{n:80,c0:0x140a1c,c1:0x000000,s0:2,s1:7,life:2,a:.75,speed:6});const f=xcFig(1);f.g.position.copy(p);f.set('ball');f.cyc=.25;f.g.scale.setScalar(.05);C.setFig(f);S.fig=f;try{f.burst(1.2)}catch(x){}}
         if(S.fig){const q=clamp((k-.66)/.34,0,1),e=1-Math.pow(1-q,3);S.fig.g.scale.setScalar(.05+e*.95);S.fig.g.position.y=p.y+e*.4;S.fig.g.rotation.y+=dt*(4-e*3)}}}]};
 /* once the whole ending is over, the music may stop as it used to */
-{const _ec=endCutscene;endCutscene=function(){const r=_ec.apply(this,arguments);if(XF2.keep&&!CS.active)setTimeout(()=>{if(!CS.active)XF2.keep=null},4000);return r}}
+{const _ec=endCutscene;endCutscene=function(){const r=_ec.apply(this,arguments);if(XF2.keep&&!CS.active&&!XF2.relT)XF2.relT=setTimeout(()=>{XF2.relT=0;if(CS.active)return;XF2.keep=null;XF2.rel=performance.now()},4000);return r}}
 /* ================= camera zoom, in game and in cutscenes =================
    In game: the wheel (or a two-finger pinch, or + / -) zooms from close over the shoulder (2 m) out to a high wide view (30 m),
    in smooth exponential steps, like an MMO camera. In cutscenes: the same controls pull the camera back from what it frames
@@ -17772,6 +17830,30 @@ const NZW3_FS='uniform float uT,uS,uC;uniform vec3 uDeep,uMid,uSky,uL,uLC;varyin
 function nzw3(m){if(!m||m._nzw3||!m.isShaderMaterial)return;m._nzw3=1;m.fragmentShader=NZW3_FS;m.needsUpdate=true}
 try{for(const m of NZW.mats)nzw3(m)}catch(x){}
 {const _nw=nzWaterMat;nzWaterMat=function(){const m=_nw.apply(this,arguments);try{nzw3(m)}catch(x){}return m}}
+/* ================= chapter select: a Prologue (Maëlle at seven), Chapter I starts "Tonight", and clean switches =================
+   - "Prologue · Ten years ago" plays the opening from the black card: the flat, Grandma, the wardrobe, the escape, the film.
+   - "Chapter I · The Masked Fox" now starts at "Tonight", on the roof, straight into the Hakuko chase.
+   - Every chapter switch goes through black at once (no frame of the old scene or of another chapter shows) and clears
+     anything an opening or a finale may have left behind (blur, cries, slow motion, prison walls, child UI, held music). */
+function chapVeil(ms){let v=$('chapVeil');if(!v){v=document.createElement('div');v.id='chapVeil';v.style.cssText='position:fixed;inset:0;z-index:100001;background:#000;pointer-events:none;opacity:0';document.body.appendChild(v)}
+  v.style.transition='none';v.style.opacity='1';clearTimeout(v._h);v._h=setTimeout(()=>{v.style.transition='opacity .6s ease';v.style.opacity='0'},ms||900)}
+function chapClean(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;cv.getAnimations().forEach(a=>a.cancel());cv.style.transition='none';cv.style.filter='';cv.style.transform=''}catch(x){}
+  try{ftVig(false)}catch(x){}try{const k=$('ftKin');if(k){k.getAnimations().forEach(a=>a.cancel());k.style.opacity='0'}}catch(x){}
+  try{OPN.pwShow=0}catch(x){}try{ksShow(false)}catch(x){}try{ohpStop(true);OHP.dead=0;ohpUI().dn.classList.remove('on')}catch(x){}try{x5Hint('')}catch(x){}
+  try{CK3.slow=0}catch(x){}try{FT.on=0;FT.cam=null;OPN.lockMove=0}catch(x){}try{XF2.keep=null;XF2.rel=0}catch(x){}try{const t=$('opnTh');if(t)t.classList.remove('on')}catch(x){}
+  try{if(FT.mg!=null&&AC){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg}}catch(x){}
+  try{CS.noSkip=0;document.body.classList.remove('csNoSkip')}catch(x){}}
+{const _pk=pickChapter;pickChapter=function(id){chapVeil(id==='prologue'||id==='kitsune'?1400:900);chapClean();
+  if(id==='prologue'){OPN.fromRoof=0;return _pk.call(this,'kitsune')}if(id==='kitsune')OPN.fromRoof=1;return _pk.apply(this,arguments)}}
+/* Chapter I from the list: "Tonight" on black, then the roof and the chase */
+{const _r=opnReplay;opnReplay=function(){if(!OPN.fromRoof||MODE==='open'||OPN.on)return _r.apply(this,arguments);OPN.fromRoof=0;
+  opnCSS();const b=$('opnLtr');b.style.transition='none';b.style.opacity='1';document.body.classList.add('opnHide');try{titleCard.classList.remove('show')}catch(x){}
+  after(.35,()=>{for(const e of enemies.slice())removeEnemy(e);OPN.ab=0;OPN.on=1;OPN.freeze=1;OPN.tick=0;OPN.lit=0;OPN.dark=0;try{opnRoom()}catch(x){}try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Tonight</span>','',2.2)}catch(x){}
+    after(2.4,()=>{if(!OPN.ab)opnRoof(()=>{})})})}}
+/* the list: a Prologue card above Chapter I */
+{const _rc=renderChapters;renderChapters=function(){_rc.apply(this,arguments);const list=$('chapList');if(!list||list.querySelector('.chap.pro'))return;
+  const el=document.createElement('button');el.className='chap pro';el.innerHTML='<span class="th" style="background:radial-gradient(circle at 50% 38%,rgba(255,211,138,.35),rgb(58,36,16) 72%);color:#ffd38a"><svg viewBox="0 0 40 40" fill="#ffd38a"><circle cx="20" cy="20" r="6.5"/><g stroke="#ffd38a" stroke-width="2" stroke-linecap="round"><path d="M20 6v5M20 29v5M6 20h5M29 20h5M10 10l3.5 3.5M26.5 26.5L30 30M30 10l-3.5 3.5M13.5 26.5L10 30"/></g></svg><i>0</i></span><span class="tx"><span class="cn">Prologue · Ten years ago</span><b>The Night the Clocks Stopped</b><span class="cd">Maëlle is seven. Her grandmother, the Crown, a light in her hands.</span><span class="cs">Story</span></span>';
+  el.addEventListener('click',()=>pickChapter('prologue'));list.insertBefore(el,list.firstChild)}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 
