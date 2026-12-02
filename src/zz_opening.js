@@ -165,7 +165,7 @@ function opnTick(dt){try{if(OPN.tick&&OPN.R&&!OPN.tickL){if(sxLoop('opnTicks','o
   if(OPN.freeze)for(const e of enemies)if(!e.dead&&!e.def.boss)removeEnemy(e);
   if(OPN.hint)opnHintTick(dt);if(OPN.chase)opnChaseTick(dt)}
 /* while she is seven: walk, look, use. No spells, no jumping, no broom */
-addEventListener('keydown',e=>{if(!OPN.child)return;if(/^(Digit|Numpad)\d$/.test(e.code)||['Space','KeyF','KeyR','KeyQ','KeyG','KeyX','KeyZ','KeyC','KeyV','KeyT','Tab'].includes(e.code)){e.stopImmediatePropagation();e.preventDefault()}},true);
+addEventListener('keydown',e=>{if(!OPN.child)return;if(e.code==='Space'&&OPN.street)return;if(self.KSON&&(e.code==='Digit1'||e.code==='Numpad1'))return;if(/^(Digit|Numpad)\d$/.test(e.code)||['Space','KeyF','KeyR','KeyQ','KeyG','KeyX','KeyZ','KeyC','KeyV','KeyT','Tab'].includes(e.code)){e.stopImmediatePropagation();e.preventDefault()}},true);
 addEventListener('pointerdown',e=>{if(!OPN.child)return;if(e.target===renderer.domElement&&e.button!==2&&e.pointerType==='mouse'){e.stopImmediatePropagation()}},true);
 {const _ue=updateEnemies;updateEnemies=function(dt){if(OPN.freeze&&MODE!=='open')return;if(OPN.chase)spawnT=Math.max(spawnT,1);return _ue.apply(this,arguments)}}
 
@@ -188,16 +188,17 @@ function opnCold(next){opnCSS();const R=opnRoom(),G=opnGran();OPN.on=1;OPN.freez
   const gp=R.L(2.75,0,-.4);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
   const win=R.L(.6,1.6,4),out=d=>R.L(.6,1.7,4+d);
   /* "Ten years ago" on black, like "Tonight", then a quicker glide to the lit window and inside */
-  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',2.4)}catch(x){}
-  after(2.9,()=>{if(OPN.ab)return;playCutscene([
+  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',2.2)}catch(x){}
+  /* compile the flat's shaders while the card is up, so the glide in does not stutter */after(.8,()=>{try{const c=camera.clone();c.position.copy(R.L(.4,1.7,2.4));c.lookAt(R.L(1.4,1.1,-.6));renderer.compile(scene,c)}catch(x){}});
+  after(2.5,()=>{if(OPN.ab)return;playCutscene([
     /* from the river side, the camera drifts to one lit window under the rooftops, and through it */
-    {dur:3.4,fov:46,cut:true,snap:true,cam:k=>{const e=k*k*(3-2*k);return{pos:out(26-e*16).add(V3(-6+e*6,4-e*3.4,0)),look:win}},onStart:()=>{opnBlack(false,1.4);sx('wind',.35)}},
-    {dur:2.4,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
+    {dur:1.7,fov:46,cut:true,snap:true,cam:k=>{const e=k*(2-k);return{pos:out(18-e*8).add(V3(-4+e*4,2.6-e*2,0)),look:win}},onStart:()=>{opnBlack(false,.6);sx('wind',.35)}},
+    {dur:1.4,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
     {who:'Grandma',text:'Maëlle. Come here, little one. I have something for you.',cam:()=>({pos:R.L(2.6,1.55,.9),look:headOf(P.pos,.8)}),onStart:()=>{try{G.fire('Interact',1.4)}catch(x){}}}
   ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})})}
 /* a hint that turns into "E · action" when you are close enough, and fires once */
 function opnHint(label,near,fn){OPN.hint={label,near,fn,t:0,last:''}}
-function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();const txt=ok?(isTouch?'Tap · ':'E · ')+H.label:(H.t<8&&!isTouch?H.label+'|WASD or arrows to move':H.label);
+function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();/* no E: walking there is enough */if(ok&&!H.key){OPN.hint=null;try{x5Hint('')}catch(x){}H.fn();return}const txt=ok?(isTouch?'Tap · ':'E · ')+H.label:(H.t<8&&!isTouch?H.label+'|WASD or arrows to move':H.label);
   if(txt!==H.last||ok!==H.ok){H.last=txt;H.ok=ok;try{x5Hint(txt,ok?()=>{if(OPN.hint!==H)return;OPN.hint=null;x5Hint('');H.fn()}:null)}catch(x){}}
   if(H.t>26){OPN.hint=null;try{x5Hint('')}catch(x){}H.fn()}}
 function lerpV(a,b,k){return a.clone().lerp(b,k)}

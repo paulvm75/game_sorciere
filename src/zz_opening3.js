@@ -10,7 +10,7 @@ function ftBall(from,to,dur,done){const g=new THREE.Group();const core=new THREE
   try{SPX.ribbon(()=>pos,{a:0xfff0c0,b:0xff4a00,w:1.6,n:34,alive:()=>!!g.parent})}catch(x){}
   infernoLight.color.setHex(0xffa040);infernoLight.distance=40;
   addFx(g,dur,(f,k)=>{const e=k*k*(3-2*k);pos=from.clone().lerp(to,e);pos.y+=Math.sin(k*Math.PI)*1.2;g.position.copy(pos);core.material.uniforms&&(core.material.uniforms.uT.value=f.t*3);fl.material.rotation+=.2;
-    infernoLight.position.copy(pos);infernoLight.intensity=7;FL.emit(pos.clone(),{n:10,c0:0xfff0b0,c1:0xff3000,s0:2.2,s1:.3,life:.45,speed:3.5,jitter:.5});SP.emit(pos.clone(),{n:4,c0:0xffffff,c1:0xffa040,speed:2,life:.5,s0:.3,s1:.02})},
+    infernoLight.position.copy(pos);infernoLight.intensity=8;FL.emit(pos.clone(),{n:20,c0:0xfff0b0,c1:0xff2a00,s0:3,s1:.3,life:.55,speed:4,jitter:.7});FL.emit(pos.clone(),{n:6,c0:0xffc060,c1:0x801000,s0:1.6,s1:.2,life:.9,speed:.6,up:1.5});SP.emit(pos.clone(),{n:4,c0:0xffffff,c1:0xffa040,speed:2,life:.5,s0:.3,s1:.02})},
     ()=>{infernoLight.intensity=0;done&&done(to)});return g}
 function SPX_SPH(){if(!FT.sph)FT.sph=new THREE.SphereGeometry(1,32,24);return FT.sph}
 opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(next);return}FT.on=1;S.auto=0;shdShape(S,'crown');OPN.lockMove=1;x5Hint('');
@@ -18,13 +18,15 @@ opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(nex
   /* 1. charge: in game, everything slows, the light swells, the world leans in */
   FT.cam={k:0};ftVig(true);try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
   const t0=performance.now();const hand=()=>headOf(P.pos,.62).addScaledVector(f(),.32);
-  const charge=setInterval(()=>{if(OPN.ab){clearInterval(charge);return}const k=Math.min(1,(performance.now()-t0)/1700);FT.cam.k=k;S.slow=.25;
-    if(L){L.visible=true;L.position.copy(hand());L.scale.setScalar(.55+k*k*2.4)}OPN.orbBoost=1+k*4;
+  FT.ck=0;FT.full=0;FT.rel=0;let lastT=performance.now();const charge=setInterval(()=>{if(OPN.ab){clearInterval(charge);return}/* she focuses only while 1 (or the spell button) is held; let go when it is full to throw */const held=!self.KSP||KSP.held;const now=performance.now(),ddt=Math.min(.25,(now-lastT)/1000);lastT=now;FT.ck=Math.max(0,Math.min(1,FT.ck+(held?ddt/1.5:-ddt/2.2)));const k=FT.ck;if(k>=1&&!FT.full){FT.full=performance.now();try{sx('ofsparkle',.8,null,{rate:1.2})}catch(x){}}
+    P.face=face;yaw=face+Math.PI;try{W.g.rotation.y=face}catch(x){}if(self.KSP)KSP.ring=k;FT.cam.k=k;S.slow=.25;
+    if(L){L.visible=true;L.position.copy(hand());L.scale.setScalar(.5+k*k*1.25)}OPN.orbBoost=1+k*4;
     for(let i=0;i<4;i++){const a=Math.random()*6.28,r=2.4+Math.random()*1.5,p=hand().add(V3(Math.cos(a)*r,rand(-.4,1.6),Math.sin(a)*r));SP.emit(p,{n:1,c0:0xffffff,c1:0xffb050,s0:.18,s1:.02,life:.45,dir:hand().sub(p).multiplyScalar(2.2),dirJ:.1})}
     if(k>.5&&Math.random()<.3)FL.emit(hand(),{n:3,c0:0xfff0c0,c1:0xff6010,s0:.6,s1:.05,life:.3,speed:1.2});
-    if(k>=1){clearInterval(charge);release()}},33);
+    if(k>.25)FL.emit(hand(),{n:2+(k*4|0),c0:0xfff0b0,c1:0xff3a00,s0:.4+k*1.1,s1:.05,life:.35,speed:1.4,up:1.2});
+    if(FT.full&&(!held||performance.now()-FT.full>2500)){clearInterval(charge);if(self.KSP)KSP.ring=0;release()}},33);
   /* 2. release: the fireball */
-  const release=()=>{if(OPN.ab)return;P.heroAnim=null;try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}if(L)L.visible=false;try{sx('olrel',1.1,null,{wet:.3})}catch(x){}try{sx('fireball',.35,null,{rate:.7})}catch(x){}P.shake=.5;
+  const release=()=>{if(OPN.ab)return;FT.rel=1;try{x5Hint('')}catch(x){}P.heroAnim=null;try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}if(L)L.visible=false;try{sx('olrel',1.1,null,{wet:.3})}catch(x){}try{sx('fireball',.35,null,{rate:.7})}catch(x){}P.shake=.5;
     const from=hand(),to=S.g.position.clone().add(V3(0,1.3*S.sc,0));FT.cam.follow=1;
     ftBall(from,to,.62,(p)=>impact(p))};
   /* 3. impact: the shadow breaks apart */
