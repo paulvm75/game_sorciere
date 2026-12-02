@@ -31,3 +31,9 @@ function wandActorFix(e){const g=e.g;if(g.userData.wandV2)return;let stick=null;
   let orb=null;for(const c of w.children){if(c.isMesh&&c!==stick&&c.material&&c.material.isMeshBasicMaterial)orb=c;else if(c.isMesh)c.visible=false}stick.visible=false;
   const nw=wandBuild(h*.17/ws);nw.rotation.z=Math.PI/2;nw.position.x=.03/ws;w.add(nw);if(orb){orb.position.set(-(nw.userData.tipY)+nw.position.x,0,0);orb.scale.multiplyScalar(.3);orb.traverse(o=>{if(o.isSprite)o.visible=false})}}
 {let t=0;const _mt=muTick;muTick=function(dt){_mt(dt);if((t-=dt)>0)return;t=.6;try{for(const e of GS.list)if(e.g!==W.g&&!e.pending&&(e.key==='maelle'||e.key==='kid')&&e.g.parent)wandActorFix(e)}catch(x){}}}
+/* keep the real size right whatever the holder scale does later (the hand fix rescales holders after model swaps):
+   measured in the world, the wand is ~19 cm for the child and ~28 cm for the adult */
+function wandTrueSize(nw,want){if(!nw||!nw.userData||!nw.parent)return;nw.updateMatrixWorld(true);const a=V3(),b=V3();nw.getWorldPosition(a);nw.localToWorld(b.set(0,nw.userData.tipY,0));
+  const L=a.distanceTo(b);if(L<1e-4)return;const k=want/L;if(Math.abs(k-1)>.06){nw.scale.multiplyScalar(k);const w=nw.parent;if(W.orb&&W.orb.parent===w){nw.updateMatrixWorld(true);const t=V3();nw.localToWorld(t.set(0,nw.userData.tipY,0));w.worldToLocal(t);W.orb.position.copy(t)}}}
+{let t=0;const _mt=muTick;muTick=function(dt){_mt(dt);if((t-=dt)>0)return;t=.5;try{const w=W&&W.orb&&W.orb.parent;const nw=w&&w.userData.v2;if(nw)wandTrueSize(nw,w.userData.v2key==='kid'?.19:.28);
+  for(const e of GS.list)if(e.g!==W.g&&e.g.userData.wandV2&&e.g.parent){e.g.traverse(o=>{if(o.userData&&o.userData.crystal&&o.userData.tipY)wandTrueSize(o,.28)})}}catch(x){}}}

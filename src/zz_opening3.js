@@ -82,11 +82,13 @@ const OKIN={fov:0,i:-1,kick:0,cs:null};
   try{const R=OPN.R;if(!R||!CS.active||MODE==='open'||OPN.esc||OPN.street||FT.on||(typeof FILM!=='undefined'&&FILM.on)||P.pos.y<R.fy-2)return;
     if(OKIN.cs!==CS.shots||OKIN.i!==CS.i){OKIN.cs=CS.shots;OKIN.i=CS.i;OKIN.kick=1}OKIN.kick=Math.max(0,OKIN.kick-dt/.5);
     {const cx=camera.position.x-OPN_F.x,cz=camera.position.z-OPN_F.z;if(Math.abs(cx)>R.W||Math.abs(cz)>R.D||camera.position.y>R.fy+R.H||camera.position.y<R.fy){OKIN.kick=0;return}}
-    const d=camera.getWorldDirection(V3());const back=1.25;const p=camera.position.clone().addScaledVector(d,-back);p.y+=.18;
+    const d=camera.getWorldDirection(V3());const back=1.7;const p0=camera.position.clone().addScaledVector(d,-back);p0.y+=.22;const p=p0.clone();
     const lx=p.x-OPN_F.x,lz=p.z-OPN_F.z;p.x=OPN_F.x+clamp(lx,-R.W+.3,R.W-.3);p.z=OPN_F.z+clamp(lz,-R.D+.3,R.D-.3);p.y=clamp(p.y,R.fy+.35,R.fy+R.H-.3);
+    /* what the walls would not let the camera back up, the lens makes up for */
+    const lost=Math.min(back,p0.distanceTo(p));
     const t=performance.now()*.001;p.x+=Math.sin(t*.83)*.035+Math.sin(t*2.7)*.008;p.y+=Math.sin(t*1.31)*.022;p.z+=Math.cos(t*.67)*.035;
     const look=camera.position.clone().addScaledVector(d,4);camera.position.copy(p);camera.lookAt(look);camera.rotateZ(Math.sin(t*.55)*.012);
-    const e=OKIN.kick*OKIN.kick;OKIN.fov=7+e*6;camera.fov+=OKIN.fov;camera.updateProjectionMatrix();
+    const e=OKIN.kick*OKIN.kick;OKIN.fov=Math.min(22,9+lost*8+e*6);camera.fov+=OKIN.fov;camera.updateProjectionMatrix();
     if(OKIN.kick>.98){const cv=renderer.domElement;try{cv.animate([{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(x){}}
   }catch(x){}}}
 {const _ec=endCutscene;endCutscene=function(){if(OKIN.fov){camera.fov-=OKIN.fov;OKIN.fov=0;camera.updateProjectionMatrix()}OKIN.i=-1;OKIN.cs=null;return _ec.apply(this,arguments)}}
