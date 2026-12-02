@@ -16065,7 +16065,7 @@ function opnSetChild(on){OPN.child=on?1:0;try{W.g.scale.setScalar(on?.62:1)}catc
   try{W.g.traverse(o=>{if(o.isMesh&&/hat|brim/i.test(o.name+(o.material&&o.material.name||'')))o.visible=!on})}catch(x){}}
 /* the hat goes on the head of the model you actually see (the swapped GLB), not on the hidden rig's head that sits at her neck */
 function opnGranHat(G){const e=G&&G.g&&G.g.userData.gs;const hb=e&&!e.pending&&e.tb&&(e.tb.Head||e.tb.head||e.tb.mixamorigHead);const v=V3();
-  if(hb){hb.getWorldPosition(v);const top=new THREE.Box3().setFromObject(e.T||G.g).max.y;v.y=Math.max(v.y+.1,Math.min(top-.04,v.y+.24));return v}G.head.getWorldPosition(v);return v.add(V3(0,.16,0))}
+  if(hb){/* the head bone sits at the base of the skull: the hat goes on the crown of the head (HeadTop_End when the rig has it), never down at the neck */let tb=null;(e.T||G.g).traverse(o=>{if(!tb&&o.isBone&&/headtop/i.test(o.name))tb=o});const fy=G.g.position.y;hb.getWorldPosition(v);if(tb){const t=V3();tb.getWorldPosition(t);v.y=Math.max(t.y-.02,v.y+.18)}else v.y+=Math.max(.28,(v.y-fy)*.15);return v}G.head.getWorldPosition(v);return v.add(V3(0,.16,0))}
 /* the smoke takes her: it coils up around her, thickens, and she fades into it instead of blinking out */
 function opnGranSwallow(G,q){q=Math.min(1,Math.max(0,q));if(!G.swl){G.swl={y:G.g.position.y,m:[]};G.g.traverse(o=>{if(!o.isMesh||!o.material)return;const arr=Array.isArray(o.material)?o.material:[o.material];
     const nm=arr.map(m=>{const c=m.clone();c.transparent=true;c.depthWrite=true;G.swl.m.push(c);return c});o.material=Array.isArray(o.material)?nm:nm[0]})}
