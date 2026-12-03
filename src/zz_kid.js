@@ -6,14 +6,17 @@
    - in the street she can jump */
 const KSP={on:0,held:0,fn:null,ring:0,final:0,ui:null};self.KSP=KSP;
 function ksUI(){if(KSP.ui)return KSP.ui;const st=document.createElement('style');st.textContent=`
-#ksBtn{position:fixed;right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:34;width:78px;height:78px;border-radius:50%;border:0;padding:0;cursor:pointer;
-  background:radial-gradient(circle at 50% 45%,#fff6dc 0 14%,#ffc86a 30%,#c4561a 58%,#2a1206 74%);box-shadow:0 0 0 2px rgba(255,214,150,.75),0 0 26px rgba(255,170,80,.55),inset 0 -6px 14px rgba(0,0,0,.5);
-  opacity:0;transform:scale(.6);transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;touch-action:none;-webkit-tap-highlight-color:transparent}
-#ksBtn.on{opacity:1;transform:scale(1);pointer-events:auto}
-#ksBtn.dn{transform:scale(.92);box-shadow:0 0 0 2px #fff3d0,0 0 40px rgba(255,190,90,.9),inset 0 -6px 14px rgba(0,0,0,.5)}
-#ksBtn svg{position:absolute;inset:-7px;width:92px;height:92px;transform:rotate(-90deg);pointer-events:none}
-#ksBtn svg circle{fill:none;stroke:#ffe9b0;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px #ffb040)}
-#ksBtn b{position:absolute;left:-6px;top:-6px;min-width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:800 14px/1 Outfit,system-ui;color:#2a1206;background:#ffe9b0;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+/* the child's one spell, drawn like a slot of the grown-up spell bar (same round gem, coloured ring, key number below);
+   the charge fills it like the bar's cooldown sweep */
+#ksBtn{position:fixed;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:34;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;--c:#ffc86a;
+  display:grid;place-items:center;color:#ffe2a8;background:radial-gradient(circle at 50% 30%,rgba(70,52,120,.92),rgba(14,11,30,.96) 70%);
+  box-shadow:0 0 0 1px rgba(255,236,200,.14),inset 0 0 0 2px color-mix(in srgb,var(--c) 65%,transparent),inset 0 -8px 14px rgba(0,0,0,.45),0 0 16px -7px var(--c),0 6px 14px rgba(0,0,0,.55);
+  opacity:0;transition:opacity .3s,transform .12s;pointer-events:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#ksBtn.on{opacity:1;pointer-events:auto}
+#ksBtn.dn{transform:scale(.93)}
+#ksBtn .gl{width:24px;height:24px;position:relative;z-index:1;filter:drop-shadow(0 0 5px var(--c))}
+#ksBtn .ch{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(255,214,140,.55) calc(var(--p,0)*1turn),transparent 0);z-index:0}
+#ksBtn b{position:absolute;left:50%;transform:translateX(-50%);bottom:-9px;min-width:16px;height:15px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font:600 10px Outfit,system-ui;background:rgba(10,8,22,.94);box-shadow:inset 0 0 0 1px rgba(242,165,65,.45);color:#f2d9a8;z-index:2}
 #ksJump{position:fixed;right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:34;width:54px;height:54px;border-radius:50%;border:0;display:none;
   font:700 10px/1 Outfit,system-ui;letter-spacing:.14em;color:#fff3dc;background:rgba(12,8,18,.62);box-shadow:0 0 0 1px rgba(255,214,150,.5);touch-action:none}
 #ksJump.on{display:block}
@@ -29,12 +32,12 @@ html body #ohp.low .fl{background:linear-gradient(90deg,#8e1d33,#ff3a4a)}
 html body #ohp.hit .fr{animation:ohpHit2 .3s ease-out}
 @keyframes ohpHit2{0%{transform:translateX(-4px)}40%{transform:translateX(3px)}100%{transform:none}}
 html body #ohp{z-index:40}`;document.head.appendChild(st);
-  const b=document.createElement('button');b.id='ksBtn';b.setAttribute('aria-label','Light');b.innerHTML='<svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" pathLength="100" stroke-dasharray="0 100"/></svg>'+(isTouch?'':'<b>1</b>');document.body.appendChild(b);
+  const b=document.createElement('button');b.id='ksBtn';b.setAttribute('aria-label','Light');b.innerHTML='<i class="ch"></i><svg class="gl" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.2"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></g></svg>'+(isTouch?'':'<b>1</b>');document.body.appendChild(b);
   const j=document.createElement('button');j.id='ksJump';j.textContent='JUMP';document.body.appendChild(j);
   const down=e=>{e.preventDefault();e.stopPropagation();ksDown()},up=e=>{e.preventDefault();e.stopPropagation();ksUp()};
   b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',e=>{if(KSP.held)up(e)});
   j.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{jumpHeld=true;doJump()}catch(x){}});j.addEventListener('pointerup',()=>{try{jumpHeld=false}catch(x){}});
-  KSP.ui={b,j,ring:b.querySelector('circle')};return KSP.ui}
+  KSP.ui={b,j};return KSP.ui}
 /* you have to face the Crown to throw: within 50 degrees of where she looks or where the camera looks */
 function ksFacing(){const S=SMK.S;if(!S)return true;const to=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);const df=a=>Math.abs(Math.atan2(Math.sin(a-to),Math.cos(a-to)));
   const cd=V3();camera.getWorldDirection(cd);const ca=Math.atan2(cd.x,cd.z);return df(P.face)<.87||df(ca)<.87}
@@ -61,7 +64,7 @@ addEventListener('keyup',e=>{if(e.code==='Digit1'||e.code==='Numpad1'){if(KSP.he
 
 /* the charge ring, the jump button, the life bar's numbers */
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);try{
-    if(KSP.ui){const k=FT.on?(FT.ck||0):0;KSP.ui.ring.setAttribute('stroke-dasharray',(k*100).toFixed(1)+' 100');KSP.ui.j.classList.toggle('on',!!(isTouch&&OPN.street&&OPN.child&&!CS.active&&!FT.on))}
+    if(KSP.ui){const k=FT.on?(FT.ck||0):0;KSP.ui.b.style.setProperty('--p',k.toFixed(3));KSP.ui.j.classList.toggle('on',!!(isTouch&&OPN.street&&OPN.child&&!CS.active&&!FT.on))}
     if(OHP.ui){const U=OHP.ui;if(!U.hv){U.hv=document.createElement('b');U.hv.className='hv';U.d.querySelector('.fr').appendChild(U.hv)}const t=Math.ceil(OHP.hp)+' / '+OHP.max;if(U.hv.textContent!==t)U.hv.textContent=t;
       /* it stays up for the whole escape, through every cutscene, until she walks away crying */
       if(OHP.show&&!U.d.classList.contains('on'))U.d.classList.add('on')}

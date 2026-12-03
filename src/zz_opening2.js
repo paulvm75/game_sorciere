@@ -284,7 +284,8 @@ const opnMemoryOld=opnMemory;opnMemory=function(next){try{opnEscape(next)}catch(
 /* she can look further in the street */
 
 /* the attic hums with its clock and its fire; preload everything from the menu */
-{const _c=opnCold;opnCold=function(next){OPN.look=1;OPN.d3=0;try{sxLoop('ofatticL','ofattic',.32,{fade:2.5})}catch(x){}fhqPrefetch();return _c.apply(this,arguments)}}
+{const _c=opnCold;opnCold=function(next){OPN.look=1;OPN.d3=0;try{sxLoop('ofatticL','ofattic',.32,{fade:2.5})}catch(x){}/* the film (70 MB) is fetched later, once the flat is loaded and playing, not while the game is still loading */return _c.apply(this,arguments)}}
+{const _g=opnGift;opnGift=function(){setTimeout(()=>{try{fhqPrefetch()}catch(x){}},1500);return _g.apply(this,arguments)}}
 {const _s=opnStop;opnStop=function(next){try{sxStop('ofatticL',2.5)}catch(x){}return _s.apply(this,arguments)}}
 {const _pi=playIntro;playIntro=function(){sfx3Pre();return _pi.apply(this,arguments)}}
 

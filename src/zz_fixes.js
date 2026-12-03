@@ -9,16 +9,17 @@
 
 /* Performance in the flat. Indoors the whole of Paris was still drawn behind the walls (700 to 1400 draw calls, about
    2 million triangles a frame). While the camera is inside Maëlle's building, nothing beyond 45 m is drawn. */
-const IFAR={on:0,far:0};
+const IFAR={on:0,far:0,groups:[],hid:[],t:0};
+/* the city's street furniture is placed by asPlace as never-culled instanced batches (293 lamps alone are 600k triangles);
+   remember those groups as they are made, so hiding them indoors never needs a walk over the whole scene */
+{const _ap=asPlace;asPlace=function(){const G=_ap.apply(this,arguments);try{if(G)IFAR.groups.push(G)}catch(x){}return G}}
+function ifarHide(){for(const G of IFAR.groups)for(const o of G.children)if(o.isInstancedMesh&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}}
 {const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{
     let inside=false;if(OPN.on&&OPN.child&&!OPN.street&&OPN.R){const R=OPN.R,c=camera.position;const inRoom=Math.abs(c.x-OPN_F.x)<R.W+1&&Math.abs(c.z-OPN_F.z)<R.D+1;inside=!CS.active||inRoom}
-    if(inside&&!IFAR.on){IFAR.on=1;IFAR.far=camera.far;camera.far=45;camera.updateProjectionMatrix();
-      /* the city's street furniture is drawn as huge never-culled instanced batches (293 lamps alone are 600k triangles): move them to a layer the camera does not draw while indoors (other code keeps re-showing them, so not via visible) */
-      IFAR.hid=[];scene.traverse(o=>{if(o.isInstancedMesh&&!o.frustumCulled&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}});
-      /* and the moon's shadow map (which redraws the whole city every frame) is useless indoors */IFAR.sh=moonLight.castShadow;moonLight.castShadow=false}
-    else if(!inside&&IFAR.on){IFAR.on=0;camera.far=Math.max(IFAR.far||800,160);camera.updateProjectionMatrix();for(const o of IFAR.hid||[])o.layers.set(0);IFAR.hid=[];if(IFAR.sh)moonLight.castShadow=true}
-    else if(inside){if(camera.far!==45){camera.far=45;camera.updateProjectionMatrix()}
-      /* street furniture streams in after we got indoors: catch it too */IFAR.t=(IFAR.t||0)+dt;if(IFAR.t>1){IFAR.t=0;scene.traverse(o=>{if(o.isInstancedMesh&&!o.frustumCulled&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}})}}}catch(x){}return r}}
+    if(inside&&!IFAR.on){IFAR.on=1;IFAR.far=camera.far;camera.far=45;camera.updateProjectionMatrix();ifarHide();
+      /* the moon's shadow map stops being redrawn indoors (turning castShadow off would recompile every shader: a long freeze) */moonLight.shadow.autoUpdate=false}
+    else if(!inside&&IFAR.on){IFAR.on=0;camera.far=Math.max(IFAR.far||800,160);camera.updateProjectionMatrix();for(const o of IFAR.hid)o.layers.set(0);IFAR.hid=[];moonLight.shadow.autoUpdate=true;moonLight.shadow.needsUpdate=true}
+    else if(inside){if(camera.far!==45){camera.far=45;camera.updateProjectionMatrix()}IFAR.t+=dt;if(IFAR.t>1){IFAR.t=0;ifarHide()}}}catch(x){}return r}}
 
 /* the last throw's charge runs in the frame loop */
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(FT.chargeFn)try{FT.chargeFn()}catch(x){FT.chargeFn=null}return r}}

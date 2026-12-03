@@ -17183,7 +17183,8 @@ const opnMemoryOld=opnMemory;opnMemory=function(next){try{opnEscape(next)}catch(
 /* she can look further in the street */
 
 /* the attic hums with its clock and its fire; preload everything from the menu */
-{const _c=opnCold;opnCold=function(next){OPN.look=1;OPN.d3=0;try{sxLoop('ofatticL','ofattic',.32,{fade:2.5})}catch(x){}fhqPrefetch();return _c.apply(this,arguments)}}
+{const _c=opnCold;opnCold=function(next){OPN.look=1;OPN.d3=0;try{sxLoop('ofatticL','ofattic',.32,{fade:2.5})}catch(x){}/* the film (70 MB) is fetched later, once the flat is loaded and playing, not while the game is still loading */return _c.apply(this,arguments)}}
+{const _g=opnGift;opnGift=function(){setTimeout(()=>{try{fhqPrefetch()}catch(x){}},1500);return _g.apply(this,arguments)}}
 {const _s=opnStop;opnStop=function(next){try{sxStop('ofatticL',2.5)}catch(x){}return _s.apply(this,arguments)}}
 {const _pi=playIntro;playIntro=function(){sfx3Pre();return _pi.apply(this,arguments)}}
 
@@ -17215,7 +17216,7 @@ function SPX_SPH(){if(!FT.sph)FT.sph=new THREE.SphereGeometry(1,32,24);return FT
 opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(next);return}FT.on=1;S.auto=0;shdShape(S,'crown');OPN.lockMove=1;x5Hint('');
   const L=OPN.light;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face));const face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);
   /* 1. charge: in game, everything slows, the light swells, the world leans in */
-  FT.cam={k:0};ftVig(true);try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
+  FT.cam={k:0,free:1};try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
   const t0=performance.now();const hand=()=>headOf(P.pos,.62).addScaledVector(f(),.32);
   FT.ck=0;FT.full=0;FT.rel=0;let lastT=performance.now();/* runs in the frame loop (not a timer), so the light and the camera move in step with the picture */const charge=FT.chargeFn=()=>{if(OPN.ab){FT.chargeFn=null;return}/* she focuses only while 1 (or the spell button) is held; let go when it is full to throw */const held=!self.KSP||KSP.held;const now=performance.now(),ddt=Math.min(.25,(now-lastT)/1000);lastT=now;FT.ck=Math.max(0,Math.min(1,FT.ck+(held?ddt/1.5:-ddt/2.2)));const k=FT.ck;if(k>=1&&!FT.full){FT.full=performance.now();try{sx('ofsparkle',.8,null,{rate:1.2})}catch(x){}}
     /* she settles toward the Crown gently (she is already facing it); the camera is never yanked around */P.face=lerpAngle(P.face,face,.08);if(self.KSP)KSP.ring=k;FT.cam.k=k;S.slow=.25;
@@ -17240,7 +17241,7 @@ opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(nex
       onStart:()=>{},update:(dt,k)=>{if(Math.random()<.8)SM.emit(S.g.position.clone(),{c0:0x0c0814,c1:0x020104,s0:1.2,s1:3,life:1.2,a:.5*(1-k),speed:.6})}}],
     ()=>{if(OPN.ab)return;FT.on=0;opnWalkCry(next)})}};
 /* during the charge and the throw, the camera drifts to her shoulder; she cannot move */
-{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{if(FT.cam&&!CS.active&&SMK.S){const k=FT.cam.k||0,f=V3(Math.sin(P.face),0,Math.cos(P.face)),sd=V3(Math.cos(P.face),0,-Math.sin(P.face));
+{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{if(FT.cam&&!FT.cam.free&&!CS.active&&SMK.S){const k=FT.cam.k||0,f=V3(Math.sin(P.face),0,Math.cos(P.face)),sd=V3(Math.cos(P.face),0,-Math.sin(P.face));
     const want=headOf(P.pos,.95+(1-k)*.4).addScaledVector(f,-1.6-(1-k)*1.6).addScaledVector(sd,.55);camera.position.lerp(want,Math.min(1,dt*3));
     const lk=FT.cam.follow?SMK.S.g.position.clone().add(V3(0,1.2*SMK.S.sc,0)):headOf(P.pos,.7).addScaledVector(f,3).lerp(SMK.S.g.position.clone().add(V3(0,1.2,0)),.6);camera.lookAt(lk);
     const fv=60-k*14;if(Math.abs(camera.fov-fv)>.2){camera.fov=lerp(camera.fov,fv,Math.min(1,dt*4));camera.updateProjectionMatrix()}}}catch(x){}return r}}
@@ -17277,7 +17278,7 @@ function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const S=
         after(.5,()=>{if(ok())ftCry(1,9000)});after(3.6,()=>{if(ok())ftCry(.4,1800,true)});
         try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value*.85,t+3.5);master.gain.linearRampToValueAtTime(0,t+7.2)}catch(x){}
         after(3.4,()=>{if(ok())cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
-      update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}if(k>.86&&!FT.kin){FT.kin=1;ftKinetic()}}}],
+      update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}}}],
   ()=>{if(OPN.ab)return;P.heroAnim=null;OPN.pwShow=0;opnSoftFilm(next)})}
 /* the kinetic beat: a soft rush of light streaks toward the centre */
 function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.id='ftKin';k.style.cssText='position:fixed;inset:-20%;z-index:58;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,200,.0) 0deg,rgba(255,236,200,.16) 1.2deg,rgba(255,236,200,0) 3deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 60%);mask:radial-gradient(circle,transparent 8%,#000 60%)';document.body.appendChild(k)}
@@ -17420,14 +17421,17 @@ opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;x5Hint('');OHP.thou
    - in the street she can jump */
 const KSP={on:0,held:0,fn:null,ring:0,final:0,ui:null};self.KSP=KSP;
 function ksUI(){if(KSP.ui)return KSP.ui;const st=document.createElement('style');st.textContent=`
-#ksBtn{position:fixed;right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:34;width:78px;height:78px;border-radius:50%;border:0;padding:0;cursor:pointer;
-  background:radial-gradient(circle at 50% 45%,#fff6dc 0 14%,#ffc86a 30%,#c4561a 58%,#2a1206 74%);box-shadow:0 0 0 2px rgba(255,214,150,.75),0 0 26px rgba(255,170,80,.55),inset 0 -6px 14px rgba(0,0,0,.5);
-  opacity:0;transform:scale(.6);transition:opacity .35s,transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none;touch-action:none;-webkit-tap-highlight-color:transparent}
-#ksBtn.on{opacity:1;transform:scale(1);pointer-events:auto}
-#ksBtn.dn{transform:scale(.92);box-shadow:0 0 0 2px #fff3d0,0 0 40px rgba(255,190,90,.9),inset 0 -6px 14px rgba(0,0,0,.5)}
-#ksBtn svg{position:absolute;inset:-7px;width:92px;height:92px;transform:rotate(-90deg);pointer-events:none}
-#ksBtn svg circle{fill:none;stroke:#ffe9b0;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px #ffb040)}
-#ksBtn b{position:absolute;left:-6px;top:-6px;min-width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font:800 14px/1 Outfit,system-ui;color:#2a1206;background:#ffe9b0;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+/* the child's one spell, drawn like a slot of the grown-up spell bar (same round gem, coloured ring, key number below);
+   the charge fills it like the bar's cooldown sweep */
+#ksBtn{position:fixed;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:34;width:58px;height:58px;border-radius:50%;border:0;padding:0;cursor:pointer;--c:#ffc86a;
+  display:grid;place-items:center;color:#ffe2a8;background:radial-gradient(circle at 50% 30%,rgba(70,52,120,.92),rgba(14,11,30,.96) 70%);
+  box-shadow:0 0 0 1px rgba(255,236,200,.14),inset 0 0 0 2px color-mix(in srgb,var(--c) 65%,transparent),inset 0 -8px 14px rgba(0,0,0,.45),0 0 16px -7px var(--c),0 6px 14px rgba(0,0,0,.55);
+  opacity:0;transition:opacity .3s,transform .12s;pointer-events:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#ksBtn.on{opacity:1;pointer-events:auto}
+#ksBtn.dn{transform:scale(.93)}
+#ksBtn .gl{width:24px;height:24px;position:relative;z-index:1;filter:drop-shadow(0 0 5px var(--c))}
+#ksBtn .ch{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(255,214,140,.55) calc(var(--p,0)*1turn),transparent 0);z-index:0}
+#ksBtn b{position:absolute;left:50%;transform:translateX(-50%);bottom:-9px;min-width:16px;height:15px;padding:0 4px;border-radius:5px;display:grid;place-items:center;font:600 10px Outfit,system-ui;background:rgba(10,8,22,.94);box-shadow:inset 0 0 0 1px rgba(242,165,65,.45);color:#f2d9a8;z-index:2}
 #ksJump{position:fixed;right:calc(118px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:34;width:54px;height:54px;border-radius:50%;border:0;display:none;
   font:700 10px/1 Outfit,system-ui;letter-spacing:.14em;color:#fff3dc;background:rgba(12,8,18,.62);box-shadow:0 0 0 1px rgba(255,214,150,.5);touch-action:none}
 #ksJump.on{display:block}
@@ -17443,12 +17447,12 @@ html body #ohp.low .fl{background:linear-gradient(90deg,#8e1d33,#ff3a4a)}
 html body #ohp.hit .fr{animation:ohpHit2 .3s ease-out}
 @keyframes ohpHit2{0%{transform:translateX(-4px)}40%{transform:translateX(3px)}100%{transform:none}}
 html body #ohp{z-index:40}`;document.head.appendChild(st);
-  const b=document.createElement('button');b.id='ksBtn';b.setAttribute('aria-label','Light');b.innerHTML='<svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" pathLength="100" stroke-dasharray="0 100"/></svg>'+(isTouch?'':'<b>1</b>');document.body.appendChild(b);
+  const b=document.createElement('button');b.id='ksBtn';b.setAttribute('aria-label','Light');b.innerHTML='<i class="ch"></i><svg class="gl" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.2"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></g></svg>'+(isTouch?'':'<b>1</b>');document.body.appendChild(b);
   const j=document.createElement('button');j.id='ksJump';j.textContent='JUMP';document.body.appendChild(j);
   const down=e=>{e.preventDefault();e.stopPropagation();ksDown()},up=e=>{e.preventDefault();e.stopPropagation();ksUp()};
   b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',e=>{if(KSP.held)up(e)});
   j.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{jumpHeld=true;doJump()}catch(x){}});j.addEventListener('pointerup',()=>{try{jumpHeld=false}catch(x){}});
-  KSP.ui={b,j,ring:b.querySelector('circle')};return KSP.ui}
+  KSP.ui={b,j};return KSP.ui}
 /* you have to face the Crown to throw: within 50 degrees of where she looks or where the camera looks */
 function ksFacing(){const S=SMK.S;if(!S)return true;const to=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);const df=a=>Math.abs(Math.atan2(Math.sin(a-to),Math.cos(a-to)));
   const cd=V3();camera.getWorldDirection(cd);const ca=Math.atan2(cd.x,cd.z);return df(P.face)<.87||df(ca)<.87}
@@ -17475,7 +17479,7 @@ addEventListener('keyup',e=>{if(e.code==='Digit1'||e.code==='Numpad1'){if(KSP.he
 
 /* the charge ring, the jump button, the life bar's numbers */
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);try{
-    if(KSP.ui){const k=FT.on?(FT.ck||0):0;KSP.ui.ring.setAttribute('stroke-dasharray',(k*100).toFixed(1)+' 100');KSP.ui.j.classList.toggle('on',!!(isTouch&&OPN.street&&OPN.child&&!CS.active&&!FT.on))}
+    if(KSP.ui){const k=FT.on?(FT.ck||0):0;KSP.ui.b.style.setProperty('--p',k.toFixed(3));KSP.ui.j.classList.toggle('on',!!(isTouch&&OPN.street&&OPN.child&&!CS.active&&!FT.on))}
     if(OHP.ui){const U=OHP.ui;if(!U.hv){U.hv=document.createElement('b');U.hv.className='hv';U.d.querySelector('.fr').appendChild(U.hv)}const t=Math.ceil(OHP.hp)+' / '+OHP.max;if(U.hv.textContent!==t)U.hv.textContent=t;
       /* it stays up for the whole escape, through every cutscene, until she walks away crying */
       if(OHP.show&&!U.d.classList.contains('on'))U.d.classList.add('on')}
@@ -17786,7 +17790,7 @@ function zmHint(){if(ZM.hint)return;ZM.hint=1;let h=$('zmHint');if(!h){h=documen
    - With a mouse, clicking in a cutscene no longer advances it: click and drag turns the camera around what the shot looks at
      (to change the point of view). Enter or Space moves to the next line; Escape or the Skip button skips the scene.
      On touch screens a short tap still moves on, and a drag turns the camera.
-   - In Grandma's flat, cutscene shots open up to show the people full body: the camera keeps at least 3.4 m from what it looks
+   - In Grandma's flat, dialogue shots open up to show the people full body: the camera keeps at least 3.4 m from what it looks
      at (never through a wall, never inside Grandma or the child), and if the room is too small for that, the lens widens. */
 const CINE={yaw:0,pitch:0,drag:null,shot:-1};
 {const dh=$('dlgHint');if(dh&&!isTouch)dh.textContent='Enter to continue · drag to look around'}
@@ -17806,7 +17810,7 @@ function cineInBody(p){const near=(q,r)=>q&&Math.hypot(p.x-q.x,p.z-q.z)<r;try{if
     if(CS.i!==CINE.shot){CINE.shot=CS.i;CINE.yaw=0;CINE.pitch=0}
     const L=CS.look,c=camera.position;let fovWant=camera.fov;
     /* Grandma's flat: full body framing */
-    const R=OPN.R;if(R&&OPN.on&&!OPN.street&&Math.abs(c.x-OPN_F.x)<R.W&&Math.abs(c.z-OPN_F.z)<R.D){const d=c.distanceTo(L);
+    const R=OPN.R,sh=CS.shots[CS.i];if(R&&OPN.on&&!OPN.street&&sh&&sh.who&&Math.abs(c.x-OPN_F.x)<R.W&&Math.abs(c.z-OPN_F.z)<R.D){/* dialogue shots only: camera moves (the glide in through the window) are left alone */const d=c.distanceTo(L);
       if(d<3.4&&d>.05){let best=null;for(const want of[3.4,3.0,2.6]){if(want<=d)break;const q=cineFlatClamp(L.clone().add(c.clone().sub(L).multiplyScalar(want/d)));if(!cineInBody(q)){best=q;break}}
         if(best){c.copy(best);camera.lookAt(L)}}
       const d2=c.distanceTo(L);const need=2*Math.atan(1.9/Math.max(.5,d2))*180/Math.PI;fovWant=Math.min(72,Math.max(camera.fov,need))}
@@ -17868,16 +17872,17 @@ function chapClean(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;
 
 /* Performance in the flat. Indoors the whole of Paris was still drawn behind the walls (700 to 1400 draw calls, about
    2 million triangles a frame). While the camera is inside Maëlle's building, nothing beyond 45 m is drawn. */
-const IFAR={on:0,far:0};
+const IFAR={on:0,far:0,groups:[],hid:[],t:0};
+/* the city's street furniture is placed by asPlace as never-culled instanced batches (293 lamps alone are 600k triangles);
+   remember those groups as they are made, so hiding them indoors never needs a walk over the whole scene */
+{const _ap=asPlace;asPlace=function(){const G=_ap.apply(this,arguments);try{if(G)IFAR.groups.push(G)}catch(x){}return G}}
+function ifarHide(){for(const G of IFAR.groups)for(const o of G.children)if(o.isInstancedMesh&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}}
 {const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{
     let inside=false;if(OPN.on&&OPN.child&&!OPN.street&&OPN.R){const R=OPN.R,c=camera.position;const inRoom=Math.abs(c.x-OPN_F.x)<R.W+1&&Math.abs(c.z-OPN_F.z)<R.D+1;inside=!CS.active||inRoom}
-    if(inside&&!IFAR.on){IFAR.on=1;IFAR.far=camera.far;camera.far=45;camera.updateProjectionMatrix();
-      /* the city's street furniture is drawn as huge never-culled instanced batches (293 lamps alone are 600k triangles): move them to a layer the camera does not draw while indoors (other code keeps re-showing them, so not via visible) */
-      IFAR.hid=[];scene.traverse(o=>{if(o.isInstancedMesh&&!o.frustumCulled&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}});
-      /* and the moon's shadow map (which redraws the whole city every frame) is useless indoors */IFAR.sh=moonLight.castShadow;moonLight.castShadow=false}
-    else if(!inside&&IFAR.on){IFAR.on=0;camera.far=Math.max(IFAR.far||800,160);camera.updateProjectionMatrix();for(const o of IFAR.hid||[])o.layers.set(0);IFAR.hid=[];if(IFAR.sh)moonLight.castShadow=true}
-    else if(inside){if(camera.far!==45){camera.far=45;camera.updateProjectionMatrix()}
-      /* street furniture streams in after we got indoors: catch it too */IFAR.t=(IFAR.t||0)+dt;if(IFAR.t>1){IFAR.t=0;scene.traverse(o=>{if(o.isInstancedMesh&&!o.frustumCulled&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}})}}}catch(x){}return r}}
+    if(inside&&!IFAR.on){IFAR.on=1;IFAR.far=camera.far;camera.far=45;camera.updateProjectionMatrix();ifarHide();
+      /* the moon's shadow map stops being redrawn indoors (turning castShadow off would recompile every shader: a long freeze) */moonLight.shadow.autoUpdate=false}
+    else if(!inside&&IFAR.on){IFAR.on=0;camera.far=Math.max(IFAR.far||800,160);camera.updateProjectionMatrix();for(const o of IFAR.hid)o.layers.set(0);IFAR.hid=[];moonLight.shadow.autoUpdate=true;moonLight.shadow.needsUpdate=true}
+    else if(inside){if(camera.far!==45){camera.far=45;camera.updateProjectionMatrix()}IFAR.t+=dt;if(IFAR.t>1){IFAR.t=0;ifarHide()}}}catch(x){}return r}}
 
 /* the last throw's charge runs in the frame loop */
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(FT.chargeFn)try{FT.chargeFn()}catch(x){FT.chargeFn=null}return r}}

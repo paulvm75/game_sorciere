@@ -2,7 +2,7 @@
    - With a mouse, clicking in a cutscene no longer advances it: click and drag turns the camera around what the shot looks at
      (to change the point of view). Enter or Space moves to the next line; Escape or the Skip button skips the scene.
      On touch screens a short tap still moves on, and a drag turns the camera.
-   - In Grandma's flat, cutscene shots open up to show the people full body: the camera keeps at least 3.4 m from what it looks
+   - In Grandma's flat, dialogue shots open up to show the people full body: the camera keeps at least 3.4 m from what it looks
      at (never through a wall, never inside Grandma or the child), and if the room is too small for that, the lens widens. */
 const CINE={yaw:0,pitch:0,drag:null,shot:-1};
 {const dh=$('dlgHint');if(dh&&!isTouch)dh.textContent='Enter to continue · drag to look around'}
@@ -22,7 +22,7 @@ function cineInBody(p){const near=(q,r)=>q&&Math.hypot(p.x-q.x,p.z-q.z)<r;try{if
     if(CS.i!==CINE.shot){CINE.shot=CS.i;CINE.yaw=0;CINE.pitch=0}
     const L=CS.look,c=camera.position;let fovWant=camera.fov;
     /* Grandma's flat: full body framing */
-    const R=OPN.R;if(R&&OPN.on&&!OPN.street&&Math.abs(c.x-OPN_F.x)<R.W&&Math.abs(c.z-OPN_F.z)<R.D){const d=c.distanceTo(L);
+    const R=OPN.R,sh=CS.shots[CS.i];if(R&&OPN.on&&!OPN.street&&sh&&sh.who&&Math.abs(c.x-OPN_F.x)<R.W&&Math.abs(c.z-OPN_F.z)<R.D){/* dialogue shots only: camera moves (the glide in through the window) are left alone */const d=c.distanceTo(L);
       if(d<3.4&&d>.05){let best=null;for(const want of[3.4,3.0,2.6]){if(want<=d)break;const q=cineFlatClamp(L.clone().add(c.clone().sub(L).multiplyScalar(want/d)));if(!cineInBody(q)){best=q;break}}
         if(best){c.copy(best);camera.lookAt(L)}}
       const d2=c.distanceTo(L);const need=2*Math.atan(1.9/Math.max(.5,d2))*180/Math.PI;fovWant=Math.min(72,Math.max(camera.fov,need))}

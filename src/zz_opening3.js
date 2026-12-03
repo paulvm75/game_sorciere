@@ -16,7 +16,7 @@ function SPX_SPH(){if(!FT.sph)FT.sph=new THREE.SphereGeometry(1,32,24);return FT
 opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(next);return}FT.on=1;S.auto=0;shdShape(S,'crown');OPN.lockMove=1;x5Hint('');
   const L=OPN.light;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face));const face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);
   /* 1. charge: in game, everything slows, the light swells, the world leans in */
-  FT.cam={k:0};ftVig(true);try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
+  FT.cam={k:0,free:1};try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
   const t0=performance.now();const hand=()=>headOf(P.pos,.62).addScaledVector(f(),.32);
   FT.ck=0;FT.full=0;FT.rel=0;let lastT=performance.now();/* runs in the frame loop (not a timer), so the light and the camera move in step with the picture */const charge=FT.chargeFn=()=>{if(OPN.ab){FT.chargeFn=null;return}/* she focuses only while 1 (or the spell button) is held; let go when it is full to throw */const held=!self.KSP||KSP.held;const now=performance.now(),ddt=Math.min(.25,(now-lastT)/1000);lastT=now;FT.ck=Math.max(0,Math.min(1,FT.ck+(held?ddt/1.5:-ddt/2.2)));const k=FT.ck;if(k>=1&&!FT.full){FT.full=performance.now();try{sx('ofsparkle',.8,null,{rate:1.2})}catch(x){}}
     /* she settles toward the Crown gently (she is already facing it); the camera is never yanked around */P.face=lerpAngle(P.face,face,.08);if(self.KSP)KSP.ring=k;FT.cam.k=k;S.slow=.25;
@@ -41,7 +41,7 @@ opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(nex
       onStart:()=>{},update:(dt,k)=>{if(Math.random()<.8)SM.emit(S.g.position.clone(),{c0:0x0c0814,c1:0x020104,s0:1.2,s1:3,life:1.2,a:.5*(1-k),speed:.6})}}],
     ()=>{if(OPN.ab)return;FT.on=0;opnWalkCry(next)})}};
 /* during the charge and the throw, the camera drifts to her shoulder; she cannot move */
-{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{if(FT.cam&&!CS.active&&SMK.S){const k=FT.cam.k||0,f=V3(Math.sin(P.face),0,Math.cos(P.face)),sd=V3(Math.cos(P.face),0,-Math.sin(P.face));
+{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{if(FT.cam&&!FT.cam.free&&!CS.active&&SMK.S){const k=FT.cam.k||0,f=V3(Math.sin(P.face),0,Math.cos(P.face)),sd=V3(Math.cos(P.face),0,-Math.sin(P.face));
     const want=headOf(P.pos,.95+(1-k)*.4).addScaledVector(f,-1.6-(1-k)*1.6).addScaledVector(sd,.55);camera.position.lerp(want,Math.min(1,dt*3));
     const lk=FT.cam.follow?SMK.S.g.position.clone().add(V3(0,1.2*SMK.S.sc,0)):headOf(P.pos,.7).addScaledVector(f,3).lerp(SMK.S.g.position.clone().add(V3(0,1.2,0)),.6);camera.lookAt(lk);
     const fv=60-k*14;if(Math.abs(camera.fov-fv)>.2){camera.fov=lerp(camera.fov,fv,Math.min(1,dt*4));camera.updateProjectionMatrix()}}}catch(x){}return r}}
@@ -78,7 +78,7 @@ function opnWalkCry(next){if(OPN.ab)return;const cv=renderer.domElement;const S=
         after(.5,()=>{if(ok())ftCry(1,9000)});after(3.6,()=>{if(ok())ftCry(.4,1800,true)});
         try{const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(master.gain.value*.85,t+3.5);master.gain.linearRampToValueAtTime(0,t+7.2)}catch(x){}
         after(3.4,()=>{if(ok())cv.style.filter='blur(14px) brightness(1.2) saturate(.6)'})},
-      update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}if(k>.86&&!FT.kin){FT.kin=1;ftKinetic()}}}],
+      update:(dt,k)=>{/* small sobs */try{W.g.position.y=P.pos.y+Math.max(0,Math.sin(performance.now()*.011))*.025}catch(x){}}}],
   ()=>{if(OPN.ab)return;P.heroAnim=null;OPN.pwShow=0;opnSoftFilm(next)})}
 /* the kinetic beat: a soft rush of light streaks toward the centre */
 function ftKinetic(){let k=$('ftKin');if(!k){k=document.createElement('div');k.id='ftKin';k.style.cssText='position:fixed;inset:-20%;z-index:58;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,236,200,.0) 0deg,rgba(255,236,200,.16) 1.2deg,rgba(255,236,200,0) 3deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 60%);mask:radial-gradient(circle,transparent 8%,#000 60%)';document.body.appendChild(k)}
