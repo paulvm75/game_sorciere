@@ -3,8 +3,8 @@
    - "Chapter I · The Masked Fox" now starts at "Tonight", on the roof, straight into the Hakuko chase.
    - Every chapter switch goes through black at once (no frame of the old scene or of another chapter shows) and clears
      anything an opening or a finale may have left behind (blur, cries, slow motion, prison walls, child UI, held music). */
-function chapVeil(ms){let v=$('chapVeil');if(!v){v=document.createElement('div');v.id='chapVeil';v.style.cssText='position:fixed;inset:0;z-index:100001;background:#000;pointer-events:none;opacity:0';document.body.appendChild(v)}
-  v.style.transition='none';v.style.opacity='1';clearTimeout(v._h);v._h=setTimeout(()=>{v.style.transition='opacity .6s ease';v.style.opacity='0'},ms||900)}
+/* every chapter switch goes through the themed loading screen (logo, moving bar), never a raw frame of the old scene */
+function chapVeil(ms){try{const d=ldUI();d.style.transition='none';d.classList.add('on');ldShow();clearTimeout(LD.ch);LD.ch=setTimeout(()=>{d.style.transition='';if(!LD.wait)ldHide()},(ms||900)+600)}catch(x){}}
 function chapClean(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;cv.getAnimations().forEach(a=>a.cancel());cv.style.transition='none';cv.style.filter='';cv.style.transform=''}catch(x){}
   try{ftVig(false)}catch(x){}try{const k=$('ftKin');if(k){k.getAnimations().forEach(a=>a.cancel());k.style.opacity='0'}}catch(x){}
   try{OPN.pwShow=0}catch(x){}try{ksShow(false)}catch(x){}try{ohpStop(true);OHP.dead=0;ohpUI().dn.classList.remove('on')}catch(x){}try{x5Hint('')}catch(x){}

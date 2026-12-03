@@ -17855,8 +17855,8 @@ try{for(const m of NZW.mats)nzw3(m)}catch(x){}
    - "Chapter I · The Masked Fox" now starts at "Tonight", on the roof, straight into the Hakuko chase.
    - Every chapter switch goes through black at once (no frame of the old scene or of another chapter shows) and clears
      anything an opening or a finale may have left behind (blur, cries, slow motion, prison walls, child UI, held music). */
-function chapVeil(ms){let v=$('chapVeil');if(!v){v=document.createElement('div');v.id='chapVeil';v.style.cssText='position:fixed;inset:0;z-index:100001;background:#000;pointer-events:none;opacity:0';document.body.appendChild(v)}
-  v.style.transition='none';v.style.opacity='1';clearTimeout(v._h);v._h=setTimeout(()=>{v.style.transition='opacity .6s ease';v.style.opacity='0'},ms||900)}
+/* every chapter switch goes through the themed loading screen (logo, moving bar), never a raw frame of the old scene */
+function chapVeil(ms){try{const d=ldUI();d.style.transition='none';d.classList.add('on');ldShow();clearTimeout(LD.ch);LD.ch=setTimeout(()=>{d.style.transition='';if(!LD.wait)ldHide()},(ms||900)+600)}catch(x){}}
 function chapClean(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;cv.getAnimations().forEach(a=>a.cancel());cv.style.transition='none';cv.style.filter='';cv.style.transform=''}catch(x){}
   try{ftVig(false)}catch(x){}try{const k=$('ftKin');if(k){k.getAnimations().forEach(a=>a.cancel());k.style.opacity='0'}}catch(x){}
   try{OPN.pwShow=0}catch(x){}try{ksShow(false)}catch(x){}try{ohpStop(true);OHP.dead=0;ohpUI().dn.classList.remove('on')}catch(x){}try{x5Hint('')}catch(x){}
@@ -17921,6 +17921,61 @@ function flatInstancify(R){if(!R||R.inst)return;R.inst=1;R.g.updateMatrixWorld(t
    replaying "The Smoke of Portobello" from the chapter list showed an empty armchair. Whenever a chapter is applied, he is
    shown again (seated) as long as the story is before his death. */
 {const _ac=applyChapter;applyChapter=function(){const r=_ac.apply(this,arguments);try{if(typeof NH!=='undefined'&&NH.alf){const alive=CH2.st<16;NH.alf.g.visible=alive;if(alive)nhSeatAlf()}}catch(x){}return r}}
+/* ================= the film, played as ONE video =================
+   Why it froze: the film was six separate videos plus a separate soundtrack, kept in sync by code. On a laptop, every
+   switch between parts, every drift between picture and sound (corrected by jumping the video), and the animated 18 px blur
+   on a 1080p video during its fade-in, each made the picture stall. And the whole 3D game kept rendering behind it.
+   Now: one MP4 with its sound inside (assets/film_full.mp4), downloaded in full behind the loading screen, played by a single
+   <video> (no sync code at all), a plain fade in and out, and the 3D scene is not drawn at all while the film covers it.
+   If the single file cannot be fetched (the Claude artifact, which caps file size), the old six-part player is used. */
+const FONE={src:'assets/film_full.mp4?v=161',url:null,failed:0,got:0,size:0,busy:0};
+const _fhqPrefetchParts=fhqPrefetch;
+fhqPrefetch=function(){if(FONE.busy||FONE.url)return;FONE.busy=1;
+  fetch(FONE.src).then(async r=>{if(!r.ok)throw 0;FONE.size=+r.headers.get('content-length')||47e6;const rd=r.body.getReader();const parts=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);FONE.got+=value.length}FONE.url=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))})
+  .catch(()=>{FONE.failed=1;try{_fhqPrefetchParts()}catch(x){}})};
+fhqProgress=function(){if(FONE.url)return 1;if(FONE.failed){try{let a=0,b=0;for(const s of FHQ.list||[]){const z=FHQ.size[s]||12e6;b+=z;a+=FILM.pre[s]&&FILM.pre[s].url?z:Math.min(z,FHQ.got[s]||0)}return b?a/b:0}catch(x){return 0}}return FONE.size?FONE.got/FONE.size:0};
+fhqReady=function(){if(FONE.url)return true;if(!FONE.failed)return false;return !!FHQ.list&&FHQ.list.every(s=>FILM.pre[s]&&(FILM.pre[s].url||FILM.pre[s].failed))};
+
+/* nothing 3D is drawn while the film fully covers the screen */
+{const _r=renderer.render.bind(renderer);renderer.render=function(){if(FILM.on&&FILM.opaque)return;return _r.apply(null,arguments)}}
+
+function playFilmOne(done,opt){const SUBS=opt.subs||FHQ.subs||FILM.subs||[];if(FILM.on){done&&done();return}FILM.on=true;FILM.opaque=false;
+  const wasP=paused;paused=true;try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}
+  const white=!!opt.white,soft=!!opt.soft;
+  const o=document.createElement('div');o.id='filmO';FILM.el=o;o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:hidden;background:#000;opacity:0;transition:opacity '+(soft?'2.2s ease-in-out':white||opt.instant?'0s':'.6s')+';';
+  o.innerHTML='<video playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000"></video>'+
+    '<div id="filmW" style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#ffffff 0%,#fff3d6 45%,#ffd99a 100%);opacity:'+(white?1:0)+';transition:opacity 2.6s cubic-bezier(.3,.1,.2,1)"></div>'+
+    '<div id="filmS" style="position:absolute;z-index:4;left:6%;right:6%;bottom:7%;text-align:center;font:600 clamp(16px,2.3vw,30px)/1.35 Outfit,system-ui,sans-serif;color:#fff4e6;text-shadow:0 0 6px #000,0 2px 10px rgba(0,0,0,.95),0 0 22px rgba(20,8,16,.8);white-space:pre-line;opacity:0;transition:opacity .15s;pointer-events:none"></div>'+
+    '<button id="filmSkip" style="position:absolute;right:22px;top:18px;font:700 14px/1 Outfit,system-ui,sans-serif;letter-spacing:.08em;color:#f3d79a;background:rgba(10,6,14,.55);border:1px solid rgba(243,215,154,.45);border-radius:999px;padding:10px 16px;cursor:pointer;opacity:.75;z-index:5">SKIP ›</button>'+
+    '<button id="filmTap" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;font:700 18px/1 Outfit,system-ui,sans-serif;color:#1a0f06;background:#f3c463;border:0;border-radius:999px;padding:16px 26px;cursor:pointer">▶ Play</button>';
+  document.body.appendChild(o);if(opt.noSkip)o.querySelector('#filmSkip').style.display='none';
+  const v=o.querySelector('video'),sub=o.querySelector('#filmS'),tap=o.querySelector('#filmTap'),wh=o.querySelector('#filmW');
+  const from=opt.from||0,to=Math.min(opt.to||FHQ.T,FHQ.T);const cues=(opt.cues||[]).slice().sort((a,b)=>a[0]-b[0]);
+  let ci=0,ended=false,started=false,raf=0,curSub=-1,nearDone=false,shown=false;
+  v.src=FONE.url;v.volume=soft?0:1;
+  const reveal=()=>{if(shown)return;shown=true;o.style.opacity='1';if(white)wh.style.opacity='0';
+    setTimeout(()=>{if(!ended)FILM.opaque=true},soft?2300:700);
+    if(soft){const t0=performance.now();const vi=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/3000);v.volume=k*k;if(k>=1||ended)clearInterval(vi)},50)}
+    try{opt.onFirst&&opt.onFirst()}catch(x){}};
+  const go=()=>{if(started||ended)return;started=true;try{if(from)v.currentTime=from}catch(e){}
+    const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{tap.style.display='block'})});
+    try{if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>reveal())}catch(e){}v.addEventListener('playing',()=>setTimeout(reveal,30),{once:true});setTimeout(reveal,1500)};
+  tap.addEventListener('click',()=>{tap.style.display='none';v.muted=false;v.play().catch(()=>{})});
+  if(v.readyState>=3)go();else{v.addEventListener('canplaythrough',go,{once:true});v.addEventListener('canplay',()=>setTimeout(go,200),{once:true});setTimeout(go,3000)}
+  const tick=()=>{if(ended)return;const t=v.currentTime;
+    if(started&&(t>=to-.03||v.ended)){finish();return}
+    while(ci<cues.length&&t>=cues[ci][0]){try{cues[ci][1]()}catch(x){}ci++}
+    if(opt.nearEnd&&!nearDone&&t>=to-opt.nearEnd[0]){nearDone=true;try{opt.nearEnd[1]()}catch(x){}}
+    let k=-1;for(let i=0;i<SUBS.length;i++){const s=SUBS[i];if(t>=s[0]&&t<s[1]){k=i;break}}
+    if(k!==curSub){curSub=k;if(k<0)sub.style.opacity='0';else{sub.textContent=SUBS[k][2];sub.style.opacity='1'}}raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);
+  const finish=()=>{if(ended)return;ended=true;cancelAnimationFrame(raf);removeEventListener('keydown',key,true);FILM.opaque=false;
+    o.style.transition='opacity 1.1s ease';o.style.opacity='0';const v0=v.volume,t0=performance.now();const fi=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/1000);v.volume=v0*(1-k);if(k>=1)clearInterval(fi)},40);
+    setTimeout(()=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}o.remove();FILM.el=null;FILM.on=false;paused=wasP;try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}done&&done()},1150)};
+  const key=e=>{e.stopImmediatePropagation();e.preventDefault();if(!opt.noSkip&&!e.repeat&&(e.code==='Escape'||e.code==='Space'||e.code==='Enter'))finish()};addEventListener('keydown',key,true);
+  o.querySelector('#filmSkip').addEventListener('click',finish)}
+{const _pf=playFilmHQ;playFilmHQ=function(done,opt){if(FONE.url&&!(opt&&opt.src))return playFilmOne(done,opt||{});return _pf.apply(this,arguments)}}
 /* ================= a real loading screen instead of a black screen =================
    When the story starts and the flat is not ready yet (furniture, characters, textures still downloading - mostly on a first
    visit to the GitHub site), a quiet loading screen shows instead of black: the title, a soft moving bar, a line of lore.
@@ -17945,10 +18000,10 @@ function ldPrewarm(){try{const R=OPN.R;const seen=new Set();scene.traverse(o=>{c
   for(const [p,l] of [[R.L(.4,1.7,2.4),R.L(1.4,1.1,-.6)],[R.L(-3.4,4.3,22),R.L(.6,1.6,4)],[R.L(2.6,1.55,.9),R.L(-1.2,1,2.4)]]){const c=camera.clone();c.position.copy(p);c.lookAt(l);c.updateMatrixWorld();renderer.compile(scene,c);renderer.render(scene,c)}}catch(x){console.warn('prewarm',x)}}
 function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
 {const _c=opnCold;opnCold=function(next){const self=this;if(MODE==='open')return _c.apply(self,arguments);if(ldReady()){ldPrewarm();return _c.apply(self,arguments)}
-  try{opnCSS();opnBlack(true,0)}catch(x){}ldShow();try{opnRoom();opnGran()}catch(x){}const t0=performance.now();
+  try{opnCSS();opnBlack(true,0)}catch(x){}LD.wait=1;ldShow();try{opnRoom();opnGran()}catch(x){}const t0=performance.now();
   const poll=()=>{if(ldReady()||performance.now()-t0>40000){/* behind the loading screen: compile every shader and upload every texture of the flat and of the
       view from the river (the first shot), so nothing stalls once the picture is up */ldPrewarm();
-      setTimeout(()=>{_c.call(self,next);setTimeout(ldHide,250)},120);return}setTimeout(poll,250)};poll()}}
+      setTimeout(()=>{_c.call(self,next);setTimeout(()=>{LD.wait=0;ldHide()},250)},120);return}setTimeout(poll,250)};poll()}}
 
 /* ---------- the film: fetched in full before it plays, behind the same themed loading screen, with real progress ----------
    (playing it while it was still streaming from the server is what made it freeze between its parts) */
@@ -17960,9 +18015,9 @@ function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const lis
 function fhqProgress(){if(!FHQ.list)return 0;let a=0,b=0;for(const s of FHQ.list){const z=FHQ.size[s]||12e6;b+=z;a+=FILM.pre&&FILM.pre[s]&&FILM.pre[s].url?z:Math.min(z,FHQ.got[s]||0)}return b?a/b:0}
 function fhqReady(){return !!FHQ.list&&FHQ.list.every(s=>FILM.pre[s]&&(FILM.pre[s].url||FILM.pre[s].failed))}
 {const _pf=playFilmHQ;playFilmHQ=function(done,opt){const self=this,args=arguments;if(opt&&opt.src)return _pf.apply(self,args);fhqPrefetch();if(fhqReady())return _pf.apply(self,args);
-  const d=ldUI();const tip=d.querySelector('.tip'),lb=d.querySelector('.lb');ldShow();clearInterval(LD.iv);tip.textContent='Remembering...';const t0=performance.now();
+  const d=ldUI();const tip=d.querySelector('.tip'),lb=d.querySelector('.lb');ldShow();clearInterval(LD.iv);tip.textContent='Remembering...';LD.wait=1;const t0=performance.now();
   const iv=setInterval(()=>{const k=fhqProgress();lb.textContent='LOADING · '+Math.round(k*100)+'%';
-    if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{ldHide();lb.textContent='LOADING'},400)}},250)}}
+    if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{LD.wait=0;ldHide();lb.textContent='LOADING'},400)}},250)}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 
