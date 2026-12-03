@@ -188,14 +188,16 @@ function opnCold(next){opnCSS();const R=opnRoom(),G=opnGran();OPN.on=1;OPN.freez
   const gp=R.L(2.75,0,-.4);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
   const win=R.L(.6,1.6,4),out=d=>R.L(.6,1.7,4+d);
   /* "Ten years ago" on black, like "Tonight", then a quicker glide to the lit window and inside */
-  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',2.2)}catch(x){}
-  /* compile the flat's shaders while the card is up, so the glide in does not stutter */after(.8,()=>{try{const c=camera.clone();c.position.copy(R.L(.4,1.7,2.4));c.lookAt(R.L(1.4,1.1,-.6));renderer.compile(scene,c)}catch(x){}});
-  after(2.5,()=>{if(OPN.ab)return;playCutscene([
+  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',0)}catch(x){}
+  /* the card stays up for a fixed 2.4 real seconds (not game time: a busy first frame must not stretch the black), and it only
+     goes away when the first shot is on screen; the camera already waits outside, at the first shot's spot */
+  camera.position.copy(out(18).add(V3(-4,2.6,0)));camera.lookAt(win);
+  setTimeout(()=>{if(OPN.ab)return;playCutscene([
     /* from the river side, the camera drifts to one lit window under the rooftops, and through it */
-    {dur:1.7,fov:46,cut:true,snap:true,cam:k=>{const e=k*(2-k);return{pos:out(18-e*8).add(V3(-4+e*4,2.6-e*2,0)),look:win}},onStart:()=>{opnBlack(false,.6);sx('wind',.35)}},
+    {dur:1.7,fov:46,cut:true,snap:true,cam:k=>{const e=k*(2-k);return{pos:out(18-e*8).add(V3(-4+e*4,2.6-e*2,0)),look:win}},onStart:()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{opnBlack(false,.8);try{$('opnCard').classList.remove('on')}catch(x){}}));sx('wind',.35)}},
     {dur:1.4,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
     {who:'Grandma',text:'Maëlle. Come here, little one. I have something for you.',cam:()=>({pos:R.L(2.6,1.55,.9),look:headOf(P.pos,.8)}),onStart:()=>{try{G.fire('Interact',1.4)}catch(x){}}}
-  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})})}
+  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})},2400)}
 /* a hint that turns into "E · action" when you are close enough, and fires once */
 function opnHint(label,near,fn){OPN.hint={label,near,fn,t:0,last:''}}
 function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();/* no E: walking there is enough */if(ok&&!H.key){OPN.hint=null;try{x5Hint('')}catch(x){}H.fn();return}const txt=ok?(isTouch?'Tap · ':'E · ')+H.label:(H.t<8&&!isTouch?H.label+'|WASD or arrows to move':H.label);

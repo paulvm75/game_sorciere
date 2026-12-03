@@ -16072,14 +16072,16 @@ function opnCold(next){opnCSS();const R=opnRoom(),G=opnGran();OPN.on=1;OPN.freez
   const gp=R.L(2.75,0,-.4);G.g.position.copy(gp);G.g.rotation.y=-Math.PI/2;G.setBase('Idle_Loop');P.pos.copy(R.L(-1.2,0,2.4));P.face=Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z);yaw=P.face+Math.PI;opnSetChild(true);
   const win=R.L(.6,1.6,4),out=d=>R.L(.6,1.7,4+d);
   /* "Ten years ago" on black, like "Tonight", then a quicker glide to the lit window and inside */
-  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',2.2)}catch(x){}
-  /* compile the flat's shaders while the card is up, so the glide in does not stutter */after(.8,()=>{try{const c=camera.clone();c.position.copy(R.L(.4,1.7,2.4));c.lookAt(R.L(1.4,1.1,-.6));renderer.compile(scene,c)}catch(x){}});
-  after(2.5,()=>{if(OPN.ab)return;playCutscene([
+  opnBlack(true,0);try{opnCardShow('','<span style="font-size:.34em;letter-spacing:.5em">Ten years ago</span>','',0)}catch(x){}
+  /* the card stays up for a fixed 2.4 real seconds (not game time: a busy first frame must not stretch the black), and it only
+     goes away when the first shot is on screen; the camera already waits outside, at the first shot's spot */
+  camera.position.copy(out(18).add(V3(-4,2.6,0)));camera.lookAt(win);
+  setTimeout(()=>{if(OPN.ab)return;playCutscene([
     /* from the river side, the camera drifts to one lit window under the rooftops, and through it */
-    {dur:1.7,fov:46,cut:true,snap:true,cam:k=>{const e=k*(2-k);return{pos:out(18-e*8).add(V3(-4+e*4,2.6-e*2,0)),look:win}},onStart:()=>{opnBlack(false,.6);sx('wind',.35)}},
+    {dur:1.7,fov:46,cut:true,snap:true,cam:k=>{const e=k*(2-k);return{pos:out(18-e*8).add(V3(-4+e*4,2.6-e*2,0)),look:win}},onStart:()=>{requestAnimationFrame(()=>requestAnimationFrame(()=>{opnBlack(false,.8);try{$('opnCard').classList.remove('on')}catch(x){}}));sx('wind',.35)}},
     {dur:1.4,fov:50,cam:k=>{const e=k*k*(3-2*k);return{pos:lerpV(out(10),R.L(.4,1.7,2.4),e),look:lerpV(win,R.L(1.4,1.1,-.6),e)}}},
     {who:'Grandma',text:'Maëlle. Come here, little one. I have something for you.',cam:()=>({pos:R.L(2.6,1.55,.9),look:headOf(P.pos,.8)}),onStart:()=>{try{G.fire('Interact',1.4)}catch(x){}}}
-  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})})}
+  ],()=>{opnHint('Go to Grandma',()=>P.pos.distanceTo(G.g.position)<1.9,()=>opnGift(next));try{x5Hint(isTouch?'Go to Grandma':'Go to Grandma|WASD or arrows to move')}catch(x){}})},2400)}
 /* a hint that turns into "E · action" when you are close enough, and fires once */
 function opnHint(label,near,fn){OPN.hint={label,near,fn,t:0,last:''}}
 function opnHintTick(dt){const H=OPN.hint;if(!H||CS.active)return;H.t+=dt;const ok=H.near();/* no E: walking there is enough */if(ok&&!H.key){OPN.hint=null;try{x5Hint('')}catch(x){}H.fn();return}const txt=ok?(isTouch?'Tap · ':'E · ')+H.label:(H.t<8&&!isTouch?H.label+'|WASD or arrows to move':H.label);
@@ -17928,20 +17930,24 @@ function ldUI(){if(LD.el)return LD.el;const st=document.createElement('style');s
 #ldScr{position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1c1430 0%,#0a0712 60%,#040308 100%);opacity:0;transition:opacity .7s ease;pointer-events:none}
 #ldScr.on{opacity:1;pointer-events:auto}
 #ldScr .in{text-align:center;color:#efe3cc;width:min(520px,82vw)}
-#ldScr h1{margin:0;font:400 clamp(40px,7vw,78px)/1 'Cinzel',Georgia,serif;letter-spacing:.16em;color:#fff6e8;text-shadow:0 0 30px rgba(170,120,255,.45),0 0 70px rgba(90,60,200,.35)}
+#ldScr .logo{width:min(520px,78vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 26px rgba(180,110,255,.35)) drop-shadow(0 0 50px rgba(255,150,40,.18));animation:ldBreath 3.6s ease-in-out infinite}
+@keyframes ldBreath{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.025);opacity:1}}
 #ldScr .bar{position:relative;height:2px;margin:34px auto 18px;width:100%;background:rgba(255,236,200,.12);border-radius:2px;overflow:hidden}
-#ldScr .bar i{position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,#ffd890,transparent);animation:ldRun 1.6s ease-in-out infinite}
+#ldScr .bar i{position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,#ffa62b,#b061d0,transparent);animation:ldRun 1.6s ease-in-out infinite}
 @keyframes ldRun{0%{left:-34%}100%{left:100%}}
 #ldScr .tip{font:italic 400 clamp(13px,1.6vw,16px)/1.5 Georgia,serif;color:rgba(239,227,204,.72);min-height:3em;transition:opacity .6s}
 #ldScr .lb{margin-top:10px;font:600 10px/1 Outfit,system-ui;letter-spacing:.4em;color:rgba(239,227,204,.4)}`;document.head.appendChild(st);
-  const d=document.createElement('div');d.id='ldScr';d.innerHTML='<div class="in"><h1>SORCIÈRE</h1><div class="bar"><i></i></div><div class="tip"></div><div class="lb">LOADING</div></div>';document.body.appendChild(d);LD.el=d;return d}
+  const d=document.createElement('div');d.id='ldScr';d.innerHTML='<div class="in"><img class="logo" src="assets/logo.webp" alt="Sorcière"><div class="bar"><i></i></div><div class="tip"></div><div class="lb">LOADING</div></div>';document.body.appendChild(d);LD.el=d;return d}
 const LD_TIPS=['Paris, after midnight, when the whole city is asleep.','Grandma talked to the moon. Everyone thought she was just a sweet old lady.','Every clock in the flat stopped at four.','A light, once given, always finds its way home.'];
 function ldShow(){const d=ldUI();let i=0;const tip=d.querySelector('.tip');tip.textContent=LD_TIPS[0];clearInterval(LD.iv);LD.iv=setInterval(()=>{tip.style.opacity='0';setTimeout(()=>{i=(i+1)%LD_TIPS.length;tip.textContent=LD_TIPS[i];tip.style.opacity='1'},600)},4200);requestAnimationFrame(()=>d.classList.add('on'))}
 function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.classList.remove('on')}
+function ldPrewarm(){try{const R=OPN.R;const seen=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap'])if(m[k]&&!seen.has(m[k])){seen.add(m[k]);try{renderer.initTexture(m[k])}catch(x){}}});
+  for(const [p,l] of [[R.L(.4,1.7,2.4),R.L(1.4,1.1,-.6)],[R.L(-3.4,4.3,22),R.L(.6,1.6,4)],[R.L(2.6,1.55,.9),R.L(-1.2,1,2.4)]]){const c=camera.clone();c.position.copy(p);c.lookAt(l);c.updateMatrixWorld();renderer.compile(scene,c);renderer.render(scene,c)}}catch(x){console.warn('prewarm',x)}}
 function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
-{const _c=opnCold;opnCold=function(next){const self=this;if(ldReady()||MODE==='open')return _c.apply(self,arguments);
+{const _c=opnCold;opnCold=function(next){const self=this;if(MODE==='open')return _c.apply(self,arguments);if(ldReady()){ldPrewarm();return _c.apply(self,arguments)}
   try{opnCSS();opnBlack(true,0)}catch(x){}ldShow();try{opnRoom();opnGran()}catch(x){}const t0=performance.now();
-  const poll=()=>{if(ldReady()||performance.now()-t0>40000){/* compile the flat's shaders behind the loading screen, then go */try{const R=OPN.R;const c=camera.clone();c.position.copy(R.L(.4,1.7,2.4));c.lookAt(R.L(1.4,1.1,-.6));renderer.compile(scene,c)}catch(x){}
+  const poll=()=>{if(ldReady()||performance.now()-t0>40000){/* behind the loading screen: compile every shader and upload every texture of the flat and of the
+      view from the river (the first shot), so nothing stalls once the picture is up */ldPrewarm();
       setTimeout(()=>{_c.call(self,next);setTimeout(ldHide,250)},120);return}setTimeout(poll,250)};poll()}}
 
 /* ---------- the film: fetched in full before it plays, behind the same themed loading screen, with real progress ----------

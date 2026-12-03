@@ -7,20 +7,24 @@ function ldUI(){if(LD.el)return LD.el;const st=document.createElement('style');s
 #ldScr{position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1c1430 0%,#0a0712 60%,#040308 100%);opacity:0;transition:opacity .7s ease;pointer-events:none}
 #ldScr.on{opacity:1;pointer-events:auto}
 #ldScr .in{text-align:center;color:#efe3cc;width:min(520px,82vw)}
-#ldScr h1{margin:0;font:400 clamp(40px,7vw,78px)/1 'Cinzel',Georgia,serif;letter-spacing:.16em;color:#fff6e8;text-shadow:0 0 30px rgba(170,120,255,.45),0 0 70px rgba(90,60,200,.35)}
+#ldScr .logo{width:min(520px,78vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 26px rgba(180,110,255,.35)) drop-shadow(0 0 50px rgba(255,150,40,.18));animation:ldBreath 3.6s ease-in-out infinite}
+@keyframes ldBreath{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.025);opacity:1}}
 #ldScr .bar{position:relative;height:2px;margin:34px auto 18px;width:100%;background:rgba(255,236,200,.12);border-radius:2px;overflow:hidden}
-#ldScr .bar i{position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,#ffd890,transparent);animation:ldRun 1.6s ease-in-out infinite}
+#ldScr .bar i{position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,#ffa62b,#b061d0,transparent);animation:ldRun 1.6s ease-in-out infinite}
 @keyframes ldRun{0%{left:-34%}100%{left:100%}}
 #ldScr .tip{font:italic 400 clamp(13px,1.6vw,16px)/1.5 Georgia,serif;color:rgba(239,227,204,.72);min-height:3em;transition:opacity .6s}
 #ldScr .lb{margin-top:10px;font:600 10px/1 Outfit,system-ui;letter-spacing:.4em;color:rgba(239,227,204,.4)}`;document.head.appendChild(st);
-  const d=document.createElement('div');d.id='ldScr';d.innerHTML='<div class="in"><h1>SORCIÈRE</h1><div class="bar"><i></i></div><div class="tip"></div><div class="lb">LOADING</div></div>';document.body.appendChild(d);LD.el=d;return d}
+  const d=document.createElement('div');d.id='ldScr';d.innerHTML='<div class="in"><img class="logo" src="assets/logo.webp" alt="Sorcière"><div class="bar"><i></i></div><div class="tip"></div><div class="lb">LOADING</div></div>';document.body.appendChild(d);LD.el=d;return d}
 const LD_TIPS=['Paris, after midnight, when the whole city is asleep.','Grandma talked to the moon. Everyone thought she was just a sweet old lady.','Every clock in the flat stopped at four.','A light, once given, always finds its way home.'];
 function ldShow(){const d=ldUI();let i=0;const tip=d.querySelector('.tip');tip.textContent=LD_TIPS[0];clearInterval(LD.iv);LD.iv=setInterval(()=>{tip.style.opacity='0';setTimeout(()=>{i=(i+1)%LD_TIPS.length;tip.textContent=LD_TIPS[i];tip.style.opacity='1'},600)},4200);requestAnimationFrame(()=>d.classList.add('on'))}
 function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.classList.remove('on')}
+function ldPrewarm(){try{const R=OPN.R;const seen=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap'])if(m[k]&&!seen.has(m[k])){seen.add(m[k]);try{renderer.initTexture(m[k])}catch(x){}}});
+  for(const [p,l] of [[R.L(.4,1.7,2.4),R.L(1.4,1.1,-.6)],[R.L(-3.4,4.3,22),R.L(.6,1.6,4)],[R.L(2.6,1.55,.9),R.L(-1.2,1,2.4)]]){const c=camera.clone();c.position.copy(p);c.lookAt(l);c.updateMatrixWorld();renderer.compile(scene,c);renderer.render(scene,c)}}catch(x){console.warn('prewarm',x)}}
 function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
-{const _c=opnCold;opnCold=function(next){const self=this;if(ldReady()||MODE==='open')return _c.apply(self,arguments);
+{const _c=opnCold;opnCold=function(next){const self=this;if(MODE==='open')return _c.apply(self,arguments);if(ldReady()){ldPrewarm();return _c.apply(self,arguments)}
   try{opnCSS();opnBlack(true,0)}catch(x){}ldShow();try{opnRoom();opnGran()}catch(x){}const t0=performance.now();
-  const poll=()=>{if(ldReady()||performance.now()-t0>40000){/* compile the flat's shaders behind the loading screen, then go */try{const R=OPN.R;const c=camera.clone();c.position.copy(R.L(.4,1.7,2.4));c.lookAt(R.L(1.4,1.1,-.6));renderer.compile(scene,c)}catch(x){}
+  const poll=()=>{if(ldReady()||performance.now()-t0>40000){/* behind the loading screen: compile every shader and upload every texture of the flat and of the
+      view from the river (the first shot), so nothing stalls once the picture is up */ldPrewarm();
       setTimeout(()=>{_c.call(self,next);setTimeout(ldHide,250)},120);return}setTimeout(poll,250)};poll()}}
 
 /* ---------- the film: fetched in full before it plays, behind the same themed loading screen, with real progress ----------
