@@ -45,3 +45,8 @@ function flatInstancify(R){if(!R||R.inst)return;R.inst=1;R.g.updateMatrixWorld(t
 
 /* no tutorial card in the middle of the opening or the chase (the broom card used to pop up over the Hakuko face-off) */
 {const _f=flyTut;flyTut=function(){if(OPN.on||CS.active||(CK3.foEnd&&performance.now()-CK3.foEnd<14000))return;return _f.apply(this,arguments)}}
+
+/* Alfred: once his pub had been built in a later state of the story (or after his scene), he stayed hidden for good, so
+   replaying "The Smoke of Portobello" from the chapter list showed an empty armchair. Whenever a chapter is applied, he is
+   shown again (seated) as long as the story is before his death. */
+{const _ac=applyChapter;applyChapter=function(){const r=_ac.apply(this,arguments);try{if(typeof NH!=='undefined'&&NH.alf){const alive=CH2.st<16;NH.alf.g.visible=alive;if(alive)nhSeatAlf()}}catch(x){}return r}}
