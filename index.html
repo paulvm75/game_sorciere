@@ -16385,7 +16385,7 @@ opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.
   if(C.out){ck3OutTick(dt,d);return}
   /* knocked down by a hit: she rolls, and (unless it was the third) is up again almost at once */
   if(C.trip>0){C.trip-=dt;const k=1-Math.abs(1-(1.1-C.trip)/.55);K.g.rotation.x=-Math.max(0,Math.min(1,k))*1.2;K.g.position.y=groundAt(K.g.position.x,K.g.position.z)+Math.max(0,Math.min(1,k))*.1;
-    if(K.anim){K.fe.t+=dt;try{K.anim(K.fe,dt,0,0)}catch(x){}}ck3Mark(K,d,'');if(C.trip<=0){K.g.rotation.x=0;C.ph=0;C.run=0;try{x5Hint('')}catch(x){}}return}
+    if(K.anim){K.fe.t+=dt;try{K.anim(K.fe,dt,0,0)}catch(x){}}ck3Mark(K,d,'');if(C.trip<=0){C.trip=0;K.g.rotation.x=0;C.ph=0;C.run=0;try{x5Hint('')}catch(x){}}return}
   const sprint=C.hits*1.2;let v;if(C.ph===0)v=d>40?3.5:d>26?6.5:d<7?12.4+sprint:9.2+sprint;else v=d>34?6:d<8?12:10.5;
   if(C.ph===2){CK3.slow=Math.max(CK3.slow,.25);CK3.slowK=.42}else C.run+=dt;
   /* a stretch of running, then she is too fast: focus */
