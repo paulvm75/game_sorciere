@@ -40,3 +40,21 @@ function fhqReady(){return !!FHQ.list&&FHQ.list.every(s=>FILM.pre[s]&&(FILM.pre[
   const d=ldUI();const tip=d.querySelector('.tip'),lb=d.querySelector('.lb');ldShow();clearInterval(LD.iv);tip.textContent='Remembering...';LD.wait=1;const t0=performance.now();
   const iv=setInterval(()=>{const k=fhqProgress();lb.textContent='LOADING · '+Math.round(k*100)+'%';
     if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{LD.wait=0;ldHide();lb.textContent='LOADING'},400)}},250)}}
+
+/* ---------- the Hollow Crown, part II: its faces are prepared before the first change ----------
+   Each new face (Hakuko, Gorgoloth, Azurmaw, ... Kaen) was built, and its shaders compiled, at the instant of the transformation,
+   in the middle of the cutscene: a visible stall every time. The first time the Crown changes, every face is built once behind
+   the loading screen (shaders compiled, textures uploaded), then thrown away, and the transformation plays smoothly. */
+const XOPW={done:0};
+{const _xm=xoMorph;xoMorph=function(i){const self=this,args=arguments;if(XOPW.done||CS.active)return _xm.apply(self,args);XOPW.done=1;
+  LD.wait=1;ldShow();setTimeout(()=>{try{const g=new THREE.Group();g.position.copy(P.pos).add(V3(0,-40,0));scene.add(g);const built=[];
+      for(const F of XOF){try{const m=ETYPES[F.t].build();m.g.position.set(built.length*3,0,0);g.add(m.g);built.push(m)}catch(x){}}
+      g.updateMatrixWorld(true);const seen=new Set();g.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const mt of ms)for(const k of['map','normalMap','roughnessMap','emissiveMap'])if(mt[k]&&!seen.has(mt[k])){seen.add(mt[k]);try{renderer.initTexture(mt[k])}catch(x){}}});
+      renderer.compile(scene,camera);scene.remove(g)}catch(x){console.warn('xo prewarm',x)}
+    setTimeout(()=>{LD.wait=0;ldHide();_xm.apply(self,args)},300)},80)}}
+
+/* ---------- chapter switches: the loading screen stays until the new chapter's world is ready ----------
+   (it used to lift after a fixed 0.9 s, whatever was still loading behind it) */
+{const _pk=pickChapter;pickChapter=function(id){const r=_pk.apply(this,arguments);LD.wait=1;const t0=performance.now();
+  const ready=()=>{try{return(typeof ATC==='undefined'||ATC.done||!OPN.on)&&(!window.GS||!GS.pending||GS.pending<=0)}catch(x){return true}};
+  const poll=()=>{if((ready()&&performance.now()-t0>1200)||performance.now()-t0>25000){try{renderer.compile(scene,camera)}catch(x){}LD.wait=0;setTimeout(ldHide,200);return}setTimeout(poll,200)};setTimeout(poll,300);return r}}
