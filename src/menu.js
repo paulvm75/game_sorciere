@@ -191,9 +191,8 @@ function mmDragInit(){const D=$('mmDrag');
 {const _mp=menuPreview;menuPreview=function(dt,now){dt=Math.max(0,Math.min(dt||0,.05));try{gsHero();gsMenuArm();gsTick();gsHeroLook(dt)}catch(x){}if(!isFinite(CVW.curD)||Math.abs(CVW.curD)>50){CVW.curD=CVW.dist;CVW.cur=CVW.rot;CVW.curP=CVW.pitch}if(!CVW.on){CVW.cur=W.g.rotation.y;return _mp(dt,now)}const t=now*.001;const narrow=innerWidth<760;
   CVW.idle=(CVW.idle||0)+dt;capeTierSync();const sw=CVW.idle>4?Math.sin(t*.25)*.35*Math.min(1,(CVW.idle-4)/3):0;const k=1-Math.exp(-dt*(CVW.idle>4?2.2:9));CVW.cur+=(CVW.rot+sw-CVW.cur)*k;CVW.curP+=(CVW.pitch-CVW.curP)*k;CVW.curD+=(CVW.dist-CVW.curD)*k;
   W.g.position.copy(SPAWN);W.g.rotation.y=CVW.cur;P.walkT=0;animateHero(dt,0,false,t);W.castArm.rotation.x=W.castBase+Math.sin(t*1.6)*.05;W.body.position.y=Math.sin(t*1.2)*.02;
-  if(Math.random()<.3)SP.emit(orbPos(),{c0:W.orbCol,c1:0x3a1a80,s0:.35,s1:.05,life:.9,up:.7,speed:.5});
   const d=CVW.curD,zf=clamp((3.8-d)/2.4,0,1),ty=lerp(1.0,1.5,zf);const cy=Math.max(.2,ty+Math.sin(CVW.curP)*d);const hz=Math.cos(CVW.curP)*d;
-  camera.position.set(SPAWN.x,cy,SPAWN.z+hz);const off=narrow?0:d*.36;camera.lookAt(SPAWN.x+off,narrow?ty-d*.13:ty,SPAWN.z);
+  camera.position.set(SPAWN.x,cy,SPAWN.z+hz);const off=narrow?0:-d*.34;camera.lookAt(SPAWN.x+off,narrow?ty-d*.13:ty,SPAWN.z);
   pLight.position.set(SPAWN.x+1.2,2.6,SPAWN.z+2.6);heroShadow.position.set(SPAWN.x,.06,SPAWN.z);P.pos.copy(SPAWN);updateLampLights(dt)}}
 /* keep the player's chosen name when continuing */
 for(const id of['continueBtn','owGo','newBtn'])if($(id))$(id).addEventListener('click',()=>{if(CVW.on)mmCloseChar();if(nameEdited){const v=($('nameIn').value||'').trim().slice(0,16);if(v)HERO.name=v}if(HERO.g!=='f')setHero('f')});

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>Sorcière - a witch in Paris</title>
+<link rel="preload" as="image" href="assets/ui_load.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Cinzel:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Cinzel:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Outfit:wght@300;400;500;600;700&family=Merriweather:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --night:#14112b;--lamp:#f2a541;--hex:#b58cff;--stone:#e8dfcc;
@@ -228,57 +229,53 @@ body.ow:not(.touch) #moveBtns{left:auto;right:calc(18px + env(safe-area-inset-ri
 #owMap .mhead b{font-family:'Pirata One',Georgia,serif;font-weight:400;font-size:30px;color:var(--lamp)}#owMap .mhead span{flex:1;font-size:13px;opacity:.75}
 #owBtns{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
 .owOnly{display:none}.ow .owOnly{display:flex}body:not(.ow) #owBtns{display:none}.ow .storyOnly{display:none!important}
-#boot{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#07051a;color:#efe3c8;display:grid;place-items:center;transition:opacity 1s ease,visibility 1s}
-#boot.out{opacity:0;visibility:hidden}#boot.out .bt-mid{transform:translateY(-14px) scale(1.015);filter:blur(2px)}
-#boot .bt-sky{position:absolute;inset:0;background:radial-gradient(120% 90% at 70% 8%,#2a1d55 0%,#160f36 38%,#0a0720 70%,#05030f 100%)}
-#boot .bt-moon{position:absolute;right:16%;top:12%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#fff6dc,#f5dca0 55%,#d9b06a);box-shadow:0 0 60px 18px rgba(245,214,150,.28),0 0 200px 60px rgba(180,140,255,.12);opacity:.9;animation:btMoon 9s ease-in-out infinite alternate}
-@keyframes btMoon{to{transform:translateY(8px);box-shadow:0 0 70px 22px rgba(245,214,150,.34),0 0 220px 70px rgba(180,140,255,.14)}}
-#boot .bt-stars{position:absolute;inset:0 0 30% 0;background-image:radial-gradient(1px 1px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 28% 12%,#fff6,transparent),radial-gradient(1.4px 1.4px at 44% 30%,#fffa,transparent),radial-gradient(1px 1px at 58% 8%,#fff7,transparent),radial-gradient(1px 1px at 82% 34%,#fff6,transparent),radial-gradient(1.2px 1.2px at 92% 18%,#fff9,transparent),radial-gradient(1px 1px at 6% 40%,#fff5,transparent),radial-gradient(1px 1px at 36% 44%,#fff5,transparent);animation:btTw 4s ease-in-out infinite alternate}
-@keyframes btTw{to{opacity:.55}}
-#boot .bt-city{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh;min-height:170px}#boot .bt-city path{fill:#05040e}
-#boot .bt-win rect{fill:#f2b55a;opacity:.0;animation:btWin 6s ease-in-out infinite}@keyframes btWin{0%,100%{opacity:.05}40%,60%{opacity:.75}}
-#boot .bt-mid{position:relative;text-align:center;padding:0 16px;margin-top:-8vh;transition:transform 1s ease,filter 1s ease}
-#boot .bt-over{margin:0 0 6px;font:500 11px/1 Outfit,system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#d9b77a;opacity:.85}#boot .bt-over i{font-style:normal;opacity:.6;margin:0 .3em}
-#boot .bt-title{margin:0;font:italic 500 clamp(66px,12vw,150px)/.95 Fraunces,'Playfair Display',Georgia,serif;font-variation-settings:'opsz' 144;letter-spacing:-.015em;
-  background:linear-gradient(180deg,#fff1cc 0%,#f6c46e 45%,#d08a32 78%,#a8641e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(242,165,65,.28));animation:btIn 1.1s cubic-bezier(.2,.7,.2,1) both}
-@keyframes btIn{from{opacity:0;transform:translateY(10px);letter-spacing:.04em}}
-#boot .bt-orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto 20px;width:min(300px,70vw);color:#d9b77a}#boot .bt-orn span{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(217,183,122,.7),transparent)}#boot .bt-orn b{font-size:12px;font-weight:400;opacity:.9}
-#boot .bt-bar{position:relative;width:min(300px,70vw);height:2px;margin:0 auto;background:rgba(239,227,200,.12);border-radius:2px}
-#boot .bt-bar i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(.02);background:linear-gradient(90deg,#a8641e,#f6c46e);border-radius:2px}
-#boot .bt-bar em{position:absolute;top:50%;left:2%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff1cc;box-shadow:0 0 12px 3px rgba(246,196,110,.8)}
-#boot .bt-st{display:flex;justify-content:space-between;gap:16px;width:min(300px,70vw);margin:12px auto 0;font:italic 400 14px/1.2 Fraunces,Georgia,serif;color:#e9dcc4;opacity:.85}#boot #btPc{font:500 12px/1.2 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.08em;opacity:.75;font-style:normal}
-#boot .bt-tip{margin:26px auto 0;max-width:42ch;min-height:1.4em;text-align:center;font:400 13px/1.4 Outfit,system-ui,sans-serif;color:#cfc2a8;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s;padding:0 20px}#boot .bt-tip.on{opacity:.7;transform:none}
-#boot .bt-grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:btGr 1.2s steps(4) infinite}
-@keyframes btGr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
-@media (prefers-reduced-motion:reduce){#boot *{animation:none!important}}
+/* ---------- loading screen (boot and in-game), title screen: from the art templates ----------
+   --u: px per template px, "contain" fit (live text and bar); --s: "cover" fit (pictures with text on them) */
+.ldv{position:fixed;inset:0;z-index:9999;overflow:hidden;background:#fbefe2;transition:opacity .8s ease,visibility .8s;font-family:Merriweather,Georgia,serif}
+.ldv .ldBg{position:absolute;inset:0;background:#fbefe2 url(assets/ui_load.webp) center bottom/cover no-repeat}
+.ldv .ldH,.ldv .ldS,.ldv .ldL{position:absolute;margin:0;white-space:nowrap;transition:opacity .5s ease}
+.ldv .ldH{left:calc(74*var(--u));bottom:calc(128*var(--u));font:700 calc(57*var(--u))/1 Merriweather,Georgia,serif;color:#6a0f1e;letter-spacing:-.005em}
+.ldv .ldS{left:calc(75*var(--u));bottom:calc(88*var(--u));font:400 calc(25*var(--u))/1.2 Merriweather,Georgia,serif;color:#2a1410}
+.ldv .ldL{right:calc(52*var(--u));bottom:calc(98*var(--u));font:700 calc(43*var(--u))/1 Merriweather,Georgia,serif;color:#6a0f1e}
+.ldv .ldL i{display:inline-block;width:1.6em;text-align:left;font-style:normal}
+.ldv .ldBar{position:absolute;left:calc(68*var(--u));right:calc(65*var(--u));bottom:calc(46*var(--u));height:calc(16*var(--u));border-radius:99px;background:linear-gradient(180deg,#b78fbb,#a476a6 55%,#94669a);box-shadow:0 0 0 calc(1.6*var(--u)) #fff6e6,inset 0 calc(1*var(--u)) calc(2*var(--u)) rgba(70,30,80,.35);overflow:hidden}
+.ldv .ldBar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0)*100%);min-width:calc(16*var(--u));border-radius:99px;background:linear-gradient(180deg,#fbe68c 0%,#f8c02a 30%,#f2a316 62%,#d98a0c 100%);box-shadow:inset 0 0 0 calc(1*var(--u)) rgba(176,108,8,.55);transition:width .35s ease}
+.ldv.off{opacity:0;visibility:hidden;pointer-events:none}
+#ttl{position:fixed;inset:0;z-index:9998;overflow:hidden;background:#3a2a5c;cursor:pointer;transition:opacity .9s ease,visibility .9s}
+#ttl .stg{position:absolute;left:50%;top:50%;width:1672px;height:941px;transform:translate(-50%,-50%) scale(var(--s));background:url(assets/ui_title.webp) 0 0/1672px 941px no-repeat}
+#ttl .tx{position:absolute;left:620px;top:720px;width:430px;height:65px;animation:ttlP 2.6s ease-in-out infinite}
+@keyframes ttlP{0%,100%{opacity:1}50%{opacity:.35}}
+#ttl.off{opacity:0;visibility:hidden;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#ttl .tx{animation:none}}
 </style>
 </head>
 <body>
-<div id="boot" aria-live="polite">
-  <div class="bt-sky"></div><div class="bt-moon"></div><div class="bt-stars"></div>
-  <svg class="bt-city" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-  <div class="bt-mid">
-    <p class="bt-over">Une nuit à Paris <i>·</i> MMXXVI</p>
-    <h1 class="bt-title">Sorcière</h1>
-    <div class="bt-orn"><span></span><b>✦</b><span></span></div>
-    <div class="bt-bar"><i></i><em></em></div>
-    <p class="bt-st"><span id="btSt">Preparing the night</span><span id="btPc">0%</span></p>
-    <p class="bt-tip" id="btTip"></p>
-  </div>
-  <div class="bt-grain"></div>
+<div id="boot" class="ldv" aria-live="polite">
+  <div class="ldBg"></div>
+  <p class="ldH">Between two worlds</p><p class="ldS">The city holds more than it reveals.</p>
+  <p class="ldL">Loading <i>...</i></p>
+  <div class="ldBar"><i></i></div>
 </div>
+<div id="ttl" role="button" aria-label="Press any key to begin"><div class="stg"><img class="tx" src="assets/ui_title_txt.webp" alt=""></div></div>
 <script>
-(function(){const B=document.getElementById('boot');if(!B)return;const svg=B.querySelector('.bt-city');let p='M0 260 ',x=0,w='';const R=Math.random;
-  while(x<1600){const bw=60+R()*90,h=90+R()*90,rf=18+R()*16;if(x>1010&&x<1130){p+=`L${x} ${260-60} L1040 200 L1062 120 L1066 40 L1068 6 L1070 40 L1074 120 L1096 200 L${x+120} 200 `;x+=120;continue}
-    p+=`L${x} ${260-h} L${x+8} ${260-h-rf} L${x+bw-8} ${260-h-rf} L${x+bw} ${260-h} `;if(R()<.7){const cx=x+bw*(.25+R()*.5);p+=`L${cx} ${260-h} `;}
-    for(let r=0;r<3;r++)for(let c=0;c<Math.floor(bw/22);c++)if(R()<.38)w+=`<rect x="${(x+10+c*22).toFixed(0)}" y="${(260-h+14+r*26).toFixed(0)}" width="7" height="11" style="animation-delay:${(R()*6).toFixed(2)}s"/>`;x+=bw}
-  svg.innerHTML=`<path d="${p}L1600 260 Z"/><g class="bt-win">${w}</g>`;
-  const fill=B.querySelector('.bt-bar i'),head=B.querySelector('.bt-bar em'),pc=document.getElementById('btPc'),st=document.getElementById('btSt'),tip=document.getElementById('btTip');
-  const S={t:0,v:0,done:false};const tips=['Hold Space twice to take to the sky.','Shift while flying for a burst of speed.','F to blink out of trouble.','K opens your grimoire. Your bar is yours to arrange.','Lyra\'s sea-glass gem never tires over water.','Ice slows almost anything down. Almost.','Lamps of Paris hide more than light.','Freeze them, then burn them. Ice + Fire = Steam Burst.','Lightning on a frozen enemy? Shatterstorm.','Poison, then fire. The gas ignites.','Three elemental combos hide in your grimoire. Find them all.','Paris has its moods. Rain, fog, storms... and sometimes snow.'];
-  let ti=Math.floor(R()*tips.length);const swap=()=>{tip.classList.remove('on');setTimeout(()=>{tip.textContent=tips[ti++%tips.length];tip.classList.add('on')},420)};swap();const tiT=setInterval(swap,3600);
-  (function tick(){S.v+=(S.t-S.v)*(S.fast?.2:.08);if(S.t-S.v<.002)S.v=S.t;const k=Math.max(.02,S.v);fill.style.transform=`scaleX(${k})`;head.style.left=(k*100)+'%';pc.textContent=Math.round(S.v*100)+'%';if(!S.gone)requestAnimationFrame(tick)})();
-  window.BOOT={p(v,txt){S.t=Math.max(S.t,Math.min(1,v));if(txt)st.textContent=txt},msg(t){st.textContent=t},
-    done(){if(S.done)return;S.done=true;S.t=1;S.fast=1;st.textContent='The lamps are lit';const t0=performance.now();(function w(){if(S.v>.985||performance.now()-t0>1400){setTimeout(()=>{B.classList.add('out');clearInterval(tiT);setTimeout(()=>{S.gone=true;B.remove()},1100)},260)}else requestAnimationFrame(w)})()}};
+/* template scale: --s covers the screen (pictures), --u fits inside it (live text) */
+(function(){const R=document.documentElement;const f=()=>{const w=innerWidth,h=innerHeight;R.style.setProperty('--s',Math.max(w/1672,h/941));R.style.setProperty('--u',Math.min(w/1672,h/941)+'px')};f();addEventListener('resize',f)})();
+/* rotating lines on every loading screen */
+window.LD_LINES=[['Between two worlds','The city holds more than it reveals.'],['Pause the night','On desktop, press P to pause.'],['Take to the sky','Press Space twice to fly.'],['Out of trouble','F to blink, or teleport once you learn how.'],['Your grimoire','K opens it. Your spell bar is yours to arrange.'],['Steam Burst','Freeze them, then burn them.'],['Shatterstorm','Lightning on a frozen enemy.'],['Ignite','Poison first, then fire. The gas catches.'],['Paris has its moods','Rain, fog, storms... and sometimes snow.'],['Lamps of Paris','They hide more than light.'],['Grandma','She talked to the moon. Everyone thought she was just a sweet old lady.']];
+window.ldLines=function(el,first){const h=el.querySelector('.ldH'),s=el.querySelector('.ldS'),L=window.LD_LINES;let i=first?0:1+Math.floor(Math.random()*(L.length-1));const put=()=>{h.textContent=L[i][0];s.textContent=L[i][1]};put();
+  const dots=el.querySelector('.ldL i');let d=0;const di=setInterval(()=>{d=(d+1)%4;if(dots)dots.textContent='.'.repeat(d)||' '},420);
+  const ti=setInterval(()=>{h.style.opacity=s.style.opacity='0';setTimeout(()=>{i=1+(i%(L.length-1));put();h.style.opacity=s.style.opacity='1'},500)},4600);return()=>{clearInterval(di);clearInterval(ti)}};
+(function(){const B=document.getElementById('boot');if(!B)return;const bar=B.querySelector('.ldBar i');const stop=ldLines(B,true);
+  const S={t:0,v:0,done:false};
+  (function tick(){S.v+=(S.t-S.v)*(S.fast?.2:.08);if(S.t-S.v<.002)S.v=S.t;bar.style.setProperty('--p',Math.max(.02,S.v));if(!S.gone)requestAnimationFrame(tick)})();
+  let auto=null;try{auto=localStorage.getItem('sorciere-auto')}catch(e){}
+  const T=document.getElementById('ttl');if(auto&&T)T.remove();
+  window.BOOT={p(v,txt){S.t=Math.max(S.t,Math.min(1,v));if(txt)B.dataset.st=txt},msg(t){B.dataset.st=t},
+    done(){if(S.done)return;S.done=true;S.t=1;S.fast=1;const t0=performance.now();(function w(){if(S.v>.985||performance.now()-t0>1400){setTimeout(()=>{B.classList.add('off');setTimeout(()=>{S.gone=true;stop();B.remove()},900)},260)}else requestAnimationFrame(w)})()}};
+  /* title screen: under the boot screen until loading is done, then any key or a click opens the menu */
+  if(T&&!auto){const go=e=>{if(!S.done||T.classList.contains('off'))return;if(e){e.stopImmediatePropagation();e.preventDefault()}T.classList.add('off');window.TTL_DONE=1;try{window.__ttlGo&&window.__ttlGo()}catch(x){}
+      removeEventListener('keydown',go,true);removeEventListener('pointerdown',go,true);setTimeout(()=>T.remove(),1000)};
+    addEventListener('keydown',go,true);addEventListener('pointerdown',go,true)}else window.TTL_DONE=1;
   setTimeout(()=>{if(!S.done)BOOT.p(.06,'Summoning Paris')},500)})();
 </script>
 
@@ -13400,39 +13397,6 @@ epAura=function(dt){if(!W||!W.g)return;const on=P.lbT>0&&P.alive&&MODE!=='open';
   const s=1+(FIN.boost||0)*.25;A.g.scale.set(s,s*(1+Math.sin(t*3.1)*.03),s);A.gl.material.color.setHex(A.b>.5?0xa8c8ff:0xffc860);A.gl.material.opacity=A.k*(.28+Math.sin(t*7)*.05);
   if(on&&Math.random()<.6){const c=Math.random()<A.b*.5;SP.emit(V3(W.g.position.x+rand(-.55,.55),W.g.position.y+(EP.lev||0)+rand(0,1.9),W.g.position.z+rand(-.55,.55)),{c0:c?0xd8ecff:0xfff0c0,c1:c?0x3080ff:0xff9010,s0:.32,s1:.03,life:.7,up:3.4,speed:.25})}}
 /* ---------- title screen: the real 3D Maëlle stands in the menu ---------- */
-/* ---------- epic typography for the title screen and the loading screen; no italics anywhere there ---------- */
-{const st=document.createElement('style');st.textContent=`
-#boot *,#start *,#mm *,#mmCard2 *,#mmChar *{font-style:normal!important}
-#boot .bt-title,#mm h1{font:700 clamp(60px,8.6vw,124px)/1 Cinzel,'Trajan Pro',Georgia,serif!important;letter-spacing:.07em!important;text-transform:uppercase;font-variation-settings:normal!important;
-  background:linear-gradient(180deg,#fff6dc 0%,#ffd98a 30%,#f0a940 58%,#b8691c 82%,#7a3c0c 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
-  filter:drop-shadow(0 2px 0 rgba(60,24,4,.85)) drop-shadow(0 0 26px rgba(246,180,80,.35)) drop-shadow(0 8px 30px rgba(0,0,0,.6));padding:.05em 0 .08em}
-#mm h1{font-size:clamp(48px,5.6vw,84px)!important;letter-spacing:.06em!important}
-#boot .bt-title{animation:sbGlow 4.5s ease-in-out infinite}
-@keyframes sbGlow{0%,100%{filter:drop-shadow(0 2px 0 rgba(60,24,4,.85)) drop-shadow(0 0 22px rgba(246,180,80,.28)) drop-shadow(0 8px 30px rgba(0,0,0,.6))}50%{filter:drop-shadow(0 2px 0 rgba(60,24,4,.85)) drop-shadow(0 0 40px rgba(255,200,110,.55)) drop-shadow(0 8px 30px rgba(0,0,0,.6))}}
-#boot .bt-over,#mm .mmOver{font:600 12px/1 Cinzel,Georgia,serif!important;letter-spacing:.5em!important;color:#e6c27e!important;opacity:.9}
-#mm .mmTag{font:300 16px/1.5 Outfit,system-ui,sans-serif!important;letter-spacing:.02em;color:#efe4cf!important;opacity:.82}
-#mm .mi .mtx b{font:700 19px/1.15 Cinzel,Georgia,serif!important;letter-spacing:.09em!important;text-transform:uppercase;color:#fbefd6!important;text-shadow:0 0 18px rgba(246,180,80,.18)}
-#mm .mi .mtx small{font:400 12.5px/1.4 Outfit,system-ui,sans-serif!important;letter-spacing:.04em;color:#d9ccb2!important;opacity:.72}
-#mm .mi .mnum{font:700 17px/1 Cinzel,Georgia,serif!important;color:#e6b35e!important;letter-spacing:.04em}
-#mm .mi{position:relative;transition:background .25s,box-shadow .25s,transform .25s}
-#mm .mi::before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:2px;background:linear-gradient(180deg,transparent,#f6c46e,transparent);opacity:0;transition:opacity .25s}
-#mm .mi:hover,#mm .mi:focus-visible{background:linear-gradient(90deg,rgba(246,180,80,.14),rgba(246,180,80,0) 75%)!important;box-shadow:inset 0 0 0 1px rgba(246,196,110,.22);transform:translateX(4px)}
-#mm .mi:hover::before,#mm .mi:focus-visible::before{opacity:1}
-#mm .mmRule b,#boot .bt-orn b{color:#f6c46e;text-shadow:0 0 10px rgba(246,196,110,.8)}
-#mmCard2 .c2o,#mmCard2 .c2lv{font-family:Cinzel,Georgia,serif!important;letter-spacing:.22em}
-#mmCard2 #nameIn,#mmChar #nameIn{font:700 20px Cinzel,Georgia,serif!important;letter-spacing:.08em}
-/* loading bar */
-#boot .bt-bar{width:min(380px,76vw)!important;height:6px!important;border-radius:6px!important;background:rgba(20,12,36,.85)!important;box-shadow:0 0 0 1px rgba(230,190,120,.35),0 0 0 4px rgba(10,6,20,.6),0 0 22px rgba(246,180,80,.12)}
-#boot .bt-bar::before,#boot .bt-bar::after{content:'';position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;transform:rotate(45deg);background:#0c0818;box-shadow:0 0 0 1px rgba(230,190,120,.6)}
-#boot .bt-bar::before{left:-14px}#boot .bt-bar::after{right:-14px}
-#boot .bt-bar i{border-radius:6px!important;background:linear-gradient(90deg,#7a3c0c,#d08a32 40%,#ffd98a 80%,#fff6dc)!important;box-shadow:0 0 14px rgba(246,180,80,.6)}
-#boot .bt-bar i::after{content:'';position:absolute;inset:0;border-radius:6px;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.55) 50%,transparent 100%);background-size:40% 100%;background-repeat:no-repeat;animation:sbShine 1.6s linear infinite;mix-blend-mode:overlay}
-@keyframes sbShine{0%{background-position:-40% 0}100%{background-position:140% 0}}
-#boot .bt-bar em{width:14px!important;height:14px!important;margin:-7px 0 0 -7px!important;background:radial-gradient(circle,#fff,#ffe3a0 45%,rgba(246,180,80,0) 72%)!important;box-shadow:0 0 18px 6px rgba(246,196,110,.7)!important}
-#boot .bt-st{width:min(380px,76vw)!important;margin-top:16px!important;font:600 11px/1.2 Cinzel,Georgia,serif!important;letter-spacing:.32em!important;text-transform:uppercase;color:#e9d6b0!important}
-#boot #btPc{font:700 12px/1.2 Cinzel,Georgia,serif!important;letter-spacing:.1em!important;color:#f6c46e!important;opacity:.95!important}
-#boot .bt-tip{font:300 14px/1.5 Outfit,system-ui,sans-serif!important;letter-spacing:.02em;color:#d8cbb0!important}
-`;document.head.appendChild(st)}
 /* ================= talking mouths, done properly =================
    1. Find the painted mouth on each model: scan the front of the face, sample its texture, take the darkest line between nose and chin (the lip line), and its width.
    2. When the character speaks, a small mouth opening (dark inside, a hint of upper teeth, soft edges) grows down from that line, parented to the head bone.
@@ -15663,9 +15627,8 @@ function mmDragInit(){const D=$('mmDrag');
 {const _mp=menuPreview;menuPreview=function(dt,now){dt=Math.max(0,Math.min(dt||0,.05));try{gsHero();gsMenuArm();gsTick();gsHeroLook(dt)}catch(x){}if(!isFinite(CVW.curD)||Math.abs(CVW.curD)>50){CVW.curD=CVW.dist;CVW.cur=CVW.rot;CVW.curP=CVW.pitch}if(!CVW.on){CVW.cur=W.g.rotation.y;return _mp(dt,now)}const t=now*.001;const narrow=innerWidth<760;
   CVW.idle=(CVW.idle||0)+dt;capeTierSync();const sw=CVW.idle>4?Math.sin(t*.25)*.35*Math.min(1,(CVW.idle-4)/3):0;const k=1-Math.exp(-dt*(CVW.idle>4?2.2:9));CVW.cur+=(CVW.rot+sw-CVW.cur)*k;CVW.curP+=(CVW.pitch-CVW.curP)*k;CVW.curD+=(CVW.dist-CVW.curD)*k;
   W.g.position.copy(SPAWN);W.g.rotation.y=CVW.cur;P.walkT=0;animateHero(dt,0,false,t);W.castArm.rotation.x=W.castBase+Math.sin(t*1.6)*.05;W.body.position.y=Math.sin(t*1.2)*.02;
-  if(Math.random()<.3)SP.emit(orbPos(),{c0:W.orbCol,c1:0x3a1a80,s0:.35,s1:.05,life:.9,up:.7,speed:.5});
   const d=CVW.curD,zf=clamp((3.8-d)/2.4,0,1),ty=lerp(1.0,1.5,zf);const cy=Math.max(.2,ty+Math.sin(CVW.curP)*d);const hz=Math.cos(CVW.curP)*d;
-  camera.position.set(SPAWN.x,cy,SPAWN.z+hz);const off=narrow?0:d*.36;camera.lookAt(SPAWN.x+off,narrow?ty-d*.13:ty,SPAWN.z);
+  camera.position.set(SPAWN.x,cy,SPAWN.z+hz);const off=narrow?0:-d*.34;camera.lookAt(SPAWN.x+off,narrow?ty-d*.13:ty,SPAWN.z);
   pLight.position.set(SPAWN.x+1.2,2.6,SPAWN.z+2.6);heroShadow.position.set(SPAWN.x,.06,SPAWN.z);P.pos.copy(SPAWN);updateLampLights(dt)}}
 /* keep the player's chosen name when continuing */
 for(const id of['continueBtn','owGo','newBtn'])if($(id))$(id).addEventListener('click',()=>{if(CVW.on)mmCloseChar();if(nameEdited){const v=($('nameIn').value||'').trim().slice(0,16);if(v)HERO.name=v}if(HERO.g!=='f')setHero('f')});
@@ -17985,22 +17948,16 @@ function playFilmOne(done,opt){const SUBS=opt.subs||FHQ.subs||FILM.subs||[];if(F
    When the story starts and the flat is not ready yet (furniture, characters, textures still downloading - mostly on a first
    visit to the GitHub site), a quiet loading screen shows instead of black: the title, a soft moving bar, a line of lore.
    No music. It waits for the flat, then gives way to "Ten years ago". If everything is already there it never appears. */
-const LD={el:null,done:0};
+const LD={el:null,done:0,prog:null};
+/* the same screen as the boot one (assets/ui_load.webp, from the art template): rotating lines, a gold bar.
+   The bar shows real progress when there is one (the film download), otherwise it eases toward the end while it waits. */
 function ldUI(){if(LD.el)return LD.el;const st=document.createElement('style');st.textContent=`
-#ldScr{position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1c1430 0%,#0a0712 60%,#040308 100%);opacity:0;transition:opacity .7s ease;pointer-events:none}
-#ldScr.on{opacity:1;pointer-events:auto}
-#ldScr .in{text-align:center;color:#efe3cc;width:min(520px,82vw)}
-#ldScr .logo{width:min(520px,78vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 26px rgba(180,110,255,.35)) drop-shadow(0 0 50px rgba(255,150,40,.18));animation:ldBreath 3.6s ease-in-out infinite}
-@keyframes ldBreath{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.025);opacity:1}}
-#ldScr .bar{position:relative;height:2px;margin:34px auto 18px;width:100%;background:rgba(255,236,200,.12);border-radius:2px;overflow:hidden}
-#ldScr .bar i{position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,#ffa62b,#b061d0,transparent);animation:ldRun 1.6s ease-in-out infinite}
-@keyframes ldRun{0%{left:-34%}100%{left:100%}}
-#ldScr .tip{font:italic 400 clamp(13px,1.6vw,16px)/1.5 Georgia,serif;color:rgba(239,227,204,.72);min-height:3em;transition:opacity .6s}
-#ldScr .lb{margin-top:10px;font:600 10px/1 Outfit,system-ui;letter-spacing:.4em;color:rgba(239,227,204,.4)}`;document.head.appendChild(st);
-  const d=document.createElement('div');d.id='ldScr';d.innerHTML='<div class="in"><img class="logo" src="assets/logo.webp" alt="Sorcière"><div class="bar"><i></i></div><div class="tip"></div><div class="lb">LOADING</div></div>';document.body.appendChild(d);LD.el=d;return d}
-const LD_TIPS=['Paris, after midnight, when the whole city is asleep.','Grandma talked to the moon. Everyone thought she was just a sweet old lady.','Every clock in the flat stopped at four.','A light, once given, always finds its way home.'];
-function ldShow(){const d=ldUI();let i=0;const tip=d.querySelector('.tip');tip.textContent=LD_TIPS[0];clearInterval(LD.iv);LD.iv=setInterval(()=>{tip.style.opacity='0';setTimeout(()=>{i=(i+1)%LD_TIPS.length;tip.textContent=LD_TIPS[i];tip.style.opacity='1'},600)},4200);requestAnimationFrame(()=>d.classList.add('on'))}
-function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.classList.remove('on')}
+#ldScr{z-index:100002;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility .6s}
+#ldScr.on{opacity:1;visibility:visible;pointer-events:auto}`;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='ldScr';d.className='ldv';d.innerHTML='<div class="ldBg"></div><p class="ldH"></p><p class="ldS"></p><p class="ldL">Loading <i>...</i></p><div class="ldBar"><i></i></div>';document.body.appendChild(d);LD.el=d;return d}
+function ldShow(){const d=ldUI();try{LD.stop&&LD.stop()}catch(x){}LD.stop=ldLines(d,false);LD.t0=performance.now();LD.prog=null;const bar=d.querySelector('.ldBar i');bar.style.setProperty('--p',.02);
+  clearInterval(LD.iv);LD.iv=setInterval(()=>{const k=LD.prog?Math.max(.02,Math.min(1,LD.prog())):.92*(1-Math.exp(-(performance.now()-LD.t0)/3500));bar.style.setProperty('--p',k)},200);requestAnimationFrame(()=>d.classList.add('on'))}
+function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.querySelector('.ldBar i').style.setProperty('--p',1);try{LD.stop&&LD.stop()}catch(x){}LD.stop=null;LD.prog=null;LD.el.classList.remove('on')}
 function ldPrewarm(){try{const R=OPN.R;const seen=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap'])if(m[k]&&!seen.has(m[k])){seen.add(m[k]);try{renderer.initTexture(m[k])}catch(x){}}});
   for(const [p,l] of [[R.L(.4,1.7,2.4),R.L(1.4,1.1,-.6)],[R.L(-3.4,4.3,22),R.L(.6,1.6,4)],[R.L(2.6,1.55,.9),R.L(-1.2,1,2.4)]]){const c=camera.clone();c.position.copy(p);c.lookAt(l);c.updateMatrixWorld();renderer.compile(scene,c);renderer.render(scene,c)}}catch(x){console.warn('prewarm',x)}}
 function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
@@ -18020,9 +17977,8 @@ function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const lis
 function fhqProgress(){if(!FHQ.list)return 0;let a=0,b=0;for(const s of FHQ.list){const z=FHQ.size[s]||12e6;b+=z;a+=FILM.pre&&FILM.pre[s]&&FILM.pre[s].url?z:Math.min(z,FHQ.got[s]||0)}return b?a/b:0}
 function fhqReady(){return !!FHQ.list&&FHQ.list.every(s=>FILM.pre[s]&&(FILM.pre[s].url||FILM.pre[s].failed))}
 {const _pf=playFilmHQ;playFilmHQ=function(done,opt){const self=this,args=arguments;if(opt&&opt.src)return _pf.apply(self,args);fhqPrefetch();if(fhqReady())return _pf.apply(self,args);
-  const d=ldUI();const tip=d.querySelector('.tip'),lb=d.querySelector('.lb');ldShow();clearInterval(LD.iv);tip.textContent='Remembering...';LD.wait=1;const t0=performance.now();
-  const iv=setInterval(()=>{const k=fhqProgress();lb.textContent='LOADING · '+Math.round(k*100)+'%';
-    if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{LD.wait=0;ldHide();lb.textContent='LOADING'},400)}},250)}}
+  ldShow();LD.prog=fhqProgress;LD.wait=1;const t0=performance.now();
+  const iv=setInterval(()=>{if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{LD.wait=0;ldHide()},400)}},250)}}
 
 /* ---------- the Hollow Crown, part II: its faces are prepared before the first change ----------
    Each new face (Hakuko, Gorgoloth, Azurmaw, ... Kaen) was built, and its shaders compiled, at the instant of the transformation,
@@ -18041,6 +17997,127 @@ const XOPW={done:0};
 {const _pk=pickChapter;pickChapter=function(id){const r=_pk.apply(this,arguments);LD.wait=1;const t0=performance.now();
   const ready=()=>{try{return(typeof ATC==='undefined'||ATC.done||!OPN.on)&&(!window.GS||!GS.pending||GS.pending<=0)}catch(x){return true}};
   const poll=()=>{if((ready()&&performance.now()-t0>1200)||performance.now()-t0>25000){try{renderer.compile(scene,camera)}catch(x){}LD.wait=0;setTimeout(ldHide,200);return}setTimeout(poll,200)};setTimeout(poll,300);return r}}
+/* ================= main menu, pause menu, settings and controls: from the art templates =================
+   Pause: the template picture (assets/ui_pause.webp, text painted out) with live items in the same place and style:
+   Continue, New Night, Chapters, Enter Open World, Settings. Selection = the red bar, the subtitle and the gold line.
+   Main menu: the same parchment panel and crest on the left, the 3D Paris scene and Maëlle (no wand) on the right.
+   Settings: the old options, in the same list. Controls: a read-only list of the keys (they cannot be changed).
+   Keyboard: arrows or W/S to move, Enter or Space to pick, Esc to go back. Mouse: hover and click. Touch: tap. */
+const UI2={ctx:null,view:'root',sel:0,items:[],confirm:0,saved:0,el:{}};
+(function(){const st=document.createElement('style');st.textContent=`
+.uiStg{position:absolute;left:0;top:50%;width:1672px;height:941px;transform-origin:0 50%;transform:translateY(-50%) scale(var(--ps,1));font-family:Outfit,system-ui,sans-serif;color:#3a0d22}
+.uiStg.pic{background:url(assets/ui_pause.webp) 0 0/1672px 941px no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 34%,transparent 50%);mask-image:linear-gradient(90deg,#000 0,#000 34%,transparent 50%)}
+.uiNav{position:absolute;left:130px;top:352px;width:470px;height:470px;pointer-events:auto;isolation:isolate}
+.uiNav.sub::before{content:'';position:absolute;z-index:-1;left:-130px;top:-30px;width:720px;height:540px;background:linear-gradient(90deg,#fbeee2 0,#fbeee2 64%,rgba(251,238,226,0) 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent 0,#000 8%,#000 90%,transparent)}
+#start .uiStg.pic{background-image:url(assets/ui_panel.webp);background-size:760px 941px;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 33%,transparent 44%);mask-image:linear-gradient(90deg,#000 0,#000 33%,transparent 44%)}
+.uiIt{display:block;position:relative;width:100%;margin:0;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:#3a0d22;font:500 44px/75px Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.uiIt b{display:block;font:inherit;white-space:nowrap;letter-spacing:.002em;transition:font-size .18s ease,line-height .18s ease}
+.uiIt small{display:none;margin:-2px 0 0 9px;font:400 23px/1 Outfit,system-ui,sans-serif;color:#2a0a14;white-space:nowrap}
+.uiIt.sel{padding-bottom:37px}.uiIt.sel b{font-size:52px;line-height:66px}.uiIt.sel small{display:block;animation:uiIn .25s ease}
+.uiIt.sel:before{content:'';position:absolute;left:-41px;top:8px;width:13px;height:85px;background:#bb0634}
+.uiIt.sel:after{content:'';position:absolute;left:1px;bottom:16px;width:363px;height:3px;background:linear-gradient(90deg,#f7b733,#f2a00c 85%,rgba(242,160,12,0));animation:uiLn .35s ease}
+.uiIt.lockd b{opacity:.5}.uiIt.warn b{color:#9a0a26}.uiIt.shake{animation:uiSh .35s}
+@keyframes uiIn{from{opacity:0;transform:translateY(-4px)}}@keyframes uiLn{from{width:0}}@keyframes uiSh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.uiHd{display:flex;align-items:center;gap:14px;height:62px;margin:0 0 6px;font:600 40px/1 Outfit,system-ui,sans-serif;color:#3a0d22}
+.uiHd button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(58,13,34,.35);background:none;color:#3a0d22;font:500 30px/1 Outfit,system-ui,sans-serif;cursor:pointer;padding:0 0 4px}.uiHd button:hover{border-color:#bb0634;color:#bb0634}
+.uiScroll{width:440px;max-height:400px;overflow-y:auto;scrollbar-width:none;padding:0 6px 14px 50px;margin-left:-50px;-webkit-mask-image:linear-gradient(180deg,#000 88%,transparent);mask-image:linear-gradient(180deg,#000 88%,transparent)}.uiScroll::-webkit-scrollbar{display:none}
+.uiRow{position:relative;display:grid;grid-template-columns:250px 1fr;align-items:center;gap:12px;width:100%;margin:0;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:#3a0d22;font:500 30px/54px Outfit,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.uiRow em{font:600 25px/1 Outfit,system-ui,sans-serif;font-style:normal;color:#8a0f2a;white-space:nowrap}
+.uiRow.sel:before{content:'';position:absolute;left:-41px;top:9px;width:13px;height:36px;background:#bb0634}
+.uiRow.sel>span{color:#1e0510}.uiRow.ro em span{font:400 18px/1.7 Outfit,system-ui,sans-serif;color:#5a3a3a}.uiRow.ro{cursor:default;grid-template-columns:190px 1fr;font-size:24px;line-height:44px}.uiRow.ro em{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.uiRow kbd{display:inline-block;min-width:30px;padding:2px 7px;border:2px solid rgba(58,13,34,.55);border-radius:8px;font:500 17px/1.15 Outfit,system-ui,sans-serif;color:#3a0d22;text-align:center;background:rgba(255,250,240,.5)}
+.uiRow.sec{cursor:default;font:600 19px/1 Outfit,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a5a3a;padding:18px 0 6px}
+.uiNote{margin:2px 0 8px;font:400 19px/1.35 Outfit,system-ui,sans-serif;color:#6a4a3a}
+.uiPil{margin-top:6px;font:500 17px/1 Outfit,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#2f7a4a;opacity:.8}
+/* pause */
+#pause.pz2{display:block!important;padding:0!important;background:#fbefe2!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden!important;text-align:left;animation:pzIn .3s ease}
+#pause.pz2.hidden{display:none!important}#pause.pz2>h2,#pause.pz2>.btns{display:none!important}@keyframes pzIn{from{opacity:0}}
+#pause .pzBg{position:absolute;inset:0;background:url(assets/ui_pause.webp) right center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 30%,#000 48%);mask-image:linear-gradient(90deg,transparent 0,transparent 30%,#000 48%)}
+@media (max-aspect-ratio:9/10){#pause .pzBg{background:#fbefe2}}
+/* main menu: the panel lives inside #mm, over the 3D scene */
+#start.mm2{background:none!important}
+#start.mm2 #mm{position:absolute!important;inset:0!important;width:auto!important;max-height:none!important;transform:none!important;overflow:visible!important;pointer-events:none;z-index:3}
+#start.mm2 #mm>*:not(.uiStg){display:none!important}
+#mmCard2{left:auto!important;right:max(4vw,22px)!important}#mmCardTog{left:auto!important;right:calc(22px + env(safe-area-inset-right,0px))!important}`;document.head.appendChild(st)})();
+{const R=document.documentElement;const f=()=>R.style.setProperty('--ps',Math.min(innerHeight/941,innerWidth/560));f();addEventListener('resize',f)}
+
+function ui2Stage(host,bg){const s=document.createElement('div');s.className='uiStg pic';const n=document.createElement('div');n.className='uiNav';s.appendChild(n);
+  if(bg){const b=document.createElement('div');b.className='pzBg';host.appendChild(b)}host.appendChild(s);return n}
+const ui2Cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+function ui2Hero(){return{nm:(save&&save.name)||HERO.name||'Maëlle',lv:(save&&save.level)||1}}
+function ui2OwItem(){const lk=mmLocked();return{t:'Enter Open World',s:lk?'Complete the story to unlock':mmStoryDone()?'All of Paris, yours to explore':'Explore freely from the beginning',cls:lk?'lockd':'',
+  a:it=>{if(mmLocked()){it.s='The open world opens after the main story.';ui2Draw(true);const b=UI2.el.nav.querySelector('.uiIt.sel');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}
+    if(UI2.ctx==='pause'){try{manualSave()}catch(x){}}mmAuto('ow');setMode('open')}}}
+function ui2RootItems(){const it=[],ow=MODE==='open',H=ui2Hero(),hasSave=!!(save&&save.level);
+  const restart=(t,s,go)=>({t,s,cls:'',a:i=>{if(performance.now()-UI2.confirm>4000){UI2.confirm=performance.now();i.t0=i.t0||i.t;i.s0=i.s0||i.s;i.t='Start over?';i.s='This replaces your saved night. Press again to confirm.';i.cls='warn';ui2Draw(true);
+      setTimeout(()=>{if(performance.now()-UI2.confirm>=3900){i.t=i.t0;i.s=i.s0;i.cls='';ui2Draw(true)}},4000);return}go()}});
+  if(UI2.ctx==='pause'){it.push({t:'Continue',s:'Resume your journey',a:()=>togglePause()});
+    if(!ow){it.push(restart('New Night','Start the night again from the beginning',()=>$('resetBtn').click()));it.push({t:'Chapters',s:'Replay any part of the night',a:()=>$('chapBtn2').click()});it.push(ui2OwItem())}
+    else it.push({t:'Story Mode',s:'Back to the main campaign',a:()=>$('storyBtn2').click()})}
+  else if(ow){it.push({t:'Enter Open World',s:hasSave?`Explore Paris as ${H.nm}, level ${H.lv}`:'Explore all of Paris freely',a:()=>$('owGo').click()});it.push({t:'Story Mode',s:'Back to the main campaign',a:()=>{mmAuto('story');setMode('story')}})}
+  else{if(hasSave)it.push({t:'Continue',s:`${H.nm}, level ${H.lv}${save.won?' · the night is won':''}`,a:()=>$('continueBtn').click()});
+    if(hasSave)it.push(restart('New Night','Start the campaign again from the beginning',()=>$('newBtn').click()));else it.push({t:'Begin the Night',s:'Start the main campaign',a:()=>$('newBtn').click()});
+    if(hasSave)it.push({t:'Chapters',s:'Replay any part of the night',a:()=>$('chapBtn').click()});it.push(ui2OwItem())}
+  it.push({t:'Settings',s:'Difficulty, sound, graphics, controls',a:()=>ui2View('set')});return it}
+function ui2SetItems(){const P=UI2.ctx==='pause',ow=MODE==='open',it=[];const row=(l,v,a)=>({row:1,l,v,a});
+  it.push(row('Difficulty',()=>ui2Cap(DIFF),()=>{const o=['easy','medium','hard'];setDiff(o[(o.indexOf(DIFF)+1)%3]);if(started)try{writeSave()}catch(x){}}));
+  it.push(row('Sound',()=>muted?'Off':'On',()=>$('soundBtn').click()));
+  it.push(row('Music',()=>musicOn?'On':'Off',()=>$('musicBtn').click()));
+  it.push(row('Graphics',()=>ui2Cap((($('gfxBtn')||{}).textContent||'').replace(/^Graphics:\s*/i,'')),()=>$('gfxBtn').click()));
+  it.push(row('Vibration',()=>(typeof VIBE==='undefined'||VIBE)?'On':'Off',()=>$('vibBtn').click()));
+  it.push(row('Combo indicator',()=>(typeof CMBUI==='undefined'||CMBUI.on)?'On':'Off',()=>$('cmbBtn').click()));
+  if(ow){it.push(row('Safe mode',()=>SAFE?'On':'Off',()=>$('safeBtn2').click()));
+    if(P){it.push(row('Time',()=>ui2Cap(($('todBtn').textContent||'').replace(/^Time:\s*/i,'')),()=>$('todBtn').click()));it.push(row('Abandon quest',()=>'',()=>$('abandonBtn').click()))}}
+  else{if(P)it.push(row('Save game',()=>UI2.saved?'Saved':'',()=>{$('saveBtn').click();UI2.saved=1;setTimeout(()=>{UI2.saved=0;ui2Draw(true)},1500)}));
+    if(!P&&!mmStoryDone())it.push(row('Pilot mode',()=>MM.pilot?'On':'Off',()=>{MM.pilot=!MM.pilot;try{localStorage.setItem('sorciere-pilot',MM.pilot?'1':'0')}catch(e){}}))}
+  it.push(row('Controls',()=>'›',()=>ui2View('ctl')));return it}
+const UI2_KEYS=[['Move',['W','A','S','D','or','↑','←','↓','→']],['Sprint',['Shift']],['Jump',['Space']],['Fly',['Space'],'twice'],['Blink · teleport',['F']],['Cast spells',['1','to','0']],['More spells',['Z','X','V','G','H']],['Look around',['Mouse'],'drag'],['Next target',['Tab']],['Grimoire',['K']],['Zoom',['+','-']],['Pause',['P','or','Esc']],
+  ['sec','Cutscenes'],['Next line',['Enter']],['Look around',['Mouse'],'drag'],['Skip',['Esc']],
+  ['sec','Open world'],['Talk · interact',['E']],['Punch',['R']],['Map',['M']],['Bag',['B']],['Perform',['T']]];
+const UI2_TOUCH=[['Move','Left thumb · push fully to sprint'],['Jump · fly','Jump button, tap again in the air'],['Cast','Tap the screen or a spell'],['Look around','Drag on the right'],['Pause','Pause button'],['sec','Cutscenes'],['Next line','Tap'],['Look around','Drag'],['Skip','Skip button']];
+function ui2Draw(keep){const n=UI2.el.nav;if(!n)return;const sc=n.querySelector('.uiScroll');const top=sc?sc.scrollTop:0;let h='';
+  if(UI2.view==='root'){if(!keep)UI2.items=ui2RootItems();UI2.items.forEach((it,i)=>{h+=`<button class="uiIt ${it.cls||''}${i===UI2.sel?' sel':''}" data-i="${i}"><b>${it.t}</b><small>${it.s||''}</small></button>`});
+    if(UI2.ctx==='menu'&&MODE!=='open'&&!mmStoryDone()&&MM.pilot)h+='<div class="uiPil">Pilot mode on</div>'}
+  else if(UI2.view==='set'){if(!keep)UI2.items=ui2SetItems();h+='<div class="uiHd"><button data-back aria-label="Back">‹</button>Settings</div><div class="uiScroll">';
+    UI2.items.forEach((it,i)=>{h+=`<button class="uiRow${i===UI2.sel?' sel':''}" data-i="${i}"><span>${it.l}</span><em>${it.v()}</em></button>`});h+='</div>'}
+  else{UI2.items=[];h+='<div class="uiHd"><button data-back aria-label="Back">‹</button>Controls</div><div class="uiScroll"><p class="uiNote">For reference. The keys cannot be changed.</p>';
+    for(const [a,k,tx] of(isTouch?UI2_TOUCH:UI2_KEYS)){if(a==='sec'){h+=`<div class="uiRow sec">${k}</div>`;continue}
+      const r=isTouch?k:k.map(x=>x==='to'||x==='or'?`<span>${x}</span>`:`<kbd>${x}</kbd>`).join('')+(tx?`<span>${tx}</span>`:'');
+      h+=`<div class="uiRow ro"><span>${a}</span><em>${r}</em></div>`}h+='</div>'}
+  n.innerHTML=h;n.classList.toggle('sub',UI2.view!=='root');const s2=n.querySelector('.uiScroll');if(s2&&keep)s2.scrollTop=top;
+  n.querySelectorAll('[data-i]').forEach(b=>{b.addEventListener('mouseenter',()=>{if(+b.dataset.i!==UI2.sel){UI2.sel=+b.dataset.i;ui2Mark()}});b.addEventListener('click',e=>{e.stopPropagation();UI2.sel=+b.dataset.i;ui2Go()})});
+  const bk=n.querySelector('[data-back]');if(bk)bk.addEventListener('click',e=>{e.stopPropagation();ui2Back()});ui2Mark()}
+function ui2Mark(){const n=UI2.el.nav;if(!n)return;n.querySelectorAll('[data-i]').forEach(b=>b.classList.toggle('sel',+b.dataset.i===UI2.sel));const s=n.querySelector('[data-i].sel');if(s&&s.scrollIntoView&&UI2.view!=='root')s.scrollIntoView({block:'nearest'})}
+function ui2View(v){UI2.view=v;UI2.sel=0;ui2Draw()}
+function ui2Back(){try{sfx.blip&&sfx.blip()}catch(x){}if(UI2.view==='ctl'){ui2View('set');UI2.sel=Math.max(0,UI2.items.length-1);ui2Mark();return}if(UI2.view==='set'){ui2View('root');UI2.sel=Math.max(0,UI2.items.findIndex(i=>i.t==='Settings'));ui2Mark();return}}
+function ui2Go(){const it=UI2.items[UI2.sel];if(!it)return;try{initAudio();sfx.blip&&sfx.blip()}catch(x){}try{it.a(it)}catch(x){console.warn('menu',x)}if(it.row&&UI2.view==='set')ui2Draw(true)}
+function ui2Open(ctx){UI2.ctx=ctx;UI2.el.nav=ctx==='pause'?UI2.el.pnav:UI2.el.mnav;UI2.view='root';UI2.sel=0;UI2.confirm=0;ui2Draw()}
+/* build: the main menu panel inside #mm, the pause picture inside #pause */
+UI2.el.mnav=ui2Stage($('mm'),false);
+{const p=$('pause');p.classList.add('pz2');UI2.el.pnav=ui2Stage(p,true);
+  new MutationObserver(()=>{if(!p.classList.contains('hidden')){if(UI2.ctx!=='pause'||UI2.pOpen!==1){UI2.pOpen=1;ui2Open('pause')}}else if(UI2.pOpen){UI2.pOpen=0;if(!started)ui2Open('menu')}}).observe(p,{attributes:true,attributeFilter:['class']})}
+/* the old list and settings panel are replaced: anything that asked them to refresh now refreshes the new panel */
+mmList=function(){if(UI2.ctx==='menu'&&UI2.view==='root')ui2Draw()};
+mmShowSet=function(on){if(UI2.ctx!=='menu')return;ui2View(on?'set':'root')};
+mmSync=function(){if(UI2.ctx==='menu'&&UI2.view==='set')ui2Draw(true)};
+ui2Open('menu');
+/* keys */
+function ui2Live(){if(UI2.ctx==='pause')return paused&&!$('pause').classList.contains('hidden')&&$('chapters').classList.contains('hidden');
+  if(started||!window.TTL_DONE||!$('chapters').classList.contains('hidden'))return false;const S=$('start');return !!S&&!S.classList.contains('hidden')&&!S.classList.contains('cv')&&getComputedStyle(S).display!=='none'}
+addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;if(!ui2Live())return;const c=e.code;let done=1;
+  if(UI2.view==='ctl'){const s=UI2.el.nav.querySelector('.uiScroll');if(c==='ArrowDown'||c==='KeyS'){s.scrollTop+=60}else if(c==='ArrowUp'||c==='KeyW'){s.scrollTop-=60}else if(c==='Escape'||c==='Backspace'||c==='Enter'||c==='Space'||c==='ArrowLeft')ui2Back();else done=0}
+  else if(c==='ArrowDown'||c==='KeyS'){UI2.sel=(UI2.sel+1)%UI2.items.length;ui2Mark()}
+  else if(c==='ArrowUp'||c==='KeyW'){UI2.sel=(UI2.sel-1+UI2.items.length)%UI2.items.length;ui2Mark()}
+  else if(c==='Enter'||c==='Space'||c==='NumpadEnter'){if(!e.repeat)ui2Go()}
+  else if((c==='ArrowRight'||c==='ArrowLeft')&&UI2.view==='set'){ui2Go()}
+  else if(c==='Escape'||c==='Backspace'||(c==='KeyP'&&UI2.ctx==='pause')){if(UI2.view!=='root')ui2Back();else if(UI2.ctx==='pause')togglePause();else done=0}
+  else done=0;
+  if(done){e.preventDefault();e.stopImmediatePropagation()}},true);
+
+/* ---------- Maëlle on the title screen: no wand, arms at rest, standing right of the panel ---------- */
+gsMenuArm=function(){const e=W&&W.g&&W.g.userData.gs;if(!e||!e.pose||!e._menuArm)return;e._menuArm=false;delete e.pose.off.RightArm;delete e.pose.off.RightForeArm;delete e.pose.off.RightHand};
+{let last=null,lastH=null;setInterval(()=>{try{const h=W&&W.orb&&W.orb.parent;if(!h)return;const onMenu=!started;if(onMenu!==last||h!==lastH){last=onMenu;lastH=h;h.visible=!onMenu}}catch(x){}},150)}
+window.__ttlGo=()=>{try{initAudio()}catch(x){}};
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 

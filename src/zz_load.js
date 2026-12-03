@@ -2,22 +2,16 @@
    When the story starts and the flat is not ready yet (furniture, characters, textures still downloading - mostly on a first
    visit to the GitHub site), a quiet loading screen shows instead of black: the title, a soft moving bar, a line of lore.
    No music. It waits for the flat, then gives way to "Ten years ago". If everything is already there it never appears. */
-const LD={el:null,done:0};
+const LD={el:null,done:0,prog:null};
+/* the same screen as the boot one (assets/ui_load.webp, from the art template): rotating lines, a gold bar.
+   The bar shows real progress when there is one (the film download), otherwise it eases toward the end while it waits. */
 function ldUI(){if(LD.el)return LD.el;const st=document.createElement('style');st.textContent=`
-#ldScr{position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1c1430 0%,#0a0712 60%,#040308 100%);opacity:0;transition:opacity .7s ease;pointer-events:none}
-#ldScr.on{opacity:1;pointer-events:auto}
-#ldScr .in{text-align:center;color:#efe3cc;width:min(520px,82vw)}
-#ldScr .logo{width:min(520px,78vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 0 26px rgba(180,110,255,.35)) drop-shadow(0 0 50px rgba(255,150,40,.18));animation:ldBreath 3.6s ease-in-out infinite}
-@keyframes ldBreath{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.025);opacity:1}}
-#ldScr .bar{position:relative;height:2px;margin:34px auto 18px;width:100%;background:rgba(255,236,200,.12);border-radius:2px;overflow:hidden}
-#ldScr .bar i{position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,#ffa62b,#b061d0,transparent);animation:ldRun 1.6s ease-in-out infinite}
-@keyframes ldRun{0%{left:-34%}100%{left:100%}}
-#ldScr .tip{font:italic 400 clamp(13px,1.6vw,16px)/1.5 Georgia,serif;color:rgba(239,227,204,.72);min-height:3em;transition:opacity .6s}
-#ldScr .lb{margin-top:10px;font:600 10px/1 Outfit,system-ui;letter-spacing:.4em;color:rgba(239,227,204,.4)}`;document.head.appendChild(st);
-  const d=document.createElement('div');d.id='ldScr';d.innerHTML='<div class="in"><img class="logo" src="assets/logo.webp" alt="Sorcière"><div class="bar"><i></i></div><div class="tip"></div><div class="lb">LOADING</div></div>';document.body.appendChild(d);LD.el=d;return d}
-const LD_TIPS=['Paris, after midnight, when the whole city is asleep.','Grandma talked to the moon. Everyone thought she was just a sweet old lady.','Every clock in the flat stopped at four.','A light, once given, always finds its way home.'];
-function ldShow(){const d=ldUI();let i=0;const tip=d.querySelector('.tip');tip.textContent=LD_TIPS[0];clearInterval(LD.iv);LD.iv=setInterval(()=>{tip.style.opacity='0';setTimeout(()=>{i=(i+1)%LD_TIPS.length;tip.textContent=LD_TIPS[i];tip.style.opacity='1'},600)},4200);requestAnimationFrame(()=>d.classList.add('on'))}
-function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.classList.remove('on')}
+#ldScr{z-index:100002;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility .6s}
+#ldScr.on{opacity:1;visibility:visible;pointer-events:auto}`;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='ldScr';d.className='ldv';d.innerHTML='<div class="ldBg"></div><p class="ldH"></p><p class="ldS"></p><p class="ldL">Loading <i>...</i></p><div class="ldBar"><i></i></div>';document.body.appendChild(d);LD.el=d;return d}
+function ldShow(){const d=ldUI();try{LD.stop&&LD.stop()}catch(x){}LD.stop=ldLines(d,false);LD.t0=performance.now();LD.prog=null;const bar=d.querySelector('.ldBar i');bar.style.setProperty('--p',.02);
+  clearInterval(LD.iv);LD.iv=setInterval(()=>{const k=LD.prog?Math.max(.02,Math.min(1,LD.prog())):.92*(1-Math.exp(-(performance.now()-LD.t0)/3500));bar.style.setProperty('--p',k)},200);requestAnimationFrame(()=>d.classList.add('on'))}
+function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.querySelector('.ldBar i').style.setProperty('--p',1);try{LD.stop&&LD.stop()}catch(x){}LD.stop=null;LD.prog=null;LD.el.classList.remove('on')}
 function ldPrewarm(){try{const R=OPN.R;const seen=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap'])if(m[k]&&!seen.has(m[k])){seen.add(m[k]);try{renderer.initTexture(m[k])}catch(x){}}});
   for(const [p,l] of [[R.L(.4,1.7,2.4),R.L(1.4,1.1,-.6)],[R.L(-3.4,4.3,22),R.L(.6,1.6,4)],[R.L(2.6,1.55,.9),R.L(-1.2,1,2.4)]]){const c=camera.clone();c.position.copy(p);c.lookAt(l);c.updateMatrixWorld();renderer.compile(scene,c);renderer.render(scene,c)}}catch(x){console.warn('prewarm',x)}}
 function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
@@ -37,9 +31,8 @@ function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const lis
 function fhqProgress(){if(!FHQ.list)return 0;let a=0,b=0;for(const s of FHQ.list){const z=FHQ.size[s]||12e6;b+=z;a+=FILM.pre&&FILM.pre[s]&&FILM.pre[s].url?z:Math.min(z,FHQ.got[s]||0)}return b?a/b:0}
 function fhqReady(){return !!FHQ.list&&FHQ.list.every(s=>FILM.pre[s]&&(FILM.pre[s].url||FILM.pre[s].failed))}
 {const _pf=playFilmHQ;playFilmHQ=function(done,opt){const self=this,args=arguments;if(opt&&opt.src)return _pf.apply(self,args);fhqPrefetch();if(fhqReady())return _pf.apply(self,args);
-  const d=ldUI();const tip=d.querySelector('.tip'),lb=d.querySelector('.lb');ldShow();clearInterval(LD.iv);tip.textContent='Remembering...';LD.wait=1;const t0=performance.now();
-  const iv=setInterval(()=>{const k=fhqProgress();lb.textContent='LOADING · '+Math.round(k*100)+'%';
-    if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{LD.wait=0;ldHide();lb.textContent='LOADING'},400)}},250)}}
+  ldShow();LD.prog=fhqProgress;LD.wait=1;const t0=performance.now();
+  const iv=setInterval(()=>{if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{LD.wait=0;ldHide()},400)}},250)}}
 
 /* ---------- the Hollow Crown, part II: its faces are prepared before the first change ----------
    Each new face (Hakuko, Gorgoloth, Azurmaw, ... Kaen) was built, and its shaders compiled, at the instant of the transformation,
