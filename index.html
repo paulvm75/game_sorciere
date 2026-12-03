@@ -13636,7 +13636,7 @@ function filmPrefetch(src){FILM.pre=FILM.pre||{};if(FILM.pre[src])return;const P
 const CLB={on:0,base:null};
 function clashLook(on){try{if(on&&!CLB.on){CLB.on=1;CLB.base={pr:renderer.getPixelRatio(),hemi:hemi.intensity,moon:moonLight.intensity,bloom:bloomPass&&bloomPass.strength,
       lift:gradePass&&gradePass.uniforms.uLift.value,sat:gradePass&&gradePass.uniforms.uSat.value,sharp:gradePass&&gradePass.uniforms.uSharp.value,fog:scene.fog.density};
-      if(!isTouch){const pr=Math.min(window.devicePixelRatio||1,2);if(pr>CLB.base.pr){renderer.setPixelRatio(pr);resize()}}}
+      /* (no more forcing the pixel ratio up to 2 here: on a Retina laptop that is four times the pixels and the game chokes) */}
     else if(!on&&CLB.on){CLB.on=0;const b=CLB.base;hemi.intensity=b.hemi;moonLight.intensity=b.moon;scene.fog.density=b.fog;if(bloomPass)bloomPass.strength=b.bloom;
       if(gradePass){const u=gradePass.uniforms;u.uLift.value=b.lift;u.uSat.value=b.sat;u.uSharp.value=b.sharp}if(renderer.getPixelRatio()!==b.pr){renderer.setPixelRatio(b.pr);resize()}}}catch(x){console.warn('clashLook',x)}}
 {const _mt=muTick;muTick=function(dt){_mt(dt);
@@ -16235,7 +16235,7 @@ function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next
     {dur:2.6,fov:48,cut:true,cam:k=>({pos:headOf(P.pos,2.4).addScaledVector(V3(P.pos.x-kp.x,0,P.pos.z-kp.z).normalize(),4.5),look:headOf(kp,1.5+k*3)}),onStart:()=>{sx('cackle',1);after(.5,()=>{flash(headOf(kp,1.2),0xff6040,26);SP.emit(headOf(kp,1.2),{n:120,c0:0xffffff,c1:0xff5020,speed:10,life:1,s0:.5,s1:.04});SM.emit(headOf(kp,1),{n:30,c0:0x401010,c1:0x080204,s0:2,s1:6,life:1.6,a:.6,speed:3});opnFoxOff();
         for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}})}},
     {who:'@',text:'Fine. If I have to go through every monster in Paris to get to you, I will.',cam:witchShot(-1,3.6,2.2)}
-  ],()=>{OPN.on=0;OPN.freeze=0;bossTimer=40;peaceT=0;try{x5Hint('')}catch(x){}try{opnCardShow('','<span style="font-size:.4em;letter-spacing:.3em">Grandmother\'s pages</span>','0 / 7 recovered · Hakuko has the first',3.4)}catch(x){}next&&next()})}
+  ],()=>{OPN.on=0;OPN.freeze=0;bossTimer=40;peaceT=0;try{x5Hint('')}catch(x){}try{opnCardShow('Chapter I','<span style="font-size:.42em;letter-spacing:.26em">The Masked Fox</span>','Grandmother\'s pages · 0 / 7 · Hakuko has the first',3.8)}catch(x){}next&&next()})}
 
 /* ---------- the new story opening replaces the narrated intro, the old cutscene and the training ---------- */
 {const _pi=playIntro;playIntro=function(done){if(MODE==='open')return _pi.apply(this,arguments);try{OPN.story=1;opnBlack(true,0);opnCold(()=>{try{TUT.flyShown=true}catch(x){}done&&done()})}catch(x){console.warn(x);opnBlack(false,.3);_pi.apply(this,arguments)}}}
@@ -16355,11 +16355,14 @@ function ckHit(tg){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;const hp=headOf(
 /* clean up on the face-off or an abort */
 {const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C){for(const f of C.fire||[])scene.remove(f.dc);C.fire=[];try{ckDecoysOff()}catch(x){}}try{CK.ui&&(CK.ui.h.classList.remove('on'),CK.ui.r.style.display='none')}catch(x){}return _f.apply(this,arguments)}}
 {const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C){for(const f of C.fire||[])scene.remove(f.dc);try{ckDecoysOff()}catch(x){}}try{CK.ui&&(CK.ui.h.classList.remove('on'),CK.ui.r.style.display='none')}catch(x){}return _a.apply(this,arguments)}}
-/* ================= THE PAGE HUNT, on the broom =================
-   After the leap the broom flares and the chase goes up into the air above the quay, west toward the Trocadéro.
-   Hakuko runs the parapets below, tearing scraps off the stolen page: fly through the glowing scraps to charge your light.
-   Four scraps = one LIGHT BLAST (E): a comet that hunts her down. She throws fox-fire back at you; dodge it.
-   Three blasts and she is caught. She waits if you fall behind; nothing resets. */
+/* ================= the Hakuko chase, on foot =================
+   No broom, no flying. It teaches you to run fast, then to focus:
+   1. RUN: she races down the quay, faster than you run, slower than you sprint. Hold Shift.
+      She waits if you fall far behind, bolts when you close in. Lose her for a few seconds: back to the last checkpoint.
+   2. FOCUS: past the corner she is too fast to catch. Time slows; you keep chasing her in slow motion, aim and cast
+      (1, click, or any spell key). The light finds her, she falls.
+   Then a short, wide cinematic at the Trocadéro and Chapter I begins. */
+/* the on-screen marker over her head and the chase HUD look (kept from the retired broom version of the chase) */
 {const st=document.createElement('style');st.textContent=`
 #ckHud{gap:12px!important;padding:7px 14px 7px 7px!important;border-radius:14px!important;background:rgba(12,8,16,.62)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
 #ckHud .mk{width:34px!important;height:34px!important;border-radius:50%!important}
@@ -16370,64 +16373,6 @@ function ckHit(tg){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;const hp=headOf(
 #ckMark.full i{background:#fff1c2;box-shadow:0 0 16px rgba(255,220,140,1)}
 #ckRing{display:none!important}`;document.head.appendChild(st)}
 function ck2Mark(){let m=$('ckMark');if(!m){m=document.createElement('div');m.id='ckMark';m.innerHTML='<i></i><b></b>';document.body.appendChild(m)}return m}
-const CK2={paper:null};
-function ck2Paper(){const g=new THREE.Group();if(!CK2.paper)CK2.paper=canvasTex(64,80,x=>{x.fillStyle='#f6e8c4';x.fillRect(0,0,64,80);x.strokeStyle='rgba(90,60,30,.6)';x.lineWidth=1.5;for(let y=12;y<74;y+=7){x.beginPath();x.moveTo(8,y);x.bezierCurveTo(24,y-2,40,y+2,56,y);x.stroke()}x.fillStyle='rgba(255,220,140,.35)';x.fillRect(0,0,64,80)});
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.54),new THREE.MeshBasicMaterial({map:CK2.paper,side:THREE.DoubleSide,transparent:true}));g.add(pl);const gl=glowSprite(0xffd890,2.2,.75);g.add(gl);scene.add(g);g.userData.pl=pl;return g}
-opnChase=function(next){if(OPN.ab)return;const K=opnFox();OPN.freeze=0;OPN.chase={i:1,t:0,dir:1,next,hits:0,stun:0,burst:0,tAll:0,charge:0,sc:[],scT:1.2,ff:[],ffT:3,dec:[],fire:[],cm:null};opnCSS();
-  try{$('opnChase').classList.remove('on')}catch(x){}const u=ckUI();u.h.classList.add('on');u.pips.forEach(p=>p.classList.remove('on'));
-  if(!u.h.querySelector('.ch')){const c=document.createElement('div');c.className='ch';c.innerHTML='<i></i><i></i><i></i><i></i>';u.h.querySelector('.tx').appendChild(c)}u.chs=[...u.h.querySelectorAll('.ch i')];u.chs.forEach(i=>i.classList.remove('on'));
-  bossTimer=Math.max(bossTimer,9999);
-  /* the broom flares under her: the chase is in the air */
-  P.flying=true;P.glide=false;P.flyT=60;P.vy=Math.max(P.vy||0,9);try{sfx.fly()}catch(x){}try{runeFlash(P.pos,0xb58cff,3,.5)}catch(x){}
-  try{sxLoop('opnRun','rush',.3,{fade:1})}catch(x){}ckPop('CATCH HAKUKO','Fly through the torn pages · charge your light');
-  after(1.6,()=>{try{x5Hint(isTouch?'Chase her on the broom|fly through the glowing pages':'Chase her on the broom|fly through the glowing pages · Shift to go faster')}catch(x){}});
-  OPN.tipT&&clearTimeout(OPN.tipT);OPN.tipT=setTimeout(()=>{try{if(OPN.chase&&OPN.chase.charge<4)x5Hint('')}catch(x){}},9000)};
-opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||CS.active||paused)return;C.tAll+=dt;const u=ckUI();
-  if(!C.done){P.flying=true;P.flyT=Math.max(P.flyT||0,20)}
-  const hp=headOf(P.pos,1);const fp=headOf(K.g.position,1.2);const d=hp.distanceTo(fp);
-  let v=d>48?2.6:d>30?8.2:d>16?11.5:14.5;if(C.burst>0){C.burst-=dt;v=16}if(C.stun>0){C.stun-=dt;v=0}
-  let b=R[C.i+C.dir];if(!b){C.dir*=-1;b=R[C.i+C.dir];try{sx('cackle',.6)}catch(x){}}const a=R[C.i];const L=Math.max(.5,a.distanceTo(b));C.t+=v*dt/L;
-  if(C.t>=1){C.t=0;C.i+=C.dir;b=R[C.i+C.dir];if(!b){C.dir*=-1;b=R[C.i+C.dir]}}
-  const A=R[C.i],B=R[C.i+C.dir]||A;const hop=Math.sin(C.t*Math.PI)*(.8+L*.08);K.g.position.set(lerp(A.x,B.x,C.t),lerp(A.y,B.y,C.t)+hop,lerp(A.z,B.z,C.t));
-  if(C.stun>0){K.g.rotation.y+=dt*9*Math.max(0,C.stun-.3)}else K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(B.x-A.x,B.z-A.z),Math.min(1,dt*8));
-  if(K.anim){K.fe.t+=dt;try{K.anim(K.fe,dt,C.stun>0?0:Math.min(1.6,v/9),0)}catch(x){}}
-  if(Math.random()<.6)SP.emit(headOf(K.g.position,1.5),{n:1,c0:0xffe0a0,c1:0xff6040,speed:.4,life:.5,s0:.3,s1:.02});
-  /* torn scraps of the page drift up behind her */
-  C.scT-=dt;if(C.scT<=0&&C.sc.length<6&&C.stun<=0){C.scT=rand(1.3,1.9);const s=ck2Paper();const p=K.g.position.clone().add(V3(rand(-1.5,1.5),rand(3.2,5.8),rand(-1.5,1.5)));s.position.copy(p);C.sc.push({s,p,t:16,ph:Math.random()*6})}
-  for(let i=C.sc.length-1;i>=0;i--){const q=C.sc[i];q.t-=dt;q.ph+=dt;q.s.position.set(q.p.x+Math.sin(q.ph*1.3)*.4,q.p.y+Math.sin(q.ph*2)*.35,q.p.z+Math.cos(q.ph)*.4);q.s.userData.pl.rotation.set(Math.sin(q.ph*2)*.6,q.ph*2.2,Math.cos(q.ph*1.7)*.4);
-    if(q.s.position.distanceTo(hp)<2.6&&C.charge<4){C.charge++;try{sx('ofsparkle',.55,null,{rate:1+C.charge*.08})}catch(x){}SP.emit(q.s.position.clone(),{n:30,c0:0xffffff,c1:0xffc060,speed:3,life:.6,s0:.25,s1:.02});scene.remove(q.s);C.sc.splice(i,1);
-      if(C.charge>=4){ckPop('LIGHT CHARGED','');try{x5Hint(isTouch?'Tap · Light blast':'E · Light blast|or click',()=>ck2Blast())}catch(x){}}continue}
-    if(q.t<=0){scene.remove(q.s);C.sc.splice(i,1)}}
-  u.chs&&u.chs.forEach((c,i)=>c.classList.toggle('on',i<C.charge));
-  /* fox-fire thrown back at you */
-  C.ffT-=dt;if(C.ffT<=0&&d<34&&C.stun<=0){C.ffT=rand(2,2.8);const o=glowSprite(0xff7a30,1.4,1);o.add(glowSprite(0xffffff,.45,1));o.position.copy(headOf(K.g.position,1.6));scene.add(o);
-    const lead=hp.clone().add(V3((P.vx||0)*.4,0,(P.vz||0)*.4));const vel=lead.sub(o.position).normalize().multiplyScalar(19);C.ff.push({o,vel,t:3});try{sx('fireball',.35,null,{rate:1.3})}catch(x){}}
-  for(let i=C.ff.length-1;i>=0;i--){const f=C.ff[i];f.t-=dt;f.o.position.addScaledVector(f.vel,dt);FL.emit(f.o.position.clone(),{n:2,c0:0xffd080,c1:0xff3010,s0:.7,s1:.1,life:.3,speed:.6});
-    if(f.o.position.distanceTo(hp)<1.25){try{damagePlayer(maxHP()*.07)}catch(x){}try{opnFlash(260,'#5a1808')}catch(x){}P.shake=Math.max(P.shake||0,.5);SP.emit(f.o.position.clone(),{n:30,c0:0xffd080,c1:0xff3010,speed:4,life:.5});scene.remove(f.o);C.ff.splice(i,1);continue}
-    if(f.t<=0){scene.remove(f.o);C.ff.splice(i,1)}}
-  /* HUD + marker over her head */
-  u.d.textContent=Math.round(d)+' m';const m=ck2Mark();const sp=headOf(K.g.position,2.3).project(camera);if(sp.z<1&&Math.abs(sp.x)<1.05&&Math.abs(sp.y)<1.05){m.style.display='block';m.style.left=((sp.x+1)/2*innerWidth)+'px';m.style.top=((1-sp.y)/2*innerHeight)+'px';m.querySelector('b').textContent=Math.round(d)+' M';m.classList.toggle('full',C.charge>=4)}else m.style.display='none'};
-/* the light blast: a comet that hunts her */
-function ck2Blast(){const C=OPN.chase,K=OPN.fox;if(!C||!K||C.charge<4||C.cm)return;C.charge=0;x5Hint('');try{W.a.fire('Spell_Simple_Shoot',.6)}catch(x){}
-  const g=new THREE.Group();const core=new THREE.Mesh(SPX_SPH(),SPX.orbMat(0xfff6dc,0xff8a20));core.scale.setScalar(.6);g.add(core);g.add(SPX.flare(0xffe0a0,5,.9));g.position.copy(headOf(P.pos,1.2));scene.add(g);let pos=g.position.clone();
-  try{SPX.ribbon(()=>pos,{a:0xfff0c0,b:0xff6a00,w:.9,n:28,alive:()=>!!g.parent})}catch(x){}try{sx('oeblast',.6,null,{rate:1.3})}catch(x){}try{sx('fireball',.8)}catch(x){}C.cm=g;let lt=0;
-  addFx(g,3,(f)=>{const dt=f.t-lt;lt=f.t;const tg=headOf(K.g.position,1.2);const dv=tg.clone().sub(pos);const dl=dv.length();pos.addScaledVector(dv.normalize(),Math.min(dl,(26+f.t*25)*dt));g.position.copy(pos);
-    FL.emit(pos.clone(),{n:5,c0:0xfff0b0,c1:0xff4000,s0:1.2,s1:.2,life:.35,speed:2});if(dl<1.2&&!g.userData.hit){g.userData.hit=1;f.t=f.dur;ck2Hit()}},()=>{C.cm=null})}
-function ck2Hit(){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;const p=headOf(K.g.position,1.2);try{SPX.blast(p,4.5,0xff8a2a,0x2a1208)}catch(x){}try{SPX.shock(p,0xffffff,.4,8,.6)}catch(x){}
-  SP.emit(p,{n:120,c0:0xffffff,c1:0xffa040,speed:9,life:.9,s0:.35,s1:.02});try{sx('impact',.9)}catch(x){}try{sx('cackle',.6,null,{rate:.8})}catch(x){}P.shake=Math.max(P.shake||0,.6);
-  C.hits++;C.stun=1.5;C.burst=2.6;CK.ui.pips.forEach((q,i)=>q.classList.toggle('on',i<C.hits));
-  if(C.hits>=3){ckPop('CAUGHT','');C.done=1;after(.9,()=>{P.flying=false;opnFaceoff()})}else ckPop('HIT!',C.hits===1?'She is slowing down':'One more')}
-/* spells still sting: a cast in range makes her stumble (no hit counted) */
-{const _ch=ckHit;ckHit=function(tg){const C=OPN.chase;if(C&&tg&&tg.real&&C.stun<=0){C.stun=.6;SP.emit(headOf(tg.g.position,1.3),{n:40,c0:0xffffff,c1:0xffa040,speed:5,life:.6});try{sx('impact',.6)}catch(x){}return}if(tg&&!tg.real)return _ch.apply(this,arguments)}}
-{const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C){for(const q of C.sc||[])scene.remove(q.s);for(const f of C.ff||[])scene.remove(f.o);C.sc=[];C.ff=[]}try{$('ckMark').style.display='none'}catch(x){}return _f.apply(this,arguments)}}
-{const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C){for(const q of C.sc||[])scene.remove(q.s);for(const f of C.ff||[])scene.remove(f.o)}try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
-/* ================= the Hakuko chase, on foot =================
-   No broom, no flying. It teaches you to run fast:
-   1. RUN: she races down the quay in a straight line, faster than you run, slower than you sprint. Hold Shift.
-      She waits if you fall far behind, bolts when you close in. Lose her for a few seconds: back to the last checkpoint.
-   2. INTERCEPT: after the corner she is within reach. Cast at her (E or any spell key): she deflects the first two.
-   3. FOCUS: winded, she slows. E · Focus: a short slow motion, the aim locks on her, one bright bolt, she falls.
-   All in game, no cutscene until she is down (then the usual face-off at the Trocadéro). */
 const CK3={slow:0,slowK:1};
 /* a tiny slow motion that every system feels (the frame clock itself is slowed) */
 {const _fr=frame;frame=function(now){if(CK3.slow>0){const real=Math.min(.05,(now-last)/1000);CK3.slow-=real;last=now-(now-last)*CK3.slowK}return _fr.call(this,now)}}
@@ -16444,55 +16389,50 @@ opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.
   const d=Math.hypot(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z);
   for(let i=C.bolts.length-1;i>=0;i--){if(ck3BoltTick(C.bolts[i],dt))C.bolts.splice(i,1)}
   if(C.down){C.down+=dt;const k=Math.min(1,C.down/.55);K.g.rotation.x=-k*1.35;K.g.position.y=lerp(C.downY,groundAt(K.g.position.x,K.g.position.z)+.25,k);ck3Mark(K,d,'');if(C.down>2.1&&!C.fo){C.fo=1;try{$('ckMark').style.display='none'}catch(x){}opnFaceoff()}return}
-  /* her speed: phase 0 races (rubber band), phase 1 keeps a catchable lead, phase 2 she is winded */
-  let v;if(C.ph===0)v=d>40?3.5:d>26?7:d<7?13.2:10.6;else if(C.ph===1)v=d>30?5:d>18?8.5:d<9?11.5:9.5;else v=d>20?6:3.2;
+  /* her speed: phase 0 races (rubber band); phase 2 (focus) she is too fast, but time is slowed */
+  let v;if(C.ph===0)v=d>40?3.5:d>26?7:d<7?13.2:10.6;else v=d>34?6:d<8?12:10.5;
+  if(C.ph===2){CK3.slow=Math.max(CK3.slow,.25);CK3.slowK=.42}
   const a=R[C.i],b=R[C.i+1];
-  if(!b){/* end of the street: she turns at bay; whatever phase you are in, finish it here */if(C.ph<2){C.ph=2;C.defl=2;ck3Winded()}v=0}
-  else{const L=Math.max(.5,a.distanceTo(b));C.t+=v*dt/L;if(C.t>=1){C.t=0;C.i++;if(C.i%6===0&&C.ph===0){C.cp=C.i;try{opnCheckpoint()}catch(x){}}
-      if(C.ph===0&&C.i>=C.corner){C.ph=1;C.cp=C.i;ck3Intercept()}}
+  if(!b){/* end of the street: she stops at bay; if you never focused, focus now */if(C.ph===0)ck3FocusStart();v=0}
+  else{const L=Math.max(.5,a.distanceTo(b));C.t+=v*dt/L;if(C.t>=1){C.t=0;C.i++;if(C.i%6===0&&C.ph===0){C.cp=C.i;try{opnCheckpoint()}catch(x){}}}
+    if(C.ph===0&&(C.i>=C.corner||C.tAll>24)&&d<28)ck3FocusStart();
     const aa=R[C.i],bb=R[C.i+1]||aa;const y=lerp(aa.y,bb.y,C.t);K.g.position.set(lerp(aa.x,bb.x,C.t),Math.max(y,groundAt(lerp(aa.x,bb.x,C.t),lerp(aa.z,bb.z,C.t))),lerp(aa.z,bb.z,C.t));
-    if(C.ph<2||d>6)K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(bb.x-aa.x,bb.z-aa.z),Math.min(1,dt*8))}
-  if(C.ph===2&&d<14)K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z),Math.min(1,dt*4));
+    if(v>0)K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(bb.x-aa.x,bb.z-aa.z),Math.min(1,dt*8))}
+  if(v===0)K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z),Math.min(1,dt*4));
   if(K.anim){K.fe.t+=dt;try{K.anim(K.fe,dt,v/9,0)}catch(x){}}
   if(Math.random()<.5)SP.emit(headOf(K.g.position,1.5),{n:1,c0:0xffe0a0,c1:0xff6040,speed:.4,life:.5,s0:.3,s1:.02});
   /* a speed streak on screen while you sprint: you feel fast */
   const spr=(keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.93));ck3Streak(spr&&C.ph===0);
   const el=$('opnChase');el.innerHTML=`<i></i>HAKUKO<b>${Math.round(d)} m</b>`;el.classList.toggle('far',d>40);ck3Mark(K,d);
   if(C.ph===0&&d>36&&C.tipT<=0){C.tipT=6;try{x5Hint(isTouch?'Push the stick all the way to sprint':'Hold Shift to sprint|she is getting away')}catch(x){}}C.tipT-=dt;
-  if(C.ph>=1){C.cd-=dt;if(C.ph===1&&d<26&&!C.castHint){C.castHint=1;ck3CastHint()}}
-  if(d>60){C.far+=dt;if(C.far>4.5){C.far=0;ck3Restart()}}else C.far=Math.max(0,C.far-dt)};
+  if(C.ph===2)C.cd-=dt;
+  const lim=C.ph===2?42:60;if(d>lim){C.far+=dt;if(C.far>(C.ph===2?2:4.5)){C.far=0;ck3Restart()}}else C.far=Math.max(0,C.far-dt)};
 function ck3Streak(on){let s=$('ck3Str');if(!s){const st=document.createElement('style');st.textContent=`#ck3Str{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .4s;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,.07) 0 .6deg,transparent .6deg 7deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 75%);mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 75%)}#ck3Str.on{opacity:1;animation:ck3S .35s linear infinite}@keyframes ck3S{to{transform:rotate(1.5deg) scale(1.02)}}`;document.head.appendChild(st);s=document.createElement('div');s.id='ck3Str';document.body.appendChild(s)}s.classList.toggle('on',!!on)}
-function ck3Restart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;K.g.position.copy(R[C.cp]);
+function ck3Restart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');if(C.ph===2){C.ph=0;C.tAll=0;CK3.slow=0;ftVig(false);ck3Tint(false);x5Hint('')}C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;K.g.position.copy(R[C.cp]);
   try{x5Banner('SHE GOT AWAY','BACK TO THE LAST CHECKPOINT','#ff8a9a',1.6)}catch(x){}}
-function ck3Intercept(){ck3Streak(false);try{x5Banner('INTERCEPT','CAST AT HER','#f2d496',1.4)}catch(x){}try{sx('cackle',.6,null,{rate:1.1})}catch(x){}}
-function ck3CastHint(){const C=OPN.chase;if(!C||C.ph!==1)return;try{x5Hint('E · Cast at her',()=>{ck3Cast();setTimeout(ck3CastHint,350)})}catch(x){}}
-function ck3Winded(){const C=OPN.chase;if(!C)return;try{x5Banner('SHE IS WINDED','FOCUS','#fff1c2',1.3)}catch(x){}try{epSay&&epSay('Hakuko','Ngh... persistent little witch!',1)}catch(x){}
-  setTimeout(()=>{try{if(OPN.chase&&OPN.chase.ph===2&&!OPN.chase.focus)x5Hint('E · Focus',()=>ck3Focus())}catch(x){}},500)}
+/* focus: she is too fast, so time slows; chase her in slow motion and cast */
+function ck3FocusStart(){const C=OPN.chase;if(!C||C.ph===2)return;C.ph=2;C.cd=0;ck3Streak(false);CK3.slow=.4;CK3.slowK=.42;try{ftVig(true)}catch(x){}ck3Tint(true);
+  try{sx('olcharge',.6,null,{rate:1.3})}catch(x){}try{x5Banner('FOCUS','SHE IS TOO FAST · TIME SLOWS','#fff1c2',1.3)}catch(x){}
+  setTimeout(()=>{try{if(OPN.chase&&OPN.chase.ph===2)x5Hint(isTouch?'Tap a spell to cast at her':'Press 1 or click to cast at her')}catch(x){}},700)}
+/* a cheap tint for the slow motion (no full-screen CSS filter on the canvas) */
+function ck3Tint(on){let t=$('ck3Tint');if(!t){t=document.createElement('div');t.id='ck3Tint';t.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at 50% 50%,rgba(255,236,200,.05) 30%,rgba(40,24,60,.32) 100%)';document.body.appendChild(t)}t.style.opacity=on?'1':'0'}
 /* a light bolt from the wand, homing on her (assisted aim) */
-function ck3Cast(){const C=OPN.chase,K=OPN.fox;if(!C||!K||C.ph!==1||C.cd>0)return;C.cd=.55;try{W.a.fire('Spell_Simple_Shoot',.6)}catch(x){}try{sx('olrel',.45,null,{rate:1.4})}catch(x){}
-  const o=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshBasicMaterial({color:0xfff4d8}));o.add(core);o.add(glowSprite(0xffc070,1.4,.85));
+function ck3Cast(){const C=OPN.chase,K=OPN.fox;if(!C||!K||C.ph!==2||C.cd>0||C.down)return;C.cd=.35;x5Hint('');P.face=Math.atan2(K.g.position.x-P.pos.x,K.g.position.z-P.pos.z);try{W.a.fire('Spell_Simple_Shoot',.6)}catch(x){}try{sx('olrel',.45,null,{rate:1.4})}catch(x){}
+  const o=new THREE.Group();if(!CK3.geo){CK3.geo=new THREE.SphereGeometry(.16,12,10);CK3.mat=new THREE.MeshBasicMaterial({color:0xfff4d8})}const core=new THREE.Mesh(CK3.geo,CK3.mat);o.add(core);o.add(glowSprite(0xffc070,1.4,.85));
   let from=null;try{from=V3();W.orb.getWorldPosition(from)}catch(x){from=headOf(P.pos,1.3)}o.position.copy(from);scene.add(o);C.bolts.push({o,t:0,v:V3()})}
 function ck3BoltTick(b,dt){const C=OPN.chase,K=OPN.fox;b.t+=dt;if(Math.random()<.9)SP.emit(b.o.position.clone(),{n:1,c0:0xffffff,c1:0xffa040,speed:.6,life:.35,s0:.35,s1:.03});
   if(b.back){b.o.position.addScaledVector(b.v,dt);b.v.y-=dt*6;if(b.t>1){scene.remove(b.o);return true}return false}
   const tgt=headOf(K.g.position,1.25);const to=tgt.clone().sub(b.o.position);const dd=to.length();b.v.lerp(to.normalize().multiplyScalar(28),Math.min(1,dt*9));b.o.position.addScaledVector(b.v,dt);
-  if(dd<.9){/* she deflects the first two: a spin, a flash of fox-fire, the bolt bounces away */
-    if(C.defl<2){C.defl++;b.back=1;b.t=0;b.v.set(rand(-6,6),7,rand(-6,6));const p=headOf(K.g.position,1.3);try{SPX.shock(p,0xffb060,.3,3.2,.35)}catch(x){}SP.emit(p,{n:30,c0:0xffffff,c1:0xff7040,speed:6,life:.4});
-      try{sx('clash',.55,null,{rate:1.25})}catch(x){}try{sx('cackle',.45,null,{rate:1.2})}catch(x){}K.g.rotation.y+=Math.PI*.5;
-      try{x5Banner('DEFLECTED',C.defl+' / 2','#ffb08a',.9)}catch(x){}if(C.defl>=2){C.ph=2;x5Hint('');setTimeout(ck3Winded,600)}return false}
-    scene.remove(b.o);return true}
+  if(dd<.9){scene.remove(b.o);if(!C.down)ck3Down(tgt);return true}
   if(b.t>2.5){scene.remove(b.o);return true}return false}
-/* focus: slow motion, the aim locks, one bright bolt, she falls */
-function ck3Focus(){const C=OPN.chase,K=OPN.fox;if(!C||!K||C.focus)return;C.focus=1;x5Hint('');CK3.slow=1.5;CK3.slowK=.3;
-  try{ftVig(true)}catch(x){}try{sx('olcharge',.8,null,{rate:1.3})}catch(x){}const cv=renderer.domElement;try{cv.animate([{filter:'saturate(1)'},{filter:'saturate(.55) contrast(1.15)'},{filter:'saturate(1)'}],{duration:1500})}catch(x){}
-  P.face=Math.atan2(K.g.position.x-P.pos.x,K.g.position.z-P.pos.z);try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}
-  let from=V3();try{W.orb.getWorldPosition(from)}catch(x){from=headOf(P.pos,1.3)}const to=headOf(K.g.position,1.2);
-  after(.35,()=>{try{sx('olrel',.9)}catch(x){}try{ftBall(from,to,.35,(p)=>ck3Down(p))}catch(x){ck3Down(to)}})}
-function ck3Down(p){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;try{ftVig(false)}catch(x){}try{SPX.blast(p,4,0xffd080,0x2a1208)}catch(x){}try{SPX.shock(p,0xffffff,.4,7,.5)}catch(x){}
-  try{sx('olimp',.8)}catch(x){}try{sx('oeshriek',.5,null,{rate:1.3})}catch(x){}P.shake=.5;C.down=.001;C.downY=K.g.position.y;$('opnChase').classList.remove('on');
+function ck3Down(p){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;try{ftVig(false)}catch(x){}ck3Tint(false);CK3.slow=.6;CK3.slowK=.3;x5Hint('');try{SPX.blast(p,4,0xffd080,0x2a1208)}catch(x){}try{SPX.shock(p,0xffffff,.4,7,.5)}catch(x){}
+  try{sx('olimp',.8)}catch(x){}P.shake=.5;C.down=.001;C.downY=K.g.position.y;$('opnChase').classList.remove('on');
   SP.emit(p,{n:120,c0:0xffffff,c1:0xffa040,speed:9,life:.8,s0:.4,s1:.03})}
-{const _tc=tryCast;tryCast=function(i){const C=OPN.chase;if(C&&C.v3&&!CS.active){if(C.ph===1)ck3Cast();else if(C.ph===2&&!C.focus)ck3Focus();return}return _tc.apply(this,arguments)}}
-{const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o);C.bolts=[];const K=OPN.fox;if(K){K.g.rotation.x=0}ck3Streak(false);try{$('ckMark').style.display='none'}catch(x){}CK3.slow=0}return _f.apply(this,arguments)}}
-{const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o)}ck3Streak(false);CK3.slow=0;try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
+{const _tc=tryCast;tryCast=function(i){const C=OPN.chase;if(C&&C.v3&&!CS.active){if(C.ph===2)ck3Cast();return}return _tc.apply(this,arguments)}}
+{const _f=opnFaceoff;opnFaceoff=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o);C.bolts=[];const K=OPN.fox;if(K){K.g.rotation.x=0}ck3Streak(false);ck3Tint(false);try{ftVig(false)}catch(x){}try{$('ckMark').style.display='none'}catch(x){}CK3.slow=0}const r=_f.apply(this,arguments);/* the face-off opens wide: no talking shot closer than 6 m */CK3.fo=1;return r}}
+{const _uc=updateCutscene;updateCutscene=function(dt){const r=_uc.apply(this,arguments);try{if(CK3.fo&&CS.active&&CS.look){const c=camera.position,L=CS.look;const d=c.distanceTo(L);if(d<6&&d>.01){const p=L.clone().add(c.clone().sub(L).multiplyScalar(6/d));p.y=Math.max(p.y,groundAt(p.x,p.z,p.y+1)+.6);c.copy(p);camera.lookAt(L)}}}catch(x){}return r}}
+{const _ec=endCutscene;endCutscene=function(){if(CK3.fo){CK3.fo=0;CK3.foEnd=performance.now()}return _ec.apply(this,arguments)}}
+{const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o)}ck3Streak(false);ck3Tint(false);CK3.slow=0;try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
 /* ================= GRANDMOTHER'S ATTIC, REAL: Poly Haven props and plank textures, like the film =================
    Dark wooden planks, worn floorboards, a real grandfather clock, bookshelves, a day bed, a rocking chair,
    piles of books and plants. Loaded from assets/attic.wasm (same pack format as pack.wasm). */
@@ -17022,7 +16962,7 @@ function playFilmHQ(done,opt){const SUBS=opt.subs||FHQ.subs||FILM.subs;if(FILM.o
 const OLK={on:0,b:null};
 function opnLook(on){try{if(on&&!OLK.on){OLK.on=1;OLK.b={pr:renderer.getPixelRatio(),hi:hemi.intensity,hc:hemi.color.getHex(),hg:hemi.groundColor.getHex(),moon:moonLight.intensity,bloom:bloomPass&&bloomPass.strength,
       lift:gradePass&&gradePass.uniforms.uLift.value,sat:gradePass&&gradePass.uniforms.uSat.value,sharp:gradePass&&gradePass.uniforms.uSharp.value};
-      if(!isTouch){const pr=Math.min(window.devicePixelRatio||1,2);if(pr>OLK.b.pr){renderer.setPixelRatio(pr);resize()}}}
+      /* (no more forcing the pixel ratio up to 2 here: on a Retina laptop that is four times the pixels and the game chokes) */}
     else if(!on&&OLK.on){OLK.on=0;const b=OLK.b;hemi.intensity=b.hi;hemi.color.setHex(b.hc);hemi.groundColor.setHex(b.hg);moonLight.intensity=b.moon;if(bloomPass&&b.bloom!=null)bloomPass.strength=b.bloom;
       if(gradePass){const u=gradePass.uniforms;u.uLift.value=b.lift;u.uSat.value=b.sat;u.uSharp.value=b.sharp}if(renderer.getPixelRatio()!==b.pr){renderer.setPixelRatio(b.pr);resize()}}}catch(x){console.warn('opnLook',x)}}
 {const _mt=muTick;muTick=function(dt){_mt(dt);const want=!!(OPN.look&&OPN.R&&MODE!=='open');if(want!==!!OLK.on)opnLook(want);
@@ -17257,7 +17197,7 @@ function ftBall(from,to,dur,done){const g=new THREE.Group();const core=new THREE
   try{SPX.ribbon(()=>pos,{a:0xfff0c0,b:0xff4a00,w:1.6,n:34,alive:()=>!!g.parent})}catch(x){}
   infernoLight.color.setHex(0xffa040);infernoLight.distance=40;
   addFx(g,dur,(f,k)=>{const e=k*k*(3-2*k);pos=from.clone().lerp(to,e);pos.y+=Math.sin(k*Math.PI)*1.2;g.position.copy(pos);core.material.uniforms&&(core.material.uniforms.uT.value=f.t*3);fl.material.rotation+=.2;
-    infernoLight.position.copy(pos);infernoLight.intensity=8;FL.emit(pos.clone(),{n:20,c0:0xfff0b0,c1:0xff2a00,s0:3,s1:.3,life:.55,speed:4,jitter:.7});FL.emit(pos.clone(),{n:6,c0:0xffc060,c1:0x801000,s0:1.6,s1:.2,life:.9,speed:.6,up:1.5});SP.emit(pos.clone(),{n:4,c0:0xffffff,c1:0xffa040,speed:2,life:.5,s0:.3,s1:.02})},
+    infernoLight.position.copy(pos);infernoLight.intensity=8;FL.emit(pos.clone(),{n:9,c0:0xfff0b0,c1:0xff2a00,s0:3,s1:.3,life:.5,speed:3.5,jitter:.6});FL.emit(pos.clone(),{n:3,c0:0xffc060,c1:0x801000,s0:1.6,s1:.2,life:.8,speed:.6,up:1.5});SP.emit(pos.clone(),{n:2,c0:0xffffff,c1:0xffa040,speed:2,life:.5,s0:.3,s1:.02})},
     ()=>{infernoLight.intensity=0;done&&done(to)});return g}
 function SPX_SPH(){if(!FT.sph)FT.sph=new THREE.SphereGeometry(1,32,24);return FT.sph}
 opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(next);return}FT.on=1;S.auto=0;shdShape(S,'crown');OPN.lockMove=1;x5Hint('');
@@ -17265,27 +17205,27 @@ opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(nex
   /* 1. charge: in game, everything slows, the light swells, the world leans in */
   FT.cam={k:0};ftVig(true);try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
   const t0=performance.now();const hand=()=>headOf(P.pos,.62).addScaledVector(f(),.32);
-  FT.ck=0;FT.full=0;FT.rel=0;let lastT=performance.now();const charge=setInterval(()=>{if(OPN.ab){clearInterval(charge);return}/* she focuses only while 1 (or the spell button) is held; let go when it is full to throw */const held=!self.KSP||KSP.held;const now=performance.now(),ddt=Math.min(.25,(now-lastT)/1000);lastT=now;FT.ck=Math.max(0,Math.min(1,FT.ck+(held?ddt/1.5:-ddt/2.2)));const k=FT.ck;if(k>=1&&!FT.full){FT.full=performance.now();try{sx('ofsparkle',.8,null,{rate:1.2})}catch(x){}}
+  FT.ck=0;FT.full=0;FT.rel=0;let lastT=performance.now();/* runs in the frame loop (not a timer), so the light and the camera move in step with the picture */const charge=FT.chargeFn=()=>{if(OPN.ab){FT.chargeFn=null;return}/* she focuses only while 1 (or the spell button) is held; let go when it is full to throw */const held=!self.KSP||KSP.held;const now=performance.now(),ddt=Math.min(.25,(now-lastT)/1000);lastT=now;FT.ck=Math.max(0,Math.min(1,FT.ck+(held?ddt/1.5:-ddt/2.2)));const k=FT.ck;if(k>=1&&!FT.full){FT.full=performance.now();try{sx('ofsparkle',.8,null,{rate:1.2})}catch(x){}}
     P.face=face;yaw=face+Math.PI;try{W.g.rotation.y=face}catch(x){}if(self.KSP)KSP.ring=k;FT.cam.k=k;S.slow=.25;
     if(L){L.visible=true;L.position.copy(hand());L.scale.setScalar(.5+k*k*1.25)}OPN.orbBoost=1+k*4;
-    for(let i=0;i<4;i++){const a=Math.random()*6.28,r=2.4+Math.random()*1.5,p=hand().add(V3(Math.cos(a)*r,rand(-.4,1.6),Math.sin(a)*r));SP.emit(p,{n:1,c0:0xffffff,c1:0xffb050,s0:.18,s1:.02,life:.45,dir:hand().sub(p).multiplyScalar(2.2),dirJ:.1})}
-    if(k>.5&&Math.random()<.3)FL.emit(hand(),{n:3,c0:0xfff0c0,c1:0xff6010,s0:.6,s1:.05,life:.3,speed:1.2});
-    if(k>.25)FL.emit(hand(),{n:2+(k*4|0),c0:0xfff0b0,c1:0xff3a00,s0:.4+k*1.1,s1:.05,life:.35,speed:1.4,up:1.2});
-    if(FT.full&&(!held||performance.now()-FT.full>2500)){clearInterval(charge);if(self.KSP)KSP.ring=0;release()}},33);
+    for(let i=0;i<2;i++){const a=Math.random()*6.28,r=2.4+Math.random()*1.5,p=hand().add(V3(Math.cos(a)*r,rand(-.4,1.6),Math.sin(a)*r));SP.emit(p,{n:1,c0:0xffffff,c1:0xffb050,s0:.18,s1:.02,life:.45,dir:hand().sub(p).multiplyScalar(2.2),dirJ:.1})}
+    if(k>.5&&Math.random()<.15)FL.emit(hand(),{n:3,c0:0xfff0c0,c1:0xff6010,s0:.6,s1:.05,life:.3,speed:1.2});
+    if(k>.25&&Math.random()<.5)FL.emit(hand(),{n:2+(k*3|0),c0:0xfff0b0,c1:0xff3a00,s0:.4+k*1.1,s1:.05,life:.35,speed:1.4,up:1.2});
+    if(FT.full&&(!held||performance.now()-FT.full>2500)){FT.chargeFn=null;if(self.KSP)KSP.ring=0;release()}};
   /* 2. release: the fireball */
   const release=()=>{if(OPN.ab)return;FT.rel=1;try{x5Hint('')}catch(x){}P.heroAnim=null;try{W.a.fire('Spell_Simple_Shoot',.7)}catch(x){}if(L)L.visible=false;try{sx('olrel',1.1,null,{wet:.3})}catch(x){}try{sx('fireball',.35,null,{rate:.7})}catch(x){}P.shake=.5;
     const from=hand(),to=S.g.position.clone().add(V3(0,1.3*S.sc,0));FT.cam.follow=1;
     ftBall(from,to,.62,(p)=>impact(p))};
   /* 3. impact: the shadow breaks apart */
   const impact=p=>{if(OPN.ab)return;S.slow=1;try{SPX.blast(p,9,0xff8a2a,0x2a1208)}catch(x){}try{SPX.shock(p,0xffffff,.5,16,.8);SPX.shock(V3(p.x,groundAt(p.x,p.z)+.1,p.z),0xffc060,1,22,1.1)}catch(x){}
-    try{sx('olimp',1.15,null,{wet:.35})}catch(x){}try{sx('impact',.4,null,{rate:.55})}catch(x){}try{sx('oeshriek',.7)}catch(x){}
-    SP.emit(p,{n:300,c0:0xffffff,c1:0xffa040,speed:14,life:1.3,s0:.4,s1:.02});FL.emit(p,{n:80,c0:0xfff0b0,c1:0xff3000,s0:3,s1:.4,life:.8,speed:8});SP.emit(p,{n:90,c0:0xc080ff,c1:0x301060,speed:7,life:1,s0:.3,s1:.02});
+    try{sx('olimp',1.15,null,{wet:.35})}catch(x){}try{sx('impact',.4,null,{rate:.55})}catch(x){}
+    SP.emit(p,{n:120,c0:0xffffff,c1:0xffa040,speed:14,life:1.2,s0:.4,s1:.02});FL.emit(p,{n:40,c0:0xfff0b0,c1:0xff3000,s0:3.4,s1:.4,life:.8,speed:8});
     P.shake=1.8;opnFlash(420,'#fff1cc');try{vib&&vib([80,40,160])}catch(x){}shdBurst(S);S.fly={v:V3(rand(-2,2),11,-7)};FT.cam.follow=0;ftVig(false);
     after(.55,()=>flee())};
   /* 4. a quick cinematic: the shadow streaks over the rooftops, the eyes last */
   const flee=()=>{if(OPN.ab)return;OPN.lockMove=0;FT.cam=null;const bp=P.pos.clone();
     playCutscene([{dur:2.4,fov:58,cut:true,cam:k=>({pos:headOf(bp,.35).addScaledVector(f(),-1.6).add(V3(Math.cos(P.face)*.9,0,-Math.sin(P.face)*.9)),look:S.g.position.clone().add(V3(0,.6,0)).lerp(headOf(bp,1),k*.15)}),
-      onStart:()=>{try{sx('cackle',.5,null,{rate:.6})}catch(x){}},update:(dt,k)=>{if(Math.random()<.8)SM.emit(S.g.position.clone(),{c0:0x0c0814,c1:0x020104,s0:1.2,s1:3,life:1.2,a:.5*(1-k),speed:.6})}}],
+      onStart:()=>{},update:(dt,k)=>{if(Math.random()<.8)SM.emit(S.g.position.clone(),{c0:0x0c0814,c1:0x020104,s0:1.2,s1:3,life:1.2,a:.5*(1-k),speed:.6})}}],
     ()=>{if(OPN.ab)return;FT.on=0;opnWalkCry(next)})}};
 /* during the charge and the throw, the camera drifts to her shoulder; she cannot move */
 {const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{if(FT.cam&&!CS.active&&SMK.S){const k=FT.cam.k||0,f=V3(Math.sin(P.face),0,Math.cos(P.face)),sd=V3(Math.cos(P.face),0,-Math.sin(P.face));
@@ -17448,7 +17388,7 @@ function opnThought(text,who,dur){let t=$('opnTh');if(!t){const st=document.crea
       s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);s.start()}catch(x){}};
   if(k){if(CLIP.buf[k])play();else try{const p=voLoad(k);if(p&&p.then)p.then(play)}catch(x){}}}
 opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;const cv=renderer.domElement;OPN.lockMove=1;x5Hint('');
-  try{cv.style.transition='filter 1.2s';cv.style.filter='saturate(.5) brightness(.88)'}catch(x){}if(S)S.aT=.7;try{W.a.fire('Hit_Knockback',.8)}catch(x){}
+  if(S)S.aT=.7;try{W.a.fire('Hit_Knockback',.8)}catch(x){}
   after(.6,()=>opnThought('It always finds its way home. Just like you.','Grandma',3.8));
   const t0=performance.now();const iv=setInterval(()=>{if(OPN.ab){clearInterval(iv);return}const k=Math.min(1,(performance.now()-t0)/4200);OPN.orbBoost=k*2.6;if(OPN.light)OPN.light.scale.setScalar(.55+k*.55);if(k>=1)clearInterval(iv)},50);
   after(4.4,()=>{if(OPN.ab)return;try{cv.style.filter=''}catch(x){}if(S)S.aT=1;try{sx('ofsparkle',.7,null,{rate:.85})}catch(x){}if(OPN.light)SP.emit(OPN.light.position.clone(),{n:40,c0:0xffffff,c1:0xffb040,speed:1.6,life:.9,s0:.2,s1:.02});
@@ -17854,6 +17794,53 @@ function chapClean(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;
 {const _rc=renderChapters;renderChapters=function(){_rc.apply(this,arguments);const list=$('chapList');if(!list||list.querySelector('.chap.pro'))return;
   const el=document.createElement('button');el.className='chap pro';el.innerHTML='<span class="th" style="background:radial-gradient(circle at 50% 38%,rgba(255,211,138,.35),rgb(58,36,16) 72%);color:#ffd38a"><svg viewBox="0 0 40 40" fill="#ffd38a"><circle cx="20" cy="20" r="6.5"/><g stroke="#ffd38a" stroke-width="2" stroke-linecap="round"><path d="M20 6v5M20 29v5M6 20h5M29 20h5M10 10l3.5 3.5M26.5 26.5L30 30M30 10l-3.5 3.5M13.5 26.5L10 30"/></g></svg><i>0</i></span><span class="tx"><span class="cn">Prologue · Ten years ago</span><b>The Night the Clocks Stopped</b><span class="cd">Maëlle is seven. Her grandmother, the Crown, a light in her hands.</span><span class="cs">Story</span></span>';
   el.addEventListener('click',()=>pickChapter('prologue'));list.insertBefore(el,list.firstChild)}}
+/* ================= small engine fixes =================
+   Procedural actors (Hakuko, and any other non-swapped character) were cloned from a source scene whose Armature had been
+   hidden, so everything attached to their bones (Hakuko's fox mask, tails, obi, fur stole, hairpin) never showed and her
+   body looked hollow. Re-show the skeleton containers (never the meshes the model swap hides on purpose). */
+{const _mk=makeCHActor;makeCHActor=function(){const a=_mk.apply(this,arguments);try{if(a&&a.g)a.g.traverse(o=>{if(o.isMesh||o.isSprite)return;const d=Object.getOwnPropertyDescriptor(o,'visible');if(d&&d.get)return;if(o.visible===false&&(o.isBone||o.name==='Armature'||o.type==='Object3D'))o.visible=true})}catch(x){}return a}}
+
+/* No gremlin noises in the prologue and the Hakuko chase (cackles, shrieks when Hakuko or the Crown leaves) */
+{const _sx=sx;sx=function(name){if((name==='cackle'||name==='oeshriek')&&OPN&&OPN.on)return null;return _sx.apply(this,arguments)}}
+
+/* Performance in the flat. Indoors the whole of Paris was still drawn behind the walls (700 to 1400 draw calls, about
+   2 million triangles a frame). While the camera is inside Maëlle's building, nothing beyond 45 m is drawn. */
+const IFAR={on:0,far:0};
+{const _uc=updateCamera;updateCamera=function(dt){const r=_uc.apply(this,arguments);try{
+    let inside=false;if(OPN.on&&OPN.child&&!OPN.street&&OPN.R){const R=OPN.R,c=camera.position;const inRoom=Math.abs(c.x-OPN_F.x)<R.W+1&&Math.abs(c.z-OPN_F.z)<R.D+1;inside=!CS.active||inRoom}
+    if(inside&&!IFAR.on){IFAR.on=1;IFAR.far=camera.far;camera.far=45;camera.updateProjectionMatrix();
+      /* the city's street furniture is drawn as huge never-culled instanced batches (293 lamps alone are 600k triangles): move them to a layer the camera does not draw while indoors (other code keeps re-showing them, so not via visible) */
+      IFAR.hid=[];scene.traverse(o=>{if(o.isInstancedMesh&&!o.frustumCulled&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}});
+      /* and the moon's shadow map (which redraws the whole city every frame) is useless indoors */IFAR.sh=moonLight.castShadow;moonLight.castShadow=false}
+    else if(!inside&&IFAR.on){IFAR.on=0;camera.far=Math.max(IFAR.far||800,160);camera.updateProjectionMatrix();for(const o of IFAR.hid||[])o.layers.set(0);IFAR.hid=[];if(IFAR.sh)moonLight.castShadow=true}
+    else if(inside){if(camera.far!==45){camera.far=45;camera.updateProjectionMatrix()}
+      /* street furniture streams in after we got indoors: catch it too */IFAR.t=(IFAR.t||0)+dt;if(IFAR.t>1){IFAR.t=0;scene.traverse(o=>{if(o.isInstancedMesh&&!o.frustumCulled&&o.count>8&&o.layers.mask===1){o.layers.set(7);IFAR.hid.push(o)}})}}}catch(x){}return r}}
+
+/* the last throw's charge runs in the frame loop */
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(FT.chargeFn)try{FT.chargeFn()}catch(x){FT.chargeFn=null}return r}}
+
+/* Grandma's words: a soft tint instead of a full-screen CSS filter on the game canvas (much cheaper on laptops) */
+{const _g=opnGrandmaEcho;opnGrandmaEcho=function(){const r=_g.apply(this,arguments);try{const cv=renderer.domElement;cv.style.transition='none';cv.style.filter='';
+    let t=$('ohpTint');if(!t){t=document.createElement('div');t.id='ohpTint';t.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at 50% 55%,rgba(255,226,180,.06) 25%,rgba(30,22,40,.42) 100%)';document.body.appendChild(t)}
+    t.style.opacity='1';const h=()=>{if(OPN.lockMove&&OPN.on)return setTimeout(h,200);t.style.opacity='0';cv.style.filter=''};setTimeout(h,600);
+    }catch(x){}return r}}
+
+/* The flat's decor: one prop (40 small meshes, 34k triangles) is placed about twenty times, which alone made ~800 draw
+   calls a frame. Identical copies of a multi-part prop are merged into one instanced mesh per part (40 draw calls). */
+function flatInstancify(R){if(!R||R.inst)return;R.inst=1;R.g.updateMatrixWorld(true);const inv=R.g.matrixWorld.clone().invert();const groups={};
+  for(const c of R.g.children.slice()){if(!c.isGroup||!c.visible)continue;const ms=[];c.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh)ms.push(o)});if(ms.length<12)continue;
+    let anim=false;c.traverse(o=>{if(o.userData&&(o.userData.anim||o.userData.hand))anim=true});if(anim)continue;
+    const key=ms.map(m=>m.geometry.uuid).join('|');(groups[key]=groups[key]||[]).push({c,ms})}
+  let saved=0;for(const k in groups){const G=groups[k];if(G.length<3)continue;const parts=G[0].ms.length;
+    for(let j=0;j<parts;j++){const m0=G[0].ms[j];const im=new THREE.InstancedMesh(m0.geometry,m0.material,G.length);im.castShadow=m0.castShadow;im.receiveShadow=m0.receiveShadow;im.frustumCulled=false;
+      G.forEach((g,i)=>{const M=new THREE.Matrix4().multiplyMatrices(inv,g.ms[j].matrixWorld);im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;im.userData.flatInst=1;R.g.add(im);(R.instList=R.instList||[]).push(im)}
+    for(const g of G)R.g.remove(g.c);saved+=parts*(G.length-1)}
+  R.instSaved=saved}
+{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);try{const R=OPN.R;if(R&&!R.inst&&typeof ATC!=='undefined'&&ATC.done){R.instT=(R.instT||0)+dt;if(R.instT>1.5)flatInstancify(R)}
+    /* the merged decor is never culled, so it is only drawn while the camera is inside the building */if(R&&R.instList){const v=!!IFAR.on;if(R.instList[0]&&R.instList[0].visible!==v)for(const im of R.instList)im.visible=v}}catch(x){console.warn('inst',x)}return r}}
+
+/* no tutorial card in the middle of the opening or the chase (the broom card used to pop up over the Hakuko face-off) */
+{const _f=flyTut;flyTut=function(){if(OPN.on||CS.active||(CK3.foEnd&&performance.now()-CK3.foEnd<14000))return;return _f.apply(this,arguments)}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 

@@ -75,7 +75,7 @@ function playFilmHQ(done,opt){const SUBS=opt.subs||FHQ.subs||FILM.subs;if(FILM.o
 const OLK={on:0,b:null};
 function opnLook(on){try{if(on&&!OLK.on){OLK.on=1;OLK.b={pr:renderer.getPixelRatio(),hi:hemi.intensity,hc:hemi.color.getHex(),hg:hemi.groundColor.getHex(),moon:moonLight.intensity,bloom:bloomPass&&bloomPass.strength,
       lift:gradePass&&gradePass.uniforms.uLift.value,sat:gradePass&&gradePass.uniforms.uSat.value,sharp:gradePass&&gradePass.uniforms.uSharp.value};
-      if(!isTouch){const pr=Math.min(window.devicePixelRatio||1,2);if(pr>OLK.b.pr){renderer.setPixelRatio(pr);resize()}}}
+      /* (no more forcing the pixel ratio up to 2 here: on a Retina laptop that is four times the pixels and the game chokes) */}
     else if(!on&&OLK.on){OLK.on=0;const b=OLK.b;hemi.intensity=b.hi;hemi.color.setHex(b.hc);hemi.groundColor.setHex(b.hg);moonLight.intensity=b.moon;if(bloomPass&&b.bloom!=null)bloomPass.strength=b.bloom;
       if(gradePass){const u=gradePass.uniforms;u.uLift.value=b.lift;u.uSat.value=b.sat;u.uSharp.value=b.sharp}if(renderer.getPixelRatio()!==b.pr){renderer.setPixelRatio(b.pr);resize()}}}catch(x){console.warn('opnLook',x)}}
 {const _mt=muTick;muTick=function(dt){_mt(dt);const want=!!(OPN.look&&OPN.R&&MODE!=='open');if(want!==!!OLK.on)opnLook(want);

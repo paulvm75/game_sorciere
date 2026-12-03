@@ -125,7 +125,7 @@ function filmPrefetch(src){FILM.pre=FILM.pre||{};if(FILM.pre[src])return;const P
 const CLB={on:0,base:null};
 function clashLook(on){try{if(on&&!CLB.on){CLB.on=1;CLB.base={pr:renderer.getPixelRatio(),hemi:hemi.intensity,moon:moonLight.intensity,bloom:bloomPass&&bloomPass.strength,
       lift:gradePass&&gradePass.uniforms.uLift.value,sat:gradePass&&gradePass.uniforms.uSat.value,sharp:gradePass&&gradePass.uniforms.uSharp.value,fog:scene.fog.density};
-      if(!isTouch){const pr=Math.min(window.devicePixelRatio||1,2);if(pr>CLB.base.pr){renderer.setPixelRatio(pr);resize()}}}
+      /* (no more forcing the pixel ratio up to 2 here: on a Retina laptop that is four times the pixels and the game chokes) */}
     else if(!on&&CLB.on){CLB.on=0;const b=CLB.base;hemi.intensity=b.hemi;moonLight.intensity=b.moon;scene.fog.density=b.fog;if(bloomPass)bloomPass.strength=b.bloom;
       if(gradePass){const u=gradePass.uniforms;u.uLift.value=b.lift;u.uSat.value=b.sat;u.uSharp.value=b.sharp}if(renderer.getPixelRatio()!==b.pr){renderer.setPixelRatio(b.pr);resize()}}}catch(x){console.warn('clashLook',x)}}
 {const _mt=muTick;muTick=function(dt){_mt(dt);

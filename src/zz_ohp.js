@@ -90,7 +90,7 @@ function opnThought(text,who,dur){let t=$('opnTh');if(!t){const st=document.crea
       s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);s.start()}catch(x){}};
   if(k){if(CLIP.buf[k])play();else try{const p=voLoad(k);if(p&&p.then)p.then(play)}catch(x){}}}
 opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;const cv=renderer.domElement;OPN.lockMove=1;x5Hint('');
-  try{cv.style.transition='filter 1.2s';cv.style.filter='saturate(.5) brightness(.88)'}catch(x){}if(S)S.aT=.7;try{W.a.fire('Hit_Knockback',.8)}catch(x){}
+  if(S)S.aT=.7;try{W.a.fire('Hit_Knockback',.8)}catch(x){}
   after(.6,()=>opnThought('It always finds its way home. Just like you.','Grandma',3.8));
   const t0=performance.now();const iv=setInterval(()=>{if(OPN.ab){clearInterval(iv);return}const k=Math.min(1,(performance.now()-t0)/4200);OPN.orbBoost=k*2.6;if(OPN.light)OPN.light.scale.setScalar(.55+k*.55);if(k>=1)clearInterval(iv)},50);
   after(4.4,()=>{if(OPN.ab)return;try{cv.style.filter=''}catch(x){}if(S)S.aT=1;try{sx('ofsparkle',.7,null,{rate:.85})}catch(x){}if(OPN.light)SP.emit(OPN.light.position.clone(),{n:40,c0:0xffffff,c1:0xffb040,speed:1.6,life:.9,s0:.2,s1:.02});

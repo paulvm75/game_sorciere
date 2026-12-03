@@ -344,7 +344,7 @@ function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next
     {dur:2.6,fov:48,cut:true,cam:k=>({pos:headOf(P.pos,2.4).addScaledVector(V3(P.pos.x-kp.x,0,P.pos.z-kp.z).normalize(),4.5),look:headOf(kp,1.5+k*3)}),onStart:()=>{sx('cackle',1);after(.5,()=>{flash(headOf(kp,1.2),0xff6040,26);SP.emit(headOf(kp,1.2),{n:120,c0:0xffffff,c1:0xff5020,speed:10,life:1,s0:.5,s1:.04});SM.emit(headOf(kp,1),{n:30,c0:0x401010,c1:0x080204,s0:2,s1:6,life:1.6,a:.6,speed:3});opnFoxOff();
         for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}})}},
     {who:'@',text:'Fine. If I have to go through every monster in Paris to get to you, I will.',cam:witchShot(-1,3.6,2.2)}
-  ],()=>{OPN.on=0;OPN.freeze=0;bossTimer=40;peaceT=0;try{x5Hint('')}catch(x){}try{opnCardShow('','<span style="font-size:.4em;letter-spacing:.3em">Grandmother\'s pages</span>','0 / 7 recovered · Hakuko has the first',3.4)}catch(x){}next&&next()})}
+  ],()=>{OPN.on=0;OPN.freeze=0;bossTimer=40;peaceT=0;try{x5Hint('')}catch(x){}try{opnCardShow('Chapter I','<span style="font-size:.42em;letter-spacing:.26em">The Masked Fox</span>','Grandmother\'s pages · 0 / 7 · Hakuko has the first',3.8)}catch(x){}next&&next()})}
 
 /* ---------- the new story opening replaces the narrated intro, the old cutscene and the training ---------- */
 {const _pi=playIntro;playIntro=function(done){if(MODE==='open')return _pi.apply(this,arguments);try{OPN.story=1;opnBlack(true,0);opnCold(()=>{try{TUT.flyShown=true}catch(x){}done&&done()})}catch(x){console.warn(x);opnBlack(false,.3);_pi.apply(this,arguments)}}}
