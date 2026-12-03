@@ -16373,7 +16373,7 @@ function ck2Mark(){let m=$('ckMark');if(!m){m=document.createElement('div');m.id
 const CK3={slow:0,slowK:1};
 /* a tiny slow motion that every system feels (the frame clock itself is slowed) */
 {const _fr=frame;frame=function(now){if(CK3.slow>0){const real=Math.min(.05,(now-last)/1000);CK3.slow-=real;last=now-(now-last)*CK3.slowK}return _fr.call(this,now)}}
-opnChase=function(next){if(OPN.ab)return;const K=opnFox();const R=OPN.route;OPN.freeze=0;P.flying=false;P.glide=false;
+opnChase=function(next){if(OPN.ab)return;const K=opnFox();const R=OPN.route;/* every point of the run sits on the ground (the roof scene lifts the first one onto the wall) */for(const q of R)q.y=groundAt(q.x,q.z,1);OPN.freeze=0;P.flying=false;P.glide=false;
   OPN.chase={v3:1,ph:0,i:1,t:0,dir:1,next,tAll:0,run:0,hits:0,far:0,cp:1,cd:0,down:0,trip:0,bolts:[],tipT:0};opnCSS();
   const el=$('opnChase');el.classList.add('on');bossTimer=Math.max(bossTimer,9999);try{sxLoop('opnRun','rush',.3,{fade:1})}catch(x){}
   try{ckPop('CATCH HAKUKO','She is faster than you run · sprint')}catch(x){}
@@ -16453,7 +16453,7 @@ function ck3Finish(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next=
 {const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o)}ck3Streak(false);ck3Tint(false);CK3.slow=0;try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
 
 /* the chase runs along the open quay only: flat stone, no kiosks, no buildings (the old route cut through blocks and over roofs) */
-opnRoutePts=function(){const fx=OPN_F.x;return[[fx-3,-(RIVER+.35)],[fx-16,-17],[-410,-17]]};
+opnRoutePts=function(){const fx=OPN_F.x;/* starts on the street side of the stone balustrade (it used to start on the river wall, beyond the rail, where you could not follow) */return[[fx-3,-21],[-410,-21]]};
 /* no objective tracker over the chase pill during the opening */
 {const _o=objTick;objTick=function(dt){const el=$('objTrack');if(OPN.on||OPN.chase){if(el&&el.style.display!=='none')el.style.display='none';return}if(el&&el.style.display==='none')el.style.display='';return _o.apply(this,arguments)}}
 /* ================= GRANDMOTHER'S ATTIC, REAL: Poly Haven props and plank textures, like the film =================
