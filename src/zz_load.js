@@ -22,3 +22,17 @@ function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
   try{opnCSS();opnBlack(true,0)}catch(x){}ldShow();try{opnRoom();opnGran()}catch(x){}const t0=performance.now();
   const poll=()=>{if(ldReady()||performance.now()-t0>40000){/* compile the flat's shaders behind the loading screen, then go */try{const R=OPN.R;const c=camera.clone();c.position.copy(R.L(.4,1.7,2.4));c.lookAt(R.L(1.4,1.1,-.6));renderer.compile(scene,c)}catch(x){}
       setTimeout(()=>{_c.call(self,next);setTimeout(ldHide,250)},120);return}setTimeout(poll,250)};poll()}}
+
+/* ---------- the film: fetched in full before it plays, behind the same themed loading screen, with real progress ----------
+   (playing it while it was still streaming from the server is what made it freeze between its parts) */
+function fhqPrefetch(){if(FHQ.pf)return;FHQ.pf=1;FILM.pre=FILM.pre||{};const list=[FHQ.au].concat(FHQ.ch.map(c=>c[0]));FHQ.list=list;FHQ.got={};FHQ.size={};let i=0;
+  const nx=()=>{if(i>=list.length)return;const s=list[i++];if(FILM.pre[s]&&FILM.pre[s].url)return nx();const P=FILM.pre[s]={url:null};
+    fetch(s).then(async r=>{if(!r.ok)throw 0;FHQ.size[s]=+r.headers.get('content-length')||0;const rd=r.body.getReader();const parts=[];let got=0;
+      for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;FHQ.got[s]=got}
+      P.url=URL.createObjectURL(new Blob(parts,{type:/\.mp3/.test(s)?'audio/mpeg':'video/mp4'}));nx()}).catch(()=>{P.failed=1;nx()})};nx()}
+function fhqProgress(){if(!FHQ.list)return 0;let a=0,b=0;for(const s of FHQ.list){const z=FHQ.size[s]||12e6;b+=z;a+=FILM.pre&&FILM.pre[s]&&FILM.pre[s].url?z:Math.min(z,FHQ.got[s]||0)}return b?a/b:0}
+function fhqReady(){return !!FHQ.list&&FHQ.list.every(s=>FILM.pre[s]&&(FILM.pre[s].url||FILM.pre[s].failed))}
+{const _pf=playFilmHQ;playFilmHQ=function(done,opt){const self=this,args=arguments;if(opt&&opt.src)return _pf.apply(self,args);fhqPrefetch();if(fhqReady())return _pf.apply(self,args);
+  const d=ldUI();const tip=d.querySelector('.tip'),lb=d.querySelector('.lb');ldShow();clearInterval(LD.iv);tip.textContent='Remembering...';const t0=performance.now();
+  const iv=setInterval(()=>{const k=fhqProgress();lb.textContent='LOADING · '+Math.round(k*100)+'%';
+    if(fhqReady()||performance.now()-t0>120000){clearInterval(iv);_pf.apply(self,args);setTimeout(()=>{ldHide();lb.textContent='LOADING'},400)}},250)}}
