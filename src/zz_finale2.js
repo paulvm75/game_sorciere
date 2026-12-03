@@ -59,3 +59,5 @@ xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headO
         if(S.fig){const q=clamp((k-.66)/.34,0,1),e=1-Math.pow(1-q,3);S.fig.g.scale.setScalar(.05+e*.95);S.fig.g.position.y=p.y+e*.4;S.fig.g.rotation.y+=dt*(4-e*3)}}}]};
 /* once the whole ending is over, the music may stop as it used to */
 {const _ec=endCutscene;endCutscene=function(){const r=_ec.apply(this,arguments);if(XF2.keep&&!CS.active&&!XF2.relT)XF2.relT=setTimeout(()=>{XF2.relT=0;if(CS.active)return;XF2.keep=null;XF2.rel=performance.now()},4000);return r}}
+/* the fight music starts handing over to London earlier: as soon as the Crown has fled and Kaen speaks, not after the scene */
+{const _mt=muTick;muTick=function(dt){try{if(XF2.keep&&!XF2.rel&&CS.active){const s=CS.shots[CS.i];if(s&&typeof XL3!=='undefined'&&s.text===XL3.kw_16){XF2.keep=null;XF2.rel=performance.now()}}}catch(x){}return _mt.apply(this,arguments)}}

@@ -16365,7 +16365,8 @@ function ckHit(tg){const C=OPN.chase,K=OPN.fox;if(!C||!K)return;const hp=headOf(
 #ckMark{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:none;transform:translate(-50%,-100%);text-align:center;font:700 11px/1 Outfit,system-ui;letter-spacing:.14em;color:#fff;text-shadow:0 1px 3px #000}
 #ckMark i{display:block;width:12px;height:12px;margin:0 auto 5px;transform:rotate(45deg);background:#ff8a5a;box-shadow:0 0 10px rgba(255,120,80,.9);border:2px solid #fff}
 #ckMark.full i{background:#fff1c2;box-shadow:0 0 16px rgba(255,220,140,1)}
-#ckRing{display:none!important}`;document.head.appendChild(st)}
+#ckRing{display:none!important}
+#opnChase.foc{color:#fff1c2;box-shadow:0 0 0 1px rgba(255,220,140,.6),0 0 22px rgba(255,200,110,.35)}`;document.head.appendChild(st)}
 function ck2Mark(){let m=$('ckMark');if(!m){m=document.createElement('div');m.id='ckMark';m.innerHTML='<i></i><b></b>';document.body.appendChild(m)}return m}
 const CK3={slow:0,slowK:1};
 /* a tiny slow motion that every system feels (the frame clock itself is slowed) */
@@ -16376,7 +16377,7 @@ opnChase=function(next){if(OPN.ab)return;const K=opnFox();const R=OPN.route;OPN.
   try{ckPop('CATCH HAKUKO','She is faster than you run · sprint')}catch(x){}
   after(1.2,()=>{if(OPN.chase&&OPN.chase.ph===0)x5Hint(isTouch?'Push the stick all the way to sprint':'Hold Shift to sprint|stay on her tail')})};
 function ck3Mark(K,d,txt){const m=ck2Mark();const p=headOf(K.g.position,2.3).project(camera);if(p.z>1||p.z<-1){m.style.display='none';return}
-  m.style.display='block';m.style.left=((p.x+1)/2*innerWidth)+'px';m.style.top=((1-p.y)/2*innerHeight)+'px';m.querySelector('b').textContent=txt||Math.round(d)+' m';m.classList.toggle('full',OPN.chase&&OPN.chase.ph===2)}
+  const sy=(1-p.y)/2*innerHeight;if(sy<90){m.style.display='none';return}m.style.display='block';m.style.left=((p.x+1)/2*innerWidth)+'px';m.style.top=sy+'px';m.querySelector('b').textContent='';m.classList.toggle('full',OPN.chase&&OPN.chase.ph===2)}
 opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.v3||CS.active||paused)return;C.tAll+=dt;
   if(P.flying){P.flying=false;P.glide=false}
   const d=Math.hypot(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z);
@@ -16388,7 +16389,7 @@ opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.
   const sprint=C.hits*1.2;let v;if(C.ph===0)v=d>40?3.5:d>26?6.5:d<7?12.4+sprint:9.2+sprint;else v=d>34?6:d<8?12:10.5;
   if(C.ph===2){CK3.slow=Math.max(CK3.slow,.25);CK3.slowK=.42}else C.run+=dt;
   /* a stretch of running, then she is too fast: focus */
-  const runFor=[8,6.5,6][C.hits]||6;if(C.ph===0&&C.run>runFor&&d<30)ck3FocusStart();
+  const runFor=[8,6.5,6][C.hits]||6;if(C.ph===0&&C.run>runFor&&d<30&&ck3Sees(K))ck3FocusStart();
   let a=R[C.i],b=R[C.i+C.dir];
   if(!b){/* end of the quay: she doubles back */C.dir*=-1;b=R[C.i+C.dir]}
   {const L=Math.max(.5,a.distanceTo(b));C.t+=v*dt/L;if(C.t>=1){C.t=0;C.i+=C.dir;if(C.i%6===0&&C.ph===0){C.cp=C.i;try{opnCheckpoint()}catch(x){}}}
@@ -16399,7 +16400,7 @@ opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.
   if(Math.random()<.5)SP.emit(headOf(K.g.position,1.5),{n:1,c0:0xffe0a0,c1:0xff6040,speed:.4,life:.5,s0:.3,s1:.02});
   /* a speed streak on screen while you sprint: you feel fast */
   const spr=(keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.93));ck3Streak(spr&&C.ph===0);
-  const el=$('opnChase');el.innerHTML=`<i></i>HAKUKO<b>${Math.round(d)} m</b>`;el.classList.toggle('far',d>40);ck3Mark(K,d);
+  /* one pill at the top says it all (no second line of text under her, nothing on top of her words) */const el=$('opnChase');const tx=C.ph===2?`FOCUS · ${isTouch?'TAP A SPELL':'PRESS 1 OR CLICK'}<b>${Math.round(d)} m</b>`:`HAKUKO<b>${Math.round(d)} m</b>`;if(el._t!==tx){el._t=tx;el.innerHTML='<i></i>'+tx}el.classList.toggle('foc',C.ph===2);el.classList.toggle('far',d>40);ck3Mark(K,d);
   if(C.ph===0&&d>36&&C.tipT<=0){C.tipT=6;try{x5Hint(isTouch?'Push the stick all the way to sprint':'Hold Shift to sprint|she is getting away')}catch(x){}}C.tipT-=dt;
   if(C.ph===2)C.cd-=dt;
   const lim=C.ph===2?42:60;if(d>lim){C.far+=dt;if(C.far>(C.ph===2?2:4.5)){C.far=0;ck3Restart()}}else C.far=Math.max(0,C.far-dt)};
@@ -16407,9 +16408,12 @@ function ck3Streak(on){let s=$('ck3Str');if(!s){const st=document.createElement(
 function ck3Restart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');if(C.ph===2){C.ph=0;C.tAll=0;CK3.slow=0;ftVig(false);ck3Tint(false);x5Hint('')}C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;K.g.position.copy(R[C.cp]);
   try{x5Banner('SHE GOT AWAY','BACK TO THE LAST CHECKPOINT','#ff8a9a',1.6)}catch(x){}}
 /* focus: she is too fast, so time slows; chase her in slow motion and cast */
+/* focus only when you can actually see her: on screen, not too far, and nothing solid between you */
+function ck3Sees(K){const h=headOf(K.g.position,1.2);const q=h.clone().project(camera);if(q.z>1||Math.abs(q.x)>.85||Math.abs(q.y)>.9)return false;
+  const a=headOf(P.pos,1.2);for(let i=1;i<12;i++){const t=i/12,x=a.x+(h.x-a.x)*t,z=a.z+(h.z-a.z)*t,y=a.y+(h.y-a.y)*t;for(const b of boxes)if(b.h>y&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return false}return true}
 function ck3FocusStart(){const C=OPN.chase;if(!C||C.ph===2)return;C.ph=2;C.cd=0;ck3Streak(false);CK3.slow=.4;CK3.slowK=.42;try{ftVig(true)}catch(x){}ck3Tint(true);
   try{sx('olcharge',.6,null,{rate:1.3})}catch(x){}try{x5Banner('FOCUS',(C.hits+1)+' / 3 · SHE IS TOO FAST · TIME SLOWS','#fff1c2',1.3)}catch(x){}
-  setTimeout(()=>{try{if(OPN.chase&&OPN.chase.ph===2)x5Hint(isTouch?'Tap a spell to cast at her':'Press 1 or click to cast at her')}catch(x){}},700)}
+}
 /* a cheap tint for the slow motion (no full-screen CSS filter on the canvas) */
 function ck3Tint(on){let t=$('ck3Tint');if(!t){t=document.createElement('div');t.id='ck3Tint';t.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at 50% 50%,rgba(255,236,200,.05) 30%,rgba(40,24,60,.32) 100%)';document.body.appendChild(t)}t.style.opacity=on?'1':'0'}
 /* a light bolt from the wand, homing on her (assisted aim) */
@@ -16445,6 +16449,11 @@ function ck3Finish(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next=
   try{opnCardShow('Chapter I','<span style="font-size:.42em;letter-spacing:.26em">The Masked Fox</span>',"Grandmother's pages · 0 / 7 · Hakuko has the first",3.8)}catch(x){}next&&next()}
 {const _tc=tryCast;tryCast=function(i){const C=OPN.chase;if(C&&C.v3&&!CS.active){if(C.ph===2)ck3Cast();return}return _tc.apply(this,arguments)}}
 {const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o)}ck3Streak(false);ck3Tint(false);CK3.slow=0;try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
+
+/* the chase runs along the open quay only: flat stone, no kiosks, no buildings (the old route cut through blocks and over roofs) */
+opnRoutePts=function(){const fx=OPN_F.x;return[[fx-3,-(RIVER+.35)],[fx-16,-17],[-410,-17]]};
+/* no objective tracker over the chase pill during the opening */
+{const _o=objTick;objTick=function(dt){const el=$('objTrack');if(OPN.on||OPN.chase){if(el&&el.style.display!=='none')el.style.display='none';return}if(el&&el.style.display==='none')el.style.display='';return _o.apply(this,arguments)}}
 /* ================= GRANDMOTHER'S ATTIC, REAL: Poly Haven props and plank textures, like the film =================
    Dark wooden planks, worn floorboards, a real grandfather clock, bookshelves, a day bed, a rocking chair,
    piles of books and plants. Loaded from assets/attic.wasm (same pack format as pack.wasm). */
@@ -17761,6 +17770,8 @@ xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headO
         if(S.fig){const q=clamp((k-.66)/.34,0,1),e=1-Math.pow(1-q,3);S.fig.g.scale.setScalar(.05+e*.95);S.fig.g.position.y=p.y+e*.4;S.fig.g.rotation.y+=dt*(4-e*3)}}}]};
 /* once the whole ending is over, the music may stop as it used to */
 {const _ec=endCutscene;endCutscene=function(){const r=_ec.apply(this,arguments);if(XF2.keep&&!CS.active&&!XF2.relT)XF2.relT=setTimeout(()=>{XF2.relT=0;if(CS.active)return;XF2.keep=null;XF2.rel=performance.now()},4000);return r}}
+/* the fight music starts handing over to London earlier: as soon as the Crown has fled and Kaen speaks, not after the scene */
+{const _mt=muTick;muTick=function(dt){try{if(XF2.keep&&!XF2.rel&&CS.active){const s=CS.shots[CS.i];if(s&&typeof XL3!=='undefined'&&s.text===XL3.kw_16){XF2.keep=null;XF2.rel=performance.now()}}}catch(x){}return _mt.apply(this,arguments)}}
 /* ================= camera zoom, in game and in cutscenes =================
    In game: the wheel (or a two-finger pinch, or + / -) zooms from close over the shoulder (2 m) out to a high wide view (30 m),
    in smooth exponential steps, like an MMO camera. In cutscenes: the same controls pull the camera back from what it frames
@@ -17908,6 +17919,30 @@ function flatInstancify(R){if(!R||R.inst)return;R.inst=1;R.g.updateMatrixWorld(t
    replaying "The Smoke of Portobello" from the chapter list showed an empty armchair. Whenever a chapter is applied, he is
    shown again (seated) as long as the story is before his death. */
 {const _ac=applyChapter;applyChapter=function(){const r=_ac.apply(this,arguments);try{if(typeof NH!=='undefined'&&NH.alf){const alive=CH2.st<16;NH.alf.g.visible=alive;if(alive)nhSeatAlf()}}catch(x){}return r}}
+/* ================= a real loading screen instead of a black screen =================
+   When the story starts and the flat is not ready yet (furniture, characters, textures still downloading - mostly on a first
+   visit to the GitHub site), a quiet loading screen shows instead of black: the title, a soft moving bar, a line of lore.
+   No music. It waits for the flat, then gives way to "Ten years ago". If everything is already there it never appears. */
+const LD={el:null,done:0};
+function ldUI(){if(LD.el)return LD.el;const st=document.createElement('style');st.textContent=`
+#ldScr{position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1c1430 0%,#0a0712 60%,#040308 100%);opacity:0;transition:opacity .7s ease;pointer-events:none}
+#ldScr.on{opacity:1;pointer-events:auto}
+#ldScr .in{text-align:center;color:#efe3cc;width:min(520px,82vw)}
+#ldScr h1{margin:0;font:400 clamp(40px,7vw,78px)/1 'Cinzel',Georgia,serif;letter-spacing:.16em;color:#fff6e8;text-shadow:0 0 30px rgba(170,120,255,.45),0 0 70px rgba(90,60,200,.35)}
+#ldScr .bar{position:relative;height:2px;margin:34px auto 18px;width:100%;background:rgba(255,236,200,.12);border-radius:2px;overflow:hidden}
+#ldScr .bar i{position:absolute;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,#ffd890,transparent);animation:ldRun 1.6s ease-in-out infinite}
+@keyframes ldRun{0%{left:-34%}100%{left:100%}}
+#ldScr .tip{font:italic 400 clamp(13px,1.6vw,16px)/1.5 Georgia,serif;color:rgba(239,227,204,.72);min-height:3em;transition:opacity .6s}
+#ldScr .lb{margin-top:10px;font:600 10px/1 Outfit,system-ui;letter-spacing:.4em;color:rgba(239,227,204,.4)}`;document.head.appendChild(st);
+  const d=document.createElement('div');d.id='ldScr';d.innerHTML='<div class="in"><h1>SORCIÈRE</h1><div class="bar"><i></i></div><div class="tip"></div><div class="lb">LOADING</div></div>';document.body.appendChild(d);LD.el=d;return d}
+const LD_TIPS=['Paris, after midnight, when the whole city is asleep.','Grandma talked to the moon. Everyone thought she was just a sweet old lady.','Every clock in the flat stopped at four.','A light, once given, always finds its way home.'];
+function ldShow(){const d=ldUI();let i=0;const tip=d.querySelector('.tip');tip.textContent=LD_TIPS[0];clearInterval(LD.iv);LD.iv=setInterval(()=>{tip.style.opacity='0';setTimeout(()=>{i=(i+1)%LD_TIPS.length;tip.textContent=LD_TIPS[i];tip.style.opacity='1'},600)},4200);requestAnimationFrame(()=>d.classList.add('on'))}
+function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.classList.remove('on')}
+function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
+{const _c=opnCold;opnCold=function(next){const self=this;if(ldReady()||MODE==='open')return _c.apply(self,arguments);
+  try{opnCSS();opnBlack(true,0)}catch(x){}ldShow();try{opnRoom();opnGran()}catch(x){}const t0=performance.now();
+  const poll=()=>{if(ldReady()||performance.now()-t0>40000){/* compile the flat's shaders behind the loading screen, then go */try{const R=OPN.R;const c=camera.clone();c.position.copy(R.L(.4,1.7,2.4));c.lookAt(R.L(1.4,1.1,-.6));renderer.compile(scene,c)}catch(x){}
+      setTimeout(()=>{_c.call(self,next);setTimeout(ldHide,250)},120);return}setTimeout(poll,250)};poll()}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 

@@ -15,7 +15,8 @@
 #ckMark{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:none;transform:translate(-50%,-100%);text-align:center;font:700 11px/1 Outfit,system-ui;letter-spacing:.14em;color:#fff;text-shadow:0 1px 3px #000}
 #ckMark i{display:block;width:12px;height:12px;margin:0 auto 5px;transform:rotate(45deg);background:#ff8a5a;box-shadow:0 0 10px rgba(255,120,80,.9);border:2px solid #fff}
 #ckMark.full i{background:#fff1c2;box-shadow:0 0 16px rgba(255,220,140,1)}
-#ckRing{display:none!important}`;document.head.appendChild(st)}
+#ckRing{display:none!important}
+#opnChase.foc{color:#fff1c2;box-shadow:0 0 0 1px rgba(255,220,140,.6),0 0 22px rgba(255,200,110,.35)}`;document.head.appendChild(st)}
 function ck2Mark(){let m=$('ckMark');if(!m){m=document.createElement('div');m.id='ckMark';m.innerHTML='<i></i><b></b>';document.body.appendChild(m)}return m}
 const CK3={slow:0,slowK:1};
 /* a tiny slow motion that every system feels (the frame clock itself is slowed) */
@@ -26,7 +27,7 @@ opnChase=function(next){if(OPN.ab)return;const K=opnFox();const R=OPN.route;OPN.
   try{ckPop('CATCH HAKUKO','She is faster than you run · sprint')}catch(x){}
   after(1.2,()=>{if(OPN.chase&&OPN.chase.ph===0)x5Hint(isTouch?'Push the stick all the way to sprint':'Hold Shift to sprint|stay on her tail')})};
 function ck3Mark(K,d,txt){const m=ck2Mark();const p=headOf(K.g.position,2.3).project(camera);if(p.z>1||p.z<-1){m.style.display='none';return}
-  m.style.display='block';m.style.left=((p.x+1)/2*innerWidth)+'px';m.style.top=((1-p.y)/2*innerHeight)+'px';m.querySelector('b').textContent=txt||Math.round(d)+' m';m.classList.toggle('full',OPN.chase&&OPN.chase.ph===2)}
+  const sy=(1-p.y)/2*innerHeight;if(sy<90){m.style.display='none';return}m.style.display='block';m.style.left=((p.x+1)/2*innerWidth)+'px';m.style.top=sy+'px';m.querySelector('b').textContent='';m.classList.toggle('full',OPN.chase&&OPN.chase.ph===2)}
 opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.v3||CS.active||paused)return;C.tAll+=dt;
   if(P.flying){P.flying=false;P.glide=false}
   const d=Math.hypot(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z);
@@ -38,7 +39,7 @@ opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.
   const sprint=C.hits*1.2;let v;if(C.ph===0)v=d>40?3.5:d>26?6.5:d<7?12.4+sprint:9.2+sprint;else v=d>34?6:d<8?12:10.5;
   if(C.ph===2){CK3.slow=Math.max(CK3.slow,.25);CK3.slowK=.42}else C.run+=dt;
   /* a stretch of running, then she is too fast: focus */
-  const runFor=[8,6.5,6][C.hits]||6;if(C.ph===0&&C.run>runFor&&d<30)ck3FocusStart();
+  const runFor=[8,6.5,6][C.hits]||6;if(C.ph===0&&C.run>runFor&&d<30&&ck3Sees(K))ck3FocusStart();
   let a=R[C.i],b=R[C.i+C.dir];
   if(!b){/* end of the quay: she doubles back */C.dir*=-1;b=R[C.i+C.dir]}
   {const L=Math.max(.5,a.distanceTo(b));C.t+=v*dt/L;if(C.t>=1){C.t=0;C.i+=C.dir;if(C.i%6===0&&C.ph===0){C.cp=C.i;try{opnCheckpoint()}catch(x){}}}
@@ -49,7 +50,7 @@ opnChaseTick=function(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||!C.
   if(Math.random()<.5)SP.emit(headOf(K.g.position,1.5),{n:1,c0:0xffe0a0,c1:0xff6040,speed:.4,life:.5,s0:.3,s1:.02});
   /* a speed streak on screen while you sprint: you feel fast */
   const spr=(keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.93));ck3Streak(spr&&C.ph===0);
-  const el=$('opnChase');el.innerHTML=`<i></i>HAKUKO<b>${Math.round(d)} m</b>`;el.classList.toggle('far',d>40);ck3Mark(K,d);
+  /* one pill at the top says it all (no second line of text under her, nothing on top of her words) */const el=$('opnChase');const tx=C.ph===2?`FOCUS · ${isTouch?'TAP A SPELL':'PRESS 1 OR CLICK'}<b>${Math.round(d)} m</b>`:`HAKUKO<b>${Math.round(d)} m</b>`;if(el._t!==tx){el._t=tx;el.innerHTML='<i></i>'+tx}el.classList.toggle('foc',C.ph===2);el.classList.toggle('far',d>40);ck3Mark(K,d);
   if(C.ph===0&&d>36&&C.tipT<=0){C.tipT=6;try{x5Hint(isTouch?'Push the stick all the way to sprint':'Hold Shift to sprint|she is getting away')}catch(x){}}C.tipT-=dt;
   if(C.ph===2)C.cd-=dt;
   const lim=C.ph===2?42:60;if(d>lim){C.far+=dt;if(C.far>(C.ph===2?2:4.5)){C.far=0;ck3Restart()}}else C.far=Math.max(0,C.far-dt)};
@@ -57,9 +58,12 @@ function ck3Streak(on){let s=$('ck3Str');if(!s){const st=document.createElement(
 function ck3Restart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');if(C.ph===2){C.ph=0;C.tAll=0;CK3.slow=0;ftVig(false);ck3Tint(false);x5Hint('')}C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;K.g.position.copy(R[C.cp]);
   try{x5Banner('SHE GOT AWAY','BACK TO THE LAST CHECKPOINT','#ff8a9a',1.6)}catch(x){}}
 /* focus: she is too fast, so time slows; chase her in slow motion and cast */
+/* focus only when you can actually see her: on screen, not too far, and nothing solid between you */
+function ck3Sees(K){const h=headOf(K.g.position,1.2);const q=h.clone().project(camera);if(q.z>1||Math.abs(q.x)>.85||Math.abs(q.y)>.9)return false;
+  const a=headOf(P.pos,1.2);for(let i=1;i<12;i++){const t=i/12,x=a.x+(h.x-a.x)*t,z=a.z+(h.z-a.z)*t,y=a.y+(h.y-a.y)*t;for(const b of boxes)if(b.h>y&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return false}return true}
 function ck3FocusStart(){const C=OPN.chase;if(!C||C.ph===2)return;C.ph=2;C.cd=0;ck3Streak(false);CK3.slow=.4;CK3.slowK=.42;try{ftVig(true)}catch(x){}ck3Tint(true);
   try{sx('olcharge',.6,null,{rate:1.3})}catch(x){}try{x5Banner('FOCUS',(C.hits+1)+' / 3 · SHE IS TOO FAST · TIME SLOWS','#fff1c2',1.3)}catch(x){}
-  setTimeout(()=>{try{if(OPN.chase&&OPN.chase.ph===2)x5Hint(isTouch?'Tap a spell to cast at her':'Press 1 or click to cast at her')}catch(x){}},700)}
+}
 /* a cheap tint for the slow motion (no full-screen CSS filter on the canvas) */
 function ck3Tint(on){let t=$('ck3Tint');if(!t){t=document.createElement('div');t.id='ck3Tint';t.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at 50% 50%,rgba(255,236,200,.05) 30%,rgba(40,24,60,.32) 100%)';document.body.appendChild(t)}t.style.opacity=on?'1':'0'}
 /* a light bolt from the wand, homing on her (assisted aim) */
@@ -95,3 +99,8 @@ function ck3Finish(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next=
   try{opnCardShow('Chapter I','<span style="font-size:.42em;letter-spacing:.26em">The Masked Fox</span>',"Grandmother's pages · 0 / 7 · Hakuko has the first",3.8)}catch(x){}next&&next()}
 {const _tc=tryCast;tryCast=function(i){const C=OPN.chase;if(C&&C.v3&&!CS.active){if(C.ph===2)ck3Cast();return}return _tc.apply(this,arguments)}}
 {const _a=opnAbort;opnAbort=function(){const C=OPN.chase;if(C&&C.v3){for(const b of C.bolts||[])scene.remove(b.o)}ck3Streak(false);ck3Tint(false);CK3.slow=0;try{$('ckMark').style.display='none'}catch(x){}return _a.apply(this,arguments)}}
+
+/* the chase runs along the open quay only: flat stone, no kiosks, no buildings (the old route cut through blocks and over roofs) */
+opnRoutePts=function(){const fx=OPN_F.x;return[[fx-3,-(RIVER+.35)],[fx-16,-17],[-410,-17]]};
+/* no objective tracker over the chase pill during the opening */
+{const _o=objTick;objTick=function(dt){const el=$('objTrack');if(OPN.on||OPN.chase){if(el&&el.style.display!=='none')el.style.display='none';return}if(el&&el.style.display==='none')el.style.display='';return _o.apply(this,arguments)}}
