@@ -30,3 +30,18 @@ delete SPX_PROJ[0xff7a2e];
 {const _one=ispOne;ispOne=function(o,dir,t,full){const p=_one.apply(this,arguments);try{if(p){let pos=p.pos;SPX.ribbon(()=>p.pos,{a:0xf0fcff,b:0x4ab0ff,w:.22,n:18,alive:()=>!!p.g.parent});
     const ot=p.trail;p.trail=q=>{try{ot&&ot(q)}catch(x){}if(Math.random()<.8)SP.emit(q.pos.clone().add(V3(rand(-.12,.12),rand(-.12,.12),rand(-.12,.12))),{n:1,c0:0xffffff,c1:0x9fe6ff,s0:.18,s1:.02,life:.5,speed:.2,grav:2})};
     const oh=p.onHit;p.onHit=e=>{try{oh&&oh(e)}catch(x){}try{const c=eCenter(e);SP.emit(c,{n:22,c0:0xffffff,c1:0x6ac8ff,speed:6,life:.5,s0:.22,s1:.02,grav:6});SPX.shock(c,0xbff0ff,.3,2.6,.35)}catch(x){}}}}catch(x){}return p}}
+
+/* ---------- Steam Burst: same damage, slow and stun, but no explosion every time ----------
+   A thick cloud of steam and a light ring; no boom, a small shake. Only about 3 times in 10 is there a sound at all, and then
+   one of five soft steam sounds (a puff, a long hiss, a double puff, a kettle hiss, a low rush), always quiet. */
+function steamSnd(){if(!AC||muted)return;const v=Math.floor(Math.random()*5),g=.07+Math.random()*.03,pan=rand(-.3,.3);
+  if(v===0)noise(.35,g,3400,'bandpass',null,{f1:2200,q:1.2,attack:.02,pan});
+  else if(v===1)noise(1.1,g*.8,5200,'highpass',null,{f1:3800,q:.7,attack:.08,pan});
+  else if(v===2){noise(.22,g,3000,'bandpass',null,{f1:2400,q:1.4,attack:.015,pan});noise(.3,g*.8,3600,'bandpass',null,{f1:2600,q:1.2,attack:.02,delay:.2,pan})}
+  else if(v===3)noise(.8,g*.7,6800,'bandpass',null,{f1:6200,q:4,attack:.06,pan});
+  else noise(.7,g*.9,900,'lowpass',null,{f1:2400,attack:.05,pan,brown:true})}
+cmbSteam=function(e){const c=eCenter(e);e.frozen=0;e.chill=0;e.chillT=0;e.burn=0;
+  SM.emit(c,{n:40,c0:0xffffff,c1:0xb8c8d8,s0:3,s1:10,speed:8,up:3,life:2,a:.65,drag:2.2});SM.emit(V3(c.x,c.y-1,c.z),{n:14,c0:0xf0f8ff,c1:0x8a9aa8,s0:3.5,s1:8,speed:10,flat:1,life:1.4,a:.45,drag:3});
+  SP.emit(c,{n:24,c0:0xffffff,c1:0xd8f0ff,speed:8,life:.5,s0:.4,s1:.04});try{ring(V3(c.x,groundAt(c.x,c.z),c.z),0xe8f8ff,.5,7,.35)}catch(x){}P.shake=Math.max(P.shake,.25);
+  if(Math.random()<.3)steamSnd();
+  cmbArea(c,6.5,95,60,e,'#e8f4ff',o=>{o.slow=Math.max(o.slow,2.5);o.stun=Math.max(o.stun,o.def.boss?.2:.7)});cmbHit('steam')};

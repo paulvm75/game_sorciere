@@ -10,7 +10,7 @@ function chapClean(){try{ftCryStop()}catch(x){}try{const cv=renderer.domElement;
   try{OPN.pwShow=0}catch(x){}try{ksShow(false)}catch(x){}try{ohpStop(true);OHP.dead=0;ohpUI().dn.classList.remove('on')}catch(x){}try{x5Hint('')}catch(x){}
   try{CK3.slow=0}catch(x){}try{FT.on=0;FT.cam=null;OPN.lockMove=0}catch(x){}try{XF2.keep=null;XF2.rel=0}catch(x){}try{const t=$('opnTh');if(t)t.classList.remove('on')}catch(x){}
   try{if(FT.mg!=null&&AC){master.gain.cancelScheduledValues(AC.currentTime);master.gain.value=FT.mg}}catch(x){}
-  try{CS.noSkip=0;document.body.classList.remove('csNoSkip')}catch(x){}}
+  try{CS.noSkip=0;document.body.classList.remove('csNoSkip')}catch(x){}try{ohpColdTint(false);OHP.thought=0}catch(x){}try{ck3Tint(false);ck3Streak(false);ftVig(false)}catch(x){}}
 {const _pk=pickChapter;pickChapter=function(id){chapVeil(id==='prologue'||id==='kitsune'?1400:900);chapClean();
   if(id==='prologue'){OPN.fromRoof=0;return _pk.call(this,'kitsune')}if(id==='kitsune')OPN.fromRoof=1;return _pk.apply(this,arguments)}}
 /* Chapter I from the list: "Tonight" on black, then the roof and the chase */

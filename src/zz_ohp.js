@@ -45,7 +45,7 @@ function ohpDie(){OHP.dead=1;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)
 function ohpBolt(S){const from=S.g.position.clone().add(V3(0,1.3*S.sc,0)),to=headOf(P.pos,.8);const v=to.sub(from).normalize().multiplyScalar(8.5);
   const o=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),new THREE.MeshBasicMaterial({color:0x0a0612,transparent:true,opacity:.9}));const gl=glowSprite(0x8a60ff,1.1,.55);o.add(gl);o.position.copy(from);scene.add(o);
   OHP.bolts.push({o,v,t:0});try{sx('oefizzle',.4,null,{rate:.7})}catch(x){}}
-function ohpTick(dt){if(!OHP.on||OHP.dead||OPN.lockMove)return;const S=SMK.S;if(!S||S.dead||S.fly||CS.active||FT.on||OPN.walk||OPN.flee||(typeof FILM!=='undefined'&&FILM.on))return;
+function ohpTick(dt){if(!OHP.on||OHP.dead||OPN.lockMove||OHP.thought)return;const S=SMK.S;if(!S||S.dead||S.fly||CS.active||FT.on||OPN.walk||OPN.flee||(typeof FILM!=='undefined'&&FILM.on))return;
   OHP.inv=Math.max(0,OHP.inv-dt);const R=OPN.R;const gy=(x,z,y)=>OPN.street?groundAt(x,z,y+5):R.fy;
   const sp=S.g.position,to=V3(P.pos.x-sp.x,0,P.pos.z-sp.z);const d=to.length()||1;to.multiplyScalar(1/d);
   /* lunge in progress */
@@ -89,14 +89,16 @@ function opnThought(text,who,dur){let t=$('opnTh');if(!t){const st=document.crea
       const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=160;const g=AC.createGain();g.gain.value=.95;const dl=AC.createDelay(1);dl.delayTime.value=.085;const fb=AC.createGain();fb.gain.value=.22;const wet=AC.createGain();wet.gain.value=.35;
       s.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(master);s.start()}catch(x){}};
   if(k){if(CLIP.buf[k])play();else try{const p=voLoad(k);if(p&&p.then)p.then(play)}catch(x){}}}
-opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;const cv=renderer.domElement;OPN.lockMove=1;x5Hint('');
-  if(S)S.aT=.7;try{W.a.fire('Hit_Knockback',.8)}catch(x){}
-  after(.6,()=>opnThought('It always finds its way home. Just like you.','Grandma',3.8));
+/* Grandma's words: Maëlle does not stop. Time slows for a few seconds, the colours turn cold, the smoke holds back and cannot
+   touch her (OHP.thought), her words float in italics, and the light in her hand answers. Then the colours warm up again. */
+function ohpColdTint(on){let t=$('ohpTint');if(!t){t=document.createElement('div');t.id='ohpTint';t.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity 1.1s ease;background:radial-gradient(ellipse at 50% 55%,rgba(120,170,255,.10) 20%,rgba(16,30,70,.46) 100%);mix-blend-mode:normal';document.body.appendChild(t)}t.style.opacity=on?'1':'0'}
+opnGrandmaEcho=function(next){if(OPN.ab)return;const S=SMK.S;x5Hint('');OHP.thought=1;OHP.inv=99;OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.kb=null;
+  try{const d=V3(S.g.position.x-P.pos.x,0,S.g.position.z-P.pos.z);if(d.length()<5){d.normalize();S.g.position.x=P.pos.x+d.x*5;S.g.position.z=P.pos.z+d.z*5}}catch(x){}
+  if(S)S.aT=.7;ohpColdTint(true);try{CK3.slow=4.2;CK3.slowK=.55}catch(x){}
+  after(.3,()=>opnThought('It always finds its way home. Just like you.','Grandma',3.8));
   const t0=performance.now();const iv=setInterval(()=>{if(OPN.ab){clearInterval(iv);return}const k=Math.min(1,(performance.now()-t0)/4200);OPN.orbBoost=k*2.6;if(OPN.light)OPN.light.scale.setScalar(.55+k*.55);if(k>=1)clearInterval(iv)},50);
-  after(4.4,()=>{if(OPN.ab)return;try{cv.style.filter=''}catch(x){}if(S)S.aT=1;try{sx('ofsparkle',.7,null,{rate:.85})}catch(x){}if(OPN.light)SP.emit(OPN.light.position.clone(),{n:40,c0:0xffffff,c1:0xffb040,speed:1.6,life:.9,s0:.2,s1:.02});
-    try{epSay('@','Please... please work.',1)}catch(x){}OPN.lockMove=0;after(1.6,()=>{if(!OPN.ab)opnThrowHint(next)})})};
-/* every throw starts by turning her to face the smoke */
-{const _th=opnThrow;opnThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _th.apply(this,arguments)}}
-{const _ft=opnFinalThrow;opnFinalThrow=function(){const S=SMK.S;if(S){P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}}return _ft.apply(this,arguments)}}
+  setTimeout(()=>{if(OPN.ab)return;ohpColdTint(false);if(S)S.aT=1;OHP.thought=0;OHP.inv=1.6;OHP.cd=Math.max(OHP.cd,2.4);try{sx('ofsparkle',.7,null,{rate:.85})}catch(x){}if(OPN.light)SP.emit(OPN.light.position.clone(),{n:40,c0:0xffffff,c1:0xffb040,speed:1.6,life:.9,s0:.2,s1:.02});
+    try{epSay('@','Please... please work.',1)}catch(x){}after(1.2,()=>{if(!OPN.ab)opnThrowHint(next)})},4400)};
+/* (no more automatic turning toward the smoke: you have to face it yourself, see zz_kid) */
 
 {const _sc=opnSetChild;opnSetChild=function(){OPN.kcam=null;return _sc.apply(this,arguments)}}

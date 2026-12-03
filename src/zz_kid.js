@@ -35,7 +35,11 @@ html body #ohp{z-index:40}`;document.head.appendChild(st);
   b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',e=>{if(KSP.held)up(e)});
   j.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{jumpHeld=true;doJump()}catch(x){}});j.addEventListener('pointerup',()=>{try{jumpHeld=false}catch(x){}});
   KSP.ui={b,j,ring:b.querySelector('circle')};return KSP.ui}
-function ksDown(){if(KSP.held)return;KSP.held=1;const U=ksUI();U.b.classList.add('dn');if(KSP.on&&KSP.fn){const f=KSP.fn;KSP.fn=null;try{f()}catch(x){console.warn('ks',x)}}}
+/* you have to face the Crown to throw: within 50 degrees of where she looks or where the camera looks */
+function ksFacing(){const S=SMK.S;if(!S)return true;const to=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);const df=a=>Math.abs(Math.atan2(Math.sin(a-to),Math.cos(a-to)));
+  const cd=V3();camera.getWorldDirection(cd);const ca=Math.atan2(cd.x,cd.z);return df(P.face)<.87||df(ca)<.87}
+function ksNotFacing(){try{x5Banner('FACE THE CROWN',"YOU CAN'T CAST IF YOU DON'T FACE IT",'#ffd8a0',1.1)}catch(x){}try{sx('oefizzle',.35,null,{rate:1.3})}catch(x){}}
+function ksDown(){if(KSP.held)return;KSP.held=1;const U=ksUI();U.b.classList.add('dn');if(KSP.on&&KSP.fn){if(!ksFacing()){ksNotFacing();return}const f=KSP.fn;KSP.fn=null;try{f()}catch(x){console.warn('ks',x)}}}
 function ksUp(){KSP.held=0;try{ksUI().b.classList.remove('dn')}catch(x){}}
 function ksShow(on){const U=ksUI();U.b.classList.toggle('on',!!on);self.KSON=on?1:0;if(!on){KSP.on=0;KSP.fn=null;ksUp();KSP.ring=0}}
 addEventListener('keydown',e=>{if(!self.KSON||e.repeat)return;if(e.code==='Digit1'||e.code==='Numpad1'){e.stopImmediatePropagation();e.preventDefault();ksDown()}},true);
@@ -76,7 +80,7 @@ function kidSolid(){if(!OPN.child||OPN.street||!OPN.R)return;const R=OPN.R;
 /* her light, thrown: a real little sun (plasma core, flare, a warm ribbon), bigger than before. Before she believes in it,
    it reaches the smoke and only splashes against it: sparks, a ring, the smoke shrugs, nothing more */
 opnThrow=function(strong,done){const S=SMK.S,L=OPN.light;if(!S||!L){done&&done();return}
-  P.face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);yaw=P.face+Math.PI;try{W.g.rotation.y=P.face}catch(x){}try{W.a.fire('Spell_Simple_Shoot',.6)}catch(x){}
+  try{W.a.fire('Spell_Simple_Shoot',.6)}catch(x){}
   const p0=L.position.clone(),tgt=S.g.position.clone().add(V3(0,1.3*S.sc,0));L.visible=false;
   const g=new THREE.Group();let core=null;try{core=new THREE.Mesh(SPX_SPH(),SPX.orbMat(0xfff6dc,0xff9a30));core.scale.setScalar(.32);g.add(core);g.add(SPX.flare(0xffd8a0,3.2,.9));g.add(SPX.flare(0xffffff,1.1,1))}catch(x){g.add(glowSprite(0xffe2a0,.9,1))}
   g.position.copy(p0);scene.add(g);let pos=p0.clone();try{SPX.ribbon(()=>pos,{a:0xfff0c0,b:0xff8a20,w:.55,n:22,alive:()=>!!g.parent})}catch(x){}
@@ -90,12 +94,6 @@ opnThrow=function(strong,done){const S=SMK.S,L=OPN.light;if(!S||!L){done&&done()
     try{shdShape(S,'claw');S.mt=1}catch(x){}
     OPN.lightFlick=1;L.visible=true;L.scale.setScalar(.2);setTimeout(()=>{OPN.lightFlick=0},1400);done&&done()})};
 try{ksUI()}catch(x){}
-
-/* Grandma's words: the smoke cannot reach her while she listens (no lunge, no bolt in flight, no knock), and she gets a moment after */
-{const _g=opnGrandmaEcho;opnGrandmaEcho=function(){OHP.wind=0;OHP.lunge=null;for(const b of OHP.bolts)scene.remove(b.o);OHP.bolts=[];OPN.kb=null;OHP.inv=99;OHP.thought=1;
-  try{const S=SMK.S;if(S){const d=V3(S.g.position.x-P.pos.x,0,S.g.position.z-P.pos.z);if(d.length()<4.5){d.normalize();S.g.position.x=P.pos.x+d.x*4.5;S.g.position.z=P.pos.z+d.z*4.5}}}catch(x){}
-  return _g.apply(this,arguments)}}
-{const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(OHP.thought&&!OPN.lockMove){OHP.thought=0;OHP.inv=1.6;OHP.cd=Math.max(OHP.cd,2.4)}return r}}
 
 /* the walk and the cry cannot be skipped (skipping it used to leave her cries and the blur running into the next scene) */
 document.addEventListener('click',e=>{if(CS.noSkip&&e.target&&e.target.closest&&e.target.closest('#skipBtn')){e.stopImmediatePropagation();e.preventDefault()}},true);

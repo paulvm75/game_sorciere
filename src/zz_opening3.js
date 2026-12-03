@@ -14,12 +14,12 @@ function ftBall(from,to,dur,done){const g=new THREE.Group();const core=new THREE
     ()=>{infernoLight.intensity=0;done&&done(to)});return g}
 function SPX_SPH(){if(!FT.sph)FT.sph=new THREE.SphereGeometry(1,32,24);return FT.sph}
 opnFinalThrow=function(next){if(OPN.ab)return;const S=SMK.S;if(!S){opnToFilm(next);return}FT.on=1;S.auto=0;shdShape(S,'crown');OPN.lockMove=1;x5Hint('');
-  const L=OPN.light;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face));const face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);P.face=face;
+  const L=OPN.light;const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face));const face=Math.atan2(S.g.position.x-P.pos.x,S.g.position.z-P.pos.z);
   /* 1. charge: in game, everything slows, the light swells, the world leans in */
   FT.cam={k:0};ftVig(true);try{sx('olcharge',1,null,{wet:.3})}catch(x){}try{sx('riser',.45,null,{rate:.8})}catch(x){}P.heroAnim='Spell_Simple_Idle_Loop';
   const t0=performance.now();const hand=()=>headOf(P.pos,.62).addScaledVector(f(),.32);
   FT.ck=0;FT.full=0;FT.rel=0;let lastT=performance.now();/* runs in the frame loop (not a timer), so the light and the camera move in step with the picture */const charge=FT.chargeFn=()=>{if(OPN.ab){FT.chargeFn=null;return}/* she focuses only while 1 (or the spell button) is held; let go when it is full to throw */const held=!self.KSP||KSP.held;const now=performance.now(),ddt=Math.min(.25,(now-lastT)/1000);lastT=now;FT.ck=Math.max(0,Math.min(1,FT.ck+(held?ddt/1.5:-ddt/2.2)));const k=FT.ck;if(k>=1&&!FT.full){FT.full=performance.now();try{sx('ofsparkle',.8,null,{rate:1.2})}catch(x){}}
-    P.face=face;yaw=face+Math.PI;try{W.g.rotation.y=face}catch(x){}if(self.KSP)KSP.ring=k;FT.cam.k=k;S.slow=.25;
+    /* she settles toward the Crown gently (she is already facing it); the camera is never yanked around */P.face=lerpAngle(P.face,face,.08);if(self.KSP)KSP.ring=k;FT.cam.k=k;S.slow=.25;
     if(L){L.visible=true;L.position.copy(hand());L.scale.setScalar(.5+k*k*1.25)}OPN.orbBoost=1+k*4;
     for(let i=0;i<2;i++){const a=Math.random()*6.28,r=2.4+Math.random()*1.5,p=hand().add(V3(Math.cos(a)*r,rand(-.4,1.6),Math.sin(a)*r));SP.emit(p,{n:1,c0:0xffffff,c1:0xffb050,s0:.18,s1:.02,life:.45,dir:hand().sub(p).multiplyScalar(2.2),dirJ:.1})}
     if(k>.5&&Math.random()<.15)FL.emit(hand(),{n:3,c0:0xfff0c0,c1:0xff6010,s0:.6,s1:.05,life:.3,speed:1.2});

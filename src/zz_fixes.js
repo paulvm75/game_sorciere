@@ -23,12 +23,6 @@ const IFAR={on:0,far:0};
 /* the last throw's charge runs in the frame loop */
 {const _t=opnTick;opnTick=function(dt){const r=_t.apply(this,arguments);if(FT.chargeFn)try{FT.chargeFn()}catch(x){FT.chargeFn=null}return r}}
 
-/* Grandma's words: a soft tint instead of a full-screen CSS filter on the game canvas (much cheaper on laptops) */
-{const _g=opnGrandmaEcho;opnGrandmaEcho=function(){const r=_g.apply(this,arguments);try{const cv=renderer.domElement;cv.style.transition='none';cv.style.filter='';
-    let t=$('ohpTint');if(!t){t=document.createElement('div');t.id='ohpTint';t.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at 50% 55%,rgba(255,226,180,.06) 25%,rgba(30,22,40,.42) 100%)';document.body.appendChild(t)}
-    t.style.opacity='1';const h=()=>{if(OPN.lockMove&&OPN.on)return setTimeout(h,200);t.style.opacity='0';cv.style.filter=''};setTimeout(h,600);
-    }catch(x){}return r}}
-
 /* The flat's decor: one prop (40 small meshes, 34k triangles) is placed about twenty times, which alone made ~800 draw
    calls a frame. Identical copies of a multi-part prop are merged into one instanced mesh per part (40 draw calls). */
 function flatInstancify(R){if(!R||R.inst)return;R.inst=1;R.g.updateMatrixWorld(true);const inv=R.g.matrixWorld.clone().invert();const groups={};

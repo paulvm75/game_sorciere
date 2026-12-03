@@ -14,7 +14,7 @@ const XF2={surge:0,keep:null};
 /* in the fight, not at her death: when she is down to her last 1% she surges back to 16%. Time slows a little for a breath,
    Maëlle keeps control (slowed with everything else), the surge pushes her back */
 function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCenter(m);const want=Math.round(m.maxhp*.16);try{CK3.slow=1.9;CK3.slowK=.42}catch(x){}
-  try{x5Banner('VOID SURGE','SHE WILL NOT FALL SO EASILY','#c08aff',1.5)}catch(x){}try{sx('dcharge',.9,null,{rate:.8})}catch(x){}try{sx('cackle',.6,null,{rate:.75})}catch(x){}
+  try{x5Banner('VOID SURGE','SHE WILL NOT FALL SO EASILY','#c08aff',1.5)}catch(x){}try{sx('dcharge',.9,null,{rate:.8})}catch(x){}
   try{m.m.actor.setBase('Spell_Simple_Idle_Loop',.1)}catch(x){}P.shake=Math.max(P.shake,.6);
   /* a black-violet implosion, then the burst that pushes Maëlle back */
   for(let i=0;i<3;i++)after(i*.12,()=>{try{ring(V3(c.x,groundAt(c.x,c.z)+.1,c.z),i%2?0x8a40ff:0x120418,8-i*2,1,.5)}catch(x){}});
@@ -22,9 +22,12 @@ function xf2Surge(m){XF2.surge=1;XO.endT=0;m.invuln=true;m.busy=1.4;const c=eCen
     for(let i=0;i<3;i++){const a=Math.random()*6.28,r=3-k*2.6;SM.emit(V3(c.x+Math.cos(a)*r,c.y+rand(-.5,1.2),c.z+Math.sin(a)*r),{c0:0x2a0a4a,c1:0x020004,s0:.6,s1:1.8,life:.6,a:.7,speed:-2})}
     if(k>=1){clearInterval(iv);m.hp=want;m.invuln=false;try{m.m.actor.setBase('Idle_Loop',.3)}catch(x){}try{SPX.shock(c,0xa060ff,.5,9,.5)}catch(x){}flash(c,0x9a50ff,18);sx('impact',.7,null,{rate:.7});
       const d=V3(P.pos.x-c.x,0,P.pos.z-c.z);const L=d.length()||1;if(L<7){P.pos.addScaledVector(d,(7-L)/L*.6)}SP.emit(c,{n:140,c0:0xffffff,c1:0x7a30ff,speed:14,life:.8,s0:.6,s1:.04})}},33)}
-{const _xe=xoEnd;xoEnd=function(){const m=XO.mir;if(m&&!XF2.surge&&!CS.active){xf2Surge(m);return}if(m)XF2.keep=1;return _xe.apply(this,arguments)}}
-/* the surge comes at 1%, while the fight is on (the end only comes on the second fall) */
-{const _st=xmSagaTick;xmSagaTick=function(dt){const r=_st.apply(this,arguments);try{const m=XO.mir;if(m&&!m.dead&&!XF2.surge&&!CS.active&&!m.invuln&&XO.ph>0&&XO.ph<3&&m.hp<=m.maxhp*.01+1)xf2Surge(m)}catch(x){}return r}}
+/* the ending itself no longer triggers the surge (that made it look like she surged while dying); it only holds the music */
+{const _xe=xoEnd;xoEnd=function(){if(XO.mir)XF2.keep=1;return _xe.apply(this,arguments)}}
+/* the surge belongs to the last stretch of the fight: once the final phase is on (after your second limit breaker) and her bar is
+   nearly empty (3%), she surges back to 16% in game. It is checked before the rest of the fight logic, so it always comes before
+   the 1.6% that ends the fight. Only once per fight. */
+{const _st=xmSagaTick;xmSagaTick=function(dt){try{const m=XO.mir,B=XO.bk;if(m&&!m.dead&&B&&B.x2&&!XF2.surge&&!CS.active&&!XO.fc&&!m.invuln&&XO.ph===2&&m.hp<=m.maxhp*.03+1){xf2Surge(m);return}}catch(x){}return _st.apply(this,arguments)}}
 {const _g=xoMirrorGo;xoMirrorGo=function(){XF2.surge=0;return _g.apply(this,arguments)}}
 /* the finisher */
 xoFinishShots=function(C){const {p,hp,dir,sd,m}=C;const S={};const body=h=>headOf(p,h);const hand=()=>{let v=null;try{v=V3();W.orb.getWorldPosition(v)}catch(x){v=headOf(P.pos,1.25).addScaledVector(dir,-.55)}return v};

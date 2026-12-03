@@ -195,7 +195,7 @@ function opnKnock(from,str){const d=V3(P.pos.x-from.x,0,P.pos.z-from.z);if(d.len
   try{opnFlash(380,'#3a0418')}catch(x){}try{sx('oeshriek',.35,null,{rate:.75})}catch(x){}try{vib&&vib([60,40,90])}catch(x){}}
 function opnEscTick(dt){const S=SMK.S;if(!OPN.esc||!S||S.dead)return;
   if(OPN.kb){const k=OPN.kb;k.t-=dt;P.pos.addScaledVector(k.v,dt);k.v.multiplyScalar(1-dt*6);if(k.t<=0)OPN.kb=null}
-  if(CS.active)return;/* while she is frozen (Grandma's words, the last throw) the smoke holds back and cannot touch her */if(OPN.lockMove){OPN.escCD=Math.max(OPN.escCD||0,2.2);shdFace(S,P.pos.clone());return}const tp=P.pos.clone();shdFace(S,tp);const d=Math.hypot(tp.x-S.g.position.x,tp.z-S.g.position.z);OPN.escCD=(OPN.escCD||0)-dt;
+  if(CS.active)return;/* while she is frozen (Grandma's words, the last throw) the smoke holds back and cannot touch her */if(OPN.lockMove||OHP.thought){OPN.escCD=Math.max(OPN.escCD||0,2.2);shdFace(S,P.pos.clone());return}const tp=P.pos.clone();shdFace(S,tp);const d=Math.hypot(tp.x-S.g.position.x,tp.z-S.g.position.z);OPN.escCD=(OPN.escCD||0)-dt;
   const sp=OPN.street?(d>9?3.4:1.9):1.1,keep=OPN.street?2.8:2.3;if(d>keep){const v=V3(tp.x-S.g.position.x,0,tp.z-S.g.position.z).normalize();S.g.position.addScaledVector(v,sp*dt*Math.min(1,(d-keep)))}
   if(OPN.street){const gy=groundAt(S.g.position.x,S.g.position.z,S.g.position.y+3);S.g.position.y=lerp(S.g.position.y,gy+Math.sin(S.t*1.3)*.15,Math.min(1,dt*3))}
   if(d<keep+.35&&OPN.escCD<=0){OPN.escCD=2.6;shdShape(S,'claw');S.mt=1.2;opnKnock(S.g.position,OPN.street?6:4.5)}}
