@@ -6574,7 +6574,9 @@ function nzCountry(G){const M=nzM();const Z0=CLIFF_Z,Z1=LON_Z-2;
       const band=(ex,col)=>{const zs=[];for(let z=Math.min(RIV_Z0+4,za+8);z>Math.max(LON_Z+4,zb-8);z-=4)zs.push(z);if(zs.length<2)return;x.fillStyle=col;x.beginPath();zs.forEach((z,i)=>{const q=nzRiverX(z)+nzRiverHW(z)+ex;i?x.lineTo(U(q),V(z)):x.moveTo(U(q),V(z))});for(let i=zs.length-1;i>=0;i--){const z=zs[i];x.lineTo(U(nzRiverX(z)-nzRiverHW(z)-ex),V(z))}x.closePath();x.fill()};
       band(6.5,'#47502e');band(4.5,'#5a5236');band(3.2,'#3a3a2a');band(2.4,'#1e3650');{const px0=U(nzRiverX(RIV_Z0)),pz0=V(RIV_Z0+6);if(pz0>-40&&pz0<TH+40){x.fillStyle='#5a5236';x.beginPath();x.arc(px0,pz0,18.5*px,0,TAU);x.fill();x.fillStyle='#1e3650';x.beginPath();x.arc(px0,pz0,16.2*px,0,TAU);x.fill()}}
       path(nzRoadX,7,'#5e5a4c',Z0-4,LON_Z);path(nzRoadX,4.8,'#3e3c38',Z0-4,LON_Z)});
-    const t=new THREE.CanvasTexture(tex);t.anisotropy=8;
+    /* flipY off: the canvas top is the chunk's north edge (za); with the default flip the whole painting was mirrored north-south,
+       so the painted river sat away from the real river bed and you swam in grass */
+    const t=new THREE.CanvasTexture(tex);t.anisotropy=8;t.flipY=false;
     const tg=new THREE.PlaneGeometry(540,CD+2,135,Math.round(CD/4));tg.rotateX(-Math.PI/2);tg.translate(0,0,zc);const pa=tg.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,nzLand(pa.getX(i),pa.getZ(i)));tg.computeVertexNormals();NZT.push({pa,cols:135,z0:pa.getZ(0),dz:pa.getZ(136)-pa.getZ(0),rows:Math.round(CD/4)});
     const tm=new THREE.Mesh(tg,phTag(nzDetailMat(std({map:t,roughness:.95,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.13})),'aerial_grass_rock',{c:.2,s:.7}));tm.receiveShadow=true;tm.name='nzLand';G.add(tm)}
   /* ---- the river: a proper ribbon of water, a spring pond, reeds ---- */
@@ -6749,7 +6751,7 @@ function nzKeep(o){return o===SKY||o.isLight||o===moonLight.target||o===W.g||o==
 function nzDrawMap(){worldMap.width=WB.x1-WB.x0+48;worldMap.height=WB.z1-WB.z0+48;MAPOX=WB.x0-24;MAPOZ=WB.z0-24;const x=worldMap.getContext('2d'),X=v=>v-MAPOX,Z=v=>v-MAPOZ,Wd=worldMap.width;
   x.fillStyle='#1d1935';x.fillRect(0,0,Wd,worldMap.height);x.fillStyle='#2b4b86';x.fillRect(0,Z(CLIFF_Z),Wd,Z(CAL_SHORE)-Z(CLIFF_Z));x.fillStyle='#21584e';x.fillRect(0,Z(CLIFF_Z),Wd,Z(CURSE_Z)-Z(CLIFF_Z));
   x.fillStyle='#8a7a5a';x.fillRect(0,Z(-2158),Wd,Z(CAL_SHORE)-Z(-2158));x.fillStyle='#284332';x.fillRect(0,Z(LON_Z),Wd,Z(CLIFF_Z)-Z(LON_Z));x.fillStyle='#e8e6dc';x.fillRect(0,Z(CLIFF_Z)-2,Wd,4);
-  x.fillStyle='#2b4b86';x.beginPath();x.arc(X(nzRiverX(RIV_Z0)),Z(RIV_Z0+6),16,0,TAU);x.fill();x.strokeStyle='#2b4b86';x.lineWidth=16;x.lineJoin='round';x.beginPath();for(let z=RIV_Z0;z>LON_Z+6;z-=6)z===RIV_Z0?x.moveTo(X(nzRiverX(z)),Z(z)):x.lineTo(X(nzRiverX(z)),Z(z));x.stroke();x.strokeStyle='#8a8070';x.lineWidth=4;x.beginPath();for(let z=CLIFF_Z-6;z>LON_Z;z-=6)z===CLIFF_Z-6?x.moveTo(X(nzRoadX(z)),Z(z)):x.lineTo(X(nzRoadX(z)),Z(z));x.stroke();
+  x.fillStyle='#3a6cc0';x.beginPath();x.arc(X(nzRiverX(RIV_Z0)),Z(RIV_Z0+6),17,0,TAU);x.fill();/* the river at its real width, segment by segment, in a water blue that stands out from the fields */x.strokeStyle='#3a6cc0';x.lineCap='round';for(let z=RIV_Z0;z>LON_Z+6;z-=6){x.lineWidth=Math.max(7,nzRiverHW(z)*2+2);x.beginPath();x.moveTo(X(nzRiverX(z)),Z(z));x.lineTo(X(nzRiverX(z-6)),Z(z-6));x.stroke()}x.lineCap='butt';x.strokeStyle='#8a8070';x.lineWidth=4;x.beginPath();for(let z=CLIFF_Z-6;z>LON_Z;z-=6)z===CLIFF_Z-6?x.moveTo(X(nzRoadX(z)),Z(z)):x.lineTo(X(nzRoadX(z)),Z(z));x.stroke();
   x.fillStyle='#2b4b86';x.fillRect(0,Z(TH_Z-TH_W),Wd,TH_W*2);x.fillStyle='#6b6278';for(const b of LBR)x.fillRect(X(b-5),Z(TH_Z-TH_W),10,TH_W*2);x.fillRect(X(56),Z(-2292),8,100);
   x.fillStyle='#6b6278';for(const r of NZ.mapR)x.fillRect(X(r[0]),Z(r[1]),r[2],r[3]);x.fillStyle='#f2a541';for(const p of NZ.mapP)x.fillRect(X(p[0])-4,Z(p[1])-4,8,8);x.font='bold 20px Georgia,serif';x.textAlign='left';for(const T of NZTOWNS){x.fillStyle='rgba(0,0,0,.6)';x.fillText(T.n,X(T.x)+11,Z(T.z)+1);x.fillStyle='#f0e6c8';x.fillText(T.n,X(T.x)+10,Z(T.z))}}
 {const _dw=drawWorldMap;drawWorldMap=function(){if(MODE!=='open'&&CH2.zone==='north')return nzDrawMap();return _dw.apply(this,arguments)}}
@@ -15263,12 +15265,17 @@ function updateProjs(dt){
 function updateFx(dt){for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].fn;timers.splice(i,1);f()}}
   for(let i=fxList.length-1;i>=0;i--){const f=fxList[i];f.t+=dt;const k=Math.min(1,f.t/f.dur);if(f.update)f.update(f,k);if(f.t>=f.dur){if(f.obj){scene.remove(f.obj);disposeObj(f.obj)}fxList.splice(i,1);if(f.end)f.end()}}
   flashI*=Math.exp(-dt*7);flashLight.intensity=flashI}
-const camTarget=V3(),camDesired=V3();let camTrees=[],camWalls=[],camNearT=0;
+const camTarget=V3(),camDesired=V3(),CAMR={rel:null,t:0,bk:0};let camTrees=[],camWalls=[],camNearT=0;
 function camBlocked(x,y,z){if(MODE==='open'&&VIN){const l=vLocal(V3(x,y,z));return Math.abs(l.x)>VIN.R.W-.3||Math.abs(l.z)>VIN.R.D-.3||l.y>VIN.R.H-.3||l.y<.3}if(y<groundAt(x,z)+.8)return true;if(y>1&&y<8)for(const t of camTrees)if(Math.abs(t[0]-x)<2.6*t[2]&&Math.abs(t[1]-z)<2.6*t[2])return true;for(const b of camWalls)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y<b.h)return true;return false}
 function updateCamera(dt){camNearT-=dt;if(camNearT<=0){camNearT=.3;const px=P.pos.x,pz=P.pos.z;camTrees=treeList.filter(t=>Math.abs(t[0]-px)<32&&Math.abs(t[1]-pz)<32);camWalls=boxes.filter(b=>!b.block&&!b.car&&b.x1>px-32&&b.x0<px+32&&b.z1>pz-32&&b.z0<pz+32)}camTarget.set(P.pos.x,P.pos.y+2.3,P.pos.z);let dist=camDist+(bossRef?(bossRef.type==='giant'?7:3):0)+(P.flying?3:0);const ox=Math.sin(yaw)*Math.cos(pitch),oy=Math.sin(pitch),oz=Math.cos(yaw)*Math.cos(pitch);
   for(let k=0;k<10;k++){const cx=camTarget.x+ox*dist,cz=camTarget.z+oz*dist,cy=camTarget.y+oy*dist;let ok=!camBlocked(cx,cy,cz);if(ok){for(const f of[.35,.65]){if(camBlocked(lerp(camTarget.x,cx,f),lerp(camTarget.y,cy,f),lerp(camTarget.z,cz,f))){ok=false;break}}}if(ok)break;dist*=.8}
-  camDesired.set(camTarget.x+ox*dist,Math.max(camTarget.y+oy*dist,MODE==='open'&&VIN?VIN.floor+.6:groundAt(camTarget.x+ox*dist,camTarget.z+oz*dist)+.8),camTarget.z+oz*dist);camera.position.lerp(camDesired,1-Math.exp(-dt*12));
-  if(P.shake>0){camera.position.x+=rand(-1,1)*P.shake*.35;camera.position.y+=rand(-1,1)*P.shake*.35;P.shake*=Math.exp(-dt*7);if(P.shake<.01)P.shake=0}
+  camDesired.set(camTarget.x+ox*dist,Math.max(camTarget.y+oy*dist,MODE==='open'&&VIN?VIN.floor+.6:groundAt(camTarget.x+ox*dist,camTarget.z+oz*dist)+.8),camTarget.z+oz*dist);/* follow: smooth the camera's offset from Maëlle, not its absolute position. Smoothing the absolute position made the camera
+     trail by speed/12 metres, and that trail changed with every frame's length: at broom speed the image shook constantly */
+  {const now=performance.now();if(!CAMR.rel||now-CAMR.t>150)CAMR.rel=camera.position.clone().sub(camTarget);CAMR.t=now;
+    CAMR.rel.lerp(camDesired.clone().sub(camTarget),1-Math.exp(-dt*12));camera.position.copy(camTarget).add(CAMR.rel)}
+  if(P.shake>0){const fl=P.flying,a=fl?Math.min(P.shake,.7)*.14:P.shake*.35;camera.position.x+=rand(-1,1)*a;camera.position.y+=rand(-1,1)*a;P.shake*=Math.exp(-dt*(fl?9:7));if(P.shake<.01)P.shake=0}
+  /* boost: a light, smooth tremor for the speed, nothing more */
+  {const bo=P.flying&&(P.boosting||(typeof UB!=='undefined'&&UB.on));CAMR.bk+=((bo?1:0)-CAMR.bk)*Math.min(1,dt*4);if(CAMR.bk>.01){const t=performance.now()*.001,k=CAMR.bk*.05;camera.position.x+=(Math.sin(t*37)+Math.sin(t*23.3))*k;camera.position.y+=(Math.sin(t*41.7)+Math.sin(t*29.1))*k}}
   camera.lookAt(camTarget);pLight.position.set(P.pos.x,P.pos.y+3,P.pos.z)}
 function updateWorld(dt){const t=P.alive?findTarget(50):null;reticle.visible=!!t;if(t){reticle.position.set(t.pos.x,t.pos.y+.14,t.pos.z);reticle.scale.setScalar(t.def.r*1.2+.6);reticle.rotation.z+=dt*2;reticle.material.color.setHex(t.def.boss?0xff3050:0xff8a60)}
   for(const m of mist){m.position.x+=m.userData.v*dt;if(Math.abs(m.position.x-P.pos.x)>60||Math.abs(m.position.z-P.pos.z)>60){m.position.set(P.pos.x+rand(-55,55),rand(1,3),P.pos.z+rand(-55,55))}}
@@ -17889,6 +17896,26 @@ function flatInstancify(R){if(!R||R.inst)return;R.inst=1;R.g.updateMatrixWorld(t
    replaying "The Smoke of Portobello" from the chapter list showed an empty armchair. Whenever a chapter is applied, he is
    shown again (seated) as long as the story is before his death. */
 {const _ac=applyChapter;applyChapter=function(){const r=_ac.apply(this,arguments);try{if(typeof NH!=='undefined'&&NH.alf){const alive=CH2.st<16;NH.alf.g.visible=alive;if(alive)nhSeatAlf()}}catch(x){}return r}}
+
+/* ---------- the Warden aims where you will be, not where you were ----------
+   His beams charge for about .6 s and only hurt for a quarter second; aimed at your position at the start of the charge, at broom
+   speed they always landed metres behind you. Now each beam aims at where you will be when it fires, plus a small spread
+   (easy 2.2 m, medium 1.5 m, hard 1 m), so a straight line gets hit most of the time and a swerve during the charge still dodges. */
+const WDA={v:V3(),lp:null};
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{if(!CH2.chase||CS.active||!(dt>0)){WDA.lp=null;return}const p=P.pos;
+  if(WDA.lp){const v=p.clone().sub(WDA.lp).divideScalar(dt);if(v.length()<500)WDA.v.lerp(v,Math.min(1,dt*6))}else WDA.v.set(0,0,0);WDA.lp=p.clone()}catch(x){}}}
+{const _wl=wdLaser;wdLaser=function(e,from,to,dmg,w,o){try{if(CH2.chase&&e===WD.e){const tc=(o&&o.charge)||.7;const sp={easy:2.2,medium:1.5,hard:1}[DIFF]||1.5;
+    to=headOf(P.pos,1).addScaledVector(WDA.v,tc+.12).add(V3(rand(-sp,sp),rand(-sp*.5,sp*.5),rand(-sp,sp)))}}catch(x){}return _wl.call(this,e,from,to,dmg,w,o)}}
+
+/* ---------- the Channel chase always has its music ----------
+   The chase theme only played while the Warden was the active boss with a loaded track; any moment where that was not true
+   (a swapped boss reference, a track still loading, every voice line ducking it to a third) left the chase silent or nearly.
+   Now, for the whole chase: the Warden's theme is the wanted track, it comes in faster, voices duck it only a little, and it is
+   a touch louder. */
+{const chaseMus=()=>started&&MODE!=='open'&&typeof CH2!=='undefined'&&!!CH2.chase&&!CH2.chase.arr;
+  {const _bw=bmWant;bmWant=function(){if(chaseMus()){bmTrack('mus_b_warden');return null}return _bw.apply(this,arguments)}}
+  {const _mw=muWant;muWant=function(){if(chaseMus()){if(WD.e&&!WD.e.dead&&bossRef!==WD.e)bossRef=WD.e;const t=bmTrack('mus_b_warden');if(t.ok)return 'mus_b_warden'}return _mw.apply(this,arguments)}}
+  {const _mt=muTick;muTick=function(dt){const on=chaseMus();if(on){MU.dk=.3;MU.xb=1.2;const t=BM.tr.mus_b_warden;if(t&&t.ok&&t.v<1)t.v=Math.min(1,t.v+Math.min(dt,.1)/2.5)}else if(MU.xb===1.2){MU.dk=.62;MU.xb=1}_mt(dt)}}}
 /* ================= the film, played as ONE video =================
    Why it froze: the film was six separate videos plus a separate soundtrack, kept in sync by code. On a laptop, every
    switch between parts, every drift between picture and sound (corrected by jumping the video), and the animated 18 px blur
@@ -17958,7 +17985,10 @@ function ldUI(){if(LD.el)return LD.el;const st=document.createElement('style');s
 function ldShow(){const d=ldUI();try{LD.stop&&LD.stop()}catch(x){}LD.stop=ldLines(d,false);LD.t0=performance.now();LD.prog=null;const bar=d.querySelector('.ldBar i');bar.style.setProperty('--p',.02);
   clearInterval(LD.iv);LD.iv=setInterval(()=>{const k=LD.prog?Math.max(.02,Math.min(1,LD.prog())):.92*(1-Math.exp(-(performance.now()-LD.t0)/3500));bar.style.setProperty('--p',k)},200);requestAnimationFrame(()=>d.classList.add('on'))}
 function ldHide(){if(!LD.el)return;clearInterval(LD.iv);LD.el.querySelector('.ldBar i').style.setProperty('--p',1);try{LD.stop&&LD.stop()}catch(x){}LD.stop=null;LD.prog=null;LD.el.classList.remove('on')}
-function ldPrewarm(){try{const R=OPN.R;const seen=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap'])if(m[k]&&!seen.has(m[k])){seen.add(m[k]);try{renderer.initTexture(m[k])}catch(x){}}});
+/* the Crown's smoke figure rises at the window in the middle of the opening: built and drawn once here, behind the loading screen,
+   so its shaders are compiled before then (compiling them on the spot froze the picture as it appeared) */
+function ldPrewarmFig(){try{if(LD.fig)return;LD.fig=1;const F=buildCrownFig(3.2);scene.add(F.g);const c=camera.clone();F.g.position.copy(c.position).add(V3(0,0,-14).applyQuaternion(c.quaternion));c.updateMatrixWorld();renderer.compile(scene,c);renderer.render(scene,c);scene.remove(F.g);disposeObj&&0}catch(x){console.warn('prewarm fig',x)}}
+function ldPrewarm(){ldPrewarmFig();try{const R=OPN.R;const seen=new Set();scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap'])if(m[k]&&!seen.has(m[k])){seen.add(m[k]);try{renderer.initTexture(m[k])}catch(x){}}});
   for(const [p,l] of [[R.L(.4,1.7,2.4),R.L(1.4,1.1,-.6)],[R.L(-3.4,4.3,22),R.L(.6,1.6,4)],[R.L(2.6,1.55,.9),R.L(-1.2,1,2.4)]]){const c=camera.clone();c.position.copy(p);c.lookAt(l);c.updateMatrixWorld();renderer.compile(scene,c);renderer.render(scene,c)}}catch(x){console.warn('prewarm',x)}}
 function ldReady(){return(typeof ATC==='undefined'||ATC.done)&&!!OPN.R}
 {const _c=opnCold;opnCold=function(next){const self=this;if(MODE==='open')return _c.apply(self,arguments);if(ldReady()){ldPrewarm();return _c.apply(self,arguments)}

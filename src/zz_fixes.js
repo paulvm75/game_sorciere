@@ -45,3 +45,23 @@ function flatInstancify(R){if(!R||R.inst)return;R.inst=1;R.g.updateMatrixWorld(t
    replaying "The Smoke of Portobello" from the chapter list showed an empty armchair. Whenever a chapter is applied, he is
    shown again (seated) as long as the story is before his death. */
 {const _ac=applyChapter;applyChapter=function(){const r=_ac.apply(this,arguments);try{if(typeof NH!=='undefined'&&NH.alf){const alive=CH2.st<16;NH.alf.g.visible=alive;if(alive)nhSeatAlf()}}catch(x){}return r}}
+
+/* ---------- the Warden aims where you will be, not where you were ----------
+   His beams charge for about .6 s and only hurt for a quarter second; aimed at your position at the start of the charge, at broom
+   speed they always landed metres behind you. Now each beam aims at where you will be when it fires, plus a small spread
+   (easy 2.2 m, medium 1.5 m, hard 1 m), so a straight line gets hit most of the time and a swerve during the charge still dodges. */
+const WDA={v:V3(),lp:null};
+{const _mt=muTick;muTick=function(dt){_mt(dt);try{if(!CH2.chase||CS.active||!(dt>0)){WDA.lp=null;return}const p=P.pos;
+  if(WDA.lp){const v=p.clone().sub(WDA.lp).divideScalar(dt);if(v.length()<500)WDA.v.lerp(v,Math.min(1,dt*6))}else WDA.v.set(0,0,0);WDA.lp=p.clone()}catch(x){}}}
+{const _wl=wdLaser;wdLaser=function(e,from,to,dmg,w,o){try{if(CH2.chase&&e===WD.e){const tc=(o&&o.charge)||.7;const sp={easy:2.2,medium:1.5,hard:1}[DIFF]||1.5;
+    to=headOf(P.pos,1).addScaledVector(WDA.v,tc+.12).add(V3(rand(-sp,sp),rand(-sp*.5,sp*.5),rand(-sp,sp)))}}catch(x){}return _wl.call(this,e,from,to,dmg,w,o)}}
+
+/* ---------- the Channel chase always has its music ----------
+   The chase theme only played while the Warden was the active boss with a loaded track; any moment where that was not true
+   (a swapped boss reference, a track still loading, every voice line ducking it to a third) left the chase silent or nearly.
+   Now, for the whole chase: the Warden's theme is the wanted track, it comes in faster, voices duck it only a little, and it is
+   a touch louder. */
+{const chaseMus=()=>started&&MODE!=='open'&&typeof CH2!=='undefined'&&!!CH2.chase&&!CH2.chase.arr;
+  {const _bw=bmWant;bmWant=function(){if(chaseMus()){bmTrack('mus_b_warden');return null}return _bw.apply(this,arguments)}}
+  {const _mw=muWant;muWant=function(){if(chaseMus()){if(WD.e&&!WD.e.dead&&bossRef!==WD.e)bossRef=WD.e;const t=bmTrack('mus_b_warden');if(t.ok)return 'mus_b_warden'}return _mw.apply(this,arguments)}}
+  {const _mt=muTick;muTick=function(dt){const on=chaseMus();if(on){MU.dk=.3;MU.xb=1.2;const t=BM.tr.mus_b_warden;if(t&&t.ok&&t.v<1)t.v=Math.min(1,t.v+Math.min(dt,.1)/2.5)}else if(MU.xb===1.2){MU.dk=.62;MU.xb=1}_mt(dt)}}}

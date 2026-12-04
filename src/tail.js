@@ -167,12 +167,17 @@ function updateProjs(dt){
 function updateFx(dt){for(let i=timers.length-1;i>=0;i--){timers[i].t-=dt;if(timers[i].t<=0){const f=timers[i].fn;timers.splice(i,1);f()}}
   for(let i=fxList.length-1;i>=0;i--){const f=fxList[i];f.t+=dt;const k=Math.min(1,f.t/f.dur);if(f.update)f.update(f,k);if(f.t>=f.dur){if(f.obj){scene.remove(f.obj);disposeObj(f.obj)}fxList.splice(i,1);if(f.end)f.end()}}
   flashI*=Math.exp(-dt*7);flashLight.intensity=flashI}
-const camTarget=V3(),camDesired=V3();let camTrees=[],camWalls=[],camNearT=0;
+const camTarget=V3(),camDesired=V3(),CAMR={rel:null,t:0,bk:0};let camTrees=[],camWalls=[],camNearT=0;
 function camBlocked(x,y,z){if(MODE==='open'&&VIN){const l=vLocal(V3(x,y,z));return Math.abs(l.x)>VIN.R.W-.3||Math.abs(l.z)>VIN.R.D-.3||l.y>VIN.R.H-.3||l.y<.3}if(y<groundAt(x,z)+.8)return true;if(y>1&&y<8)for(const t of camTrees)if(Math.abs(t[0]-x)<2.6*t[2]&&Math.abs(t[1]-z)<2.6*t[2])return true;for(const b of camWalls)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y<b.h)return true;return false}
 function updateCamera(dt){camNearT-=dt;if(camNearT<=0){camNearT=.3;const px=P.pos.x,pz=P.pos.z;camTrees=treeList.filter(t=>Math.abs(t[0]-px)<32&&Math.abs(t[1]-pz)<32);camWalls=boxes.filter(b=>!b.block&&!b.car&&b.x1>px-32&&b.x0<px+32&&b.z1>pz-32&&b.z0<pz+32)}camTarget.set(P.pos.x,P.pos.y+2.3,P.pos.z);let dist=camDist+(bossRef?(bossRef.type==='giant'?7:3):0)+(P.flying?3:0);const ox=Math.sin(yaw)*Math.cos(pitch),oy=Math.sin(pitch),oz=Math.cos(yaw)*Math.cos(pitch);
   for(let k=0;k<10;k++){const cx=camTarget.x+ox*dist,cz=camTarget.z+oz*dist,cy=camTarget.y+oy*dist;let ok=!camBlocked(cx,cy,cz);if(ok){for(const f of[.35,.65]){if(camBlocked(lerp(camTarget.x,cx,f),lerp(camTarget.y,cy,f),lerp(camTarget.z,cz,f))){ok=false;break}}}if(ok)break;dist*=.8}
-  camDesired.set(camTarget.x+ox*dist,Math.max(camTarget.y+oy*dist,MODE==='open'&&VIN?VIN.floor+.6:groundAt(camTarget.x+ox*dist,camTarget.z+oz*dist)+.8),camTarget.z+oz*dist);camera.position.lerp(camDesired,1-Math.exp(-dt*12));
-  if(P.shake>0){camera.position.x+=rand(-1,1)*P.shake*.35;camera.position.y+=rand(-1,1)*P.shake*.35;P.shake*=Math.exp(-dt*7);if(P.shake<.01)P.shake=0}
+  camDesired.set(camTarget.x+ox*dist,Math.max(camTarget.y+oy*dist,MODE==='open'&&VIN?VIN.floor+.6:groundAt(camTarget.x+ox*dist,camTarget.z+oz*dist)+.8),camTarget.z+oz*dist);/* follow: smooth the camera's offset from Maëlle, not its absolute position. Smoothing the absolute position made the camera
+     trail by speed/12 metres, and that trail changed with every frame's length: at broom speed the image shook constantly */
+  {const now=performance.now();if(!CAMR.rel||now-CAMR.t>150)CAMR.rel=camera.position.clone().sub(camTarget);CAMR.t=now;
+    CAMR.rel.lerp(camDesired.clone().sub(camTarget),1-Math.exp(-dt*12));camera.position.copy(camTarget).add(CAMR.rel)}
+  if(P.shake>0){const fl=P.flying,a=fl?Math.min(P.shake,.7)*.14:P.shake*.35;camera.position.x+=rand(-1,1)*a;camera.position.y+=rand(-1,1)*a;P.shake*=Math.exp(-dt*(fl?9:7));if(P.shake<.01)P.shake=0}
+  /* boost: a light, smooth tremor for the speed, nothing more */
+  {const bo=P.flying&&(P.boosting||(typeof UB!=='undefined'&&UB.on));CAMR.bk+=((bo?1:0)-CAMR.bk)*Math.min(1,dt*4);if(CAMR.bk>.01){const t=performance.now()*.001,k=CAMR.bk*.05;camera.position.x+=(Math.sin(t*37)+Math.sin(t*23.3))*k;camera.position.y+=(Math.sin(t*41.7)+Math.sin(t*29.1))*k}}
   camera.lookAt(camTarget);pLight.position.set(P.pos.x,P.pos.y+3,P.pos.z)}
 function updateWorld(dt){const t=P.alive?findTarget(50):null;reticle.visible=!!t;if(t){reticle.position.set(t.pos.x,t.pos.y+.14,t.pos.z);reticle.scale.setScalar(t.def.r*1.2+.6);reticle.rotation.z+=dt*2;reticle.material.color.setHex(t.def.boss?0xff3050:0xff8a60)}
   for(const m of mist){m.position.x+=m.userData.v*dt;if(Math.abs(m.position.x-P.pos.x)>60||Math.abs(m.position.z-P.pos.z)>60){m.position.set(P.pos.x+rand(-55,55),rand(1,3),P.pos.z+rand(-55,55))}}
