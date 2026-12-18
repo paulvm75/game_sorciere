@@ -18215,20 +18215,58 @@ const XM3_CORE=new THREE.MeshBasicMaterial({color:0xffc060});
 xmLob=function(a,b,col,dur,arc){const s=glowSprite(col,1.6,1,false);scene.add(s);addFx(s,dur,(f,k)=>{s.position.copy(a).lerp(b,k);s.position.y+=Math.sin(k*Math.PI)*(arc||0);if(Math.random()<.9)FL.emit(s.position,{n:2,c0:0xfff0a0,c1:col,s0:.7,s1:.05,life:.4})},()=>scene.remove(s))};
 
 /* ---------- 5. the prisons ---------- */
-const XM3_BAR=std({color:0x050408,roughness:.18,metalness:.85,emissive:0x2a0a5a,emissiveIntensity:.45});
-function xm3Cage(at){const g=new THREE.Group();g.position.copy(at);g.position.y=groundAt(at.x,at.z);const bars=[];
-  for(let k=0;k<12;k++){const a=k/12*TAU;const b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,3.2,6),XM3_BAR);b.position.set(Math.sin(a)*1.1,1.6,Math.cos(a)*1.1);b.rotation.set(Math.cos(a)*-.12,0,Math.sin(a)*.12);
-    const sp=new THREE.Mesh(new THREE.ConeGeometry(.08,.4,6),XM3_BAR);sp.position.y=1.8;b.add(sp);b.scale.y=.001;g.add(b);bars.push(b)}
-  const rings=[];for(const [y,r] of[[.12,1.2],[3.05,.78]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.05,6,36),XM3_BAR);t.rotation.x=Math.PI/2;t.position.y=y;t.scale.setScalar(.001);g.add(t);rings.push(t)}
-  const glow=glowSprite(0x5a2aaa,3.6,0);glow.position.y=1.4;g.add(glow);scene.add(g);return{g,bars,rings,glow,t:0,up:0}}
-function xm3CageTick(c,dt){c.t+=dt;const k=Math.min(1,c.t/.55),e=1-Math.pow(1-k,3);for(let i=0;i<c.bars.length;i++){const q=Math.min(1,Math.max(0,(c.t-i*.025)/.45));c.bars[i].scale.y=Math.max(.001,1-Math.pow(1-q,3))}
-  for(const r of c.rings)r.scale.setScalar(Math.max(.001,e));c.glow.material.opacity=.1+.04*Math.sin(c.t*5);
-  if(k>=1&&!c.up){c.up=1;const p=headOf(c.g.position,.2);SP.emit(p,{n:60,c0:0xd8b0ff,c1:0x3a0a6a,speed:5,life:.6,s0:.4,s1:.03,flat:true});SM.emit(p,{n:16,c0:0x1a0828,c1:0,s0:1,s1:3,life:1,a:.6,speed:3})}
-  const p=c.g.position;if(Math.random()<.35)SM.emit(V3(p.x+rand(-1,1),p.y+rand(.1,.6),p.z+rand(-1,1)),{c0:0x1a0828,c1:0,s0:.5,s1:1.6,life:.9,a:.35,up:.6});
-  if(Math.random()<dt*.6){const a=Math.random()*TAU,b=a+rand(.5,1.4);lightning(V3(p.x+Math.sin(a)*1.1,p.y+rand(.5,3),p.z+Math.cos(a)*1.1),V3(p.x+Math.sin(b)*1.1,p.y+rand(.5,3),p.z+Math.cos(b)*1.1),0xa060ff)}}
+/* the prison: a tall smooth birdcage of black obsidian, bars curving in to a crown at the top, a violet sheen on their edges,
+   light pulsing up them, and a faint shimmering skin between them. It grows out of the ground: a soft glow spreads, the bars
+   rise one after the other and bend in, the crown closes with a flash, then the skin fades in. It dissolves when she falls. */
+const XM3_VS='varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
+const XM3_BAR_FS='uniform float uT,uA,uE;uniform vec3 uC;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vec3 n=normalize(vN),v=normalize(vV);float nd=max(dot(n,v),0.);float f=pow(1.-nd,3.2);'+
+  'vec3 L=normalize(vec3(.4,.9,.5));vec3 h=normalize(L+v);float sp=pow(max(dot(n,h),0.),90.);float sp2=pow(max(dot(n,normalize(vec3(-.6,.3,.2)+v)),0.),40.);float df=max(dot(n,L),0.);'+
+  'float band=exp(-pow((vUv.x-fract(uT*.3))*8.,2.))+.5*exp(-pow((vUv.x-fract(uT*.3+.5))*10.,2.));'+
+  'vec3 col=vec3(.012,.008,.02)+vec3(.05,.035,.08)*df+vec3(1.,.95,1.)*sp*.9+uC*sp2*.35+uC*f*.75+uC*band*f*1.2*uE+uC*band*.22*uE;gl_FragColor=vec4(col,uA);}';
+const XM3_SKIN_FS='uniform float uT,uA;uniform vec3 uC;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(vN,vV)),2.2);'+
+  'float st=.5+.5*sin(vUv.x*6.2832*24.+sin(vUv.y*9.+uT*1.3)*1.4);float fl=.5+.5*sin(vUv.y*26.-uT*3.2+vUv.x*40.);float fade=smoothstep(0.,.08,vUv.y)*smoothstep(1.,.85,vUv.y);'+
+  'float a=(f*.55+pow(st,8.)*.22+fl*.05)*fade*uA;gl_FragColor=vec4(uC*a*1.6+vec3(1.)*pow(f,5.)*.1*uA,a);}';
+let XM3_FLOOR=null;function xm3FloorTex(){if(XM3_FLOOR)return XM3_FLOOR;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,0,128,128,128);
+  g.addColorStop(0,'rgba(190,140,255,.95)');g.addColorStop(.35,'rgba(120,60,230,.55)');g.addColorStop(.7,'rgba(60,20,140,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);XM3_FLOOR=new THREE.CanvasTexture(c);return XM3_FLOOR}
+const XM3_H=3.1;function xm3Prof(s){const y=s*XM3_H;let r;if(s<.7)r=1.05+.13*Math.sin(s/.7*Math.PI*.5);else{const t=Math.min(1,(s-.7)/.3);r=1.18*Math.pow(Math.max(0,1-t),1.45)+.07*t}return[r,y]}
+function xm3Ease(q){q=Math.min(1,Math.max(0,q));return 1-Math.pow(1-q,3)}
+function xm3Cage(at){const g=new THREE.Group();g.position.copy(at);g.position.y=groundAt(at.x,at.z);const C=new THREE.Color(0x9a5cff);
+  const U={uT:{value:0},uA:{value:1},uE:{value:1},uC:{value:C}};const bm=new THREE.ShaderMaterial({uniforms:U,vertexShader:XM3_VS,fragmentShader:XM3_BAR_FS});
+  const N=14,bars=[],TS=56,RS=10;for(let k=0;k<N;k++){const a0=k/N*TAU,tw=.38;const pts=[];for(let i=0;i<=16;i++){const s=i/16,[r,y]=xm3Prof(s),a=a0+tw*s*s;pts.push(new THREE.Vector3(Math.sin(a)*r,y,Math.cos(a)*r))}
+    const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),TS,.042,RS,false);geo.setDrawRange(0,0);const m=new THREE.Mesh(geo,bm);m.frustumCulled=false;g.add(m);bars.push({m,n:geo.index.count,TS,RS})}
+  const ringAt=(y,r,th)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,th,14,96),bm);t.rotation.x=Math.PI/2;t.position.y=y;t.scale.setScalar(.001);g.add(t);return t};
+  const [r0]=xm3Prof(0),[r1,y1]=xm3Prof(.62);const rings=[ringAt(.04,r0+.02,.07),ringAt(.32,r0+.04,.03),ringAt(y1,r1+.005,.035)];
+  const fin=new THREE.Group();fin.position.y=XM3_H+.02;const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,24,16),bm);fin.add(orb);const sp=new THREE.Mesh(new THREE.ConeGeometry(.045,.42,16),bm);sp.position.y=.27;fin.add(sp);
+  const fg=glowSprite(0xb488ff,1.3,0);fin.add(fg);fin.scale.setScalar(.001);g.add(fin);
+  const SU={uT:{value:0},uA:{value:0},uC:{value:C}};const lp=[];for(let i=0;i<=24;i++){const [r,y]=xm3Prof(i/24*.985);lp.push(new THREE.Vector2(Math.max(.01,r-.01),y))}
+  const skin=new THREE.Mesh(new THREE.LatheGeometry(lp,72),new THREE.ShaderMaterial({uniforms:SU,vertexShader:XM3_VS,fragmentShader:XM3_SKIN_FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));skin.renderOrder=2;g.add(skin);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(3.6,3.6),new THREE.MeshBasicMaterial({map:xm3FloorTex(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));floor.rotation.x=-Math.PI/2;floor.position.y=.03;floor.scale.setScalar(.2);g.add(floor);
+  const glow=glowSprite(0x6a35d0,3.4,0);glow.position.y=1.5;g.add(glow);scene.add(g);
+  return{g,bars,rings,fin,fg,skin,floor,glow,U,SU,t:0,locked:0,die:0}}
+function xm3CageTick(c,dt){c.t+=dt;const t=c.t,p=c.g.position;c.U.uT.value+=dt;c.SU.uT.value+=dt;
+  if(c.die){c.die+=dt;const k=Math.min(1,c.die/.7),e=xm3Ease(k);c.U.uA.value=1-e;c.U.uE.value=1+e*3;c.SU.uA.value=(1-e)*.6;c.floor.material.opacity=(1-e)*.5;c.glow.material.opacity=(1-e)*.2;
+    c.g.scale.set(1+e*.18,1+e*.06,1+e*.18);for(const b of c.bars){const keep=Math.floor(b.TS*(1-e))*b.RS*6;b.m.geometry.setDrawRange((b.n-keep),keep)}
+    if(Math.random()<.9)SP.emit(V3(p.x+rand(-1.2,1.2),p.y+rand(.2,3),p.z+rand(-1.2,1.2)),{n:2,c0:0xe8d8ff,c1:0x6a2aff,speed:1.5,up:2,life:.6,s0:.25,s1:.02});
+    if(k>=1){scene.remove(c.g);c.dead=1}return}
+  /* the glow spreads on the ground */
+  c.floor.material.opacity=Math.min(.55,xm3Ease(t/.3)*.55)*(.85+.15*Math.sin(t*3));c.floor.scale.setScalar(.2+.8*xm3Ease(t/.35));
+  /* the bars rise one after the other, a soft spiral, and bend in */
+  c.bars.forEach((b,i)=>{const q=xm3Ease((t-.08-((i*5)%14)*.022)/.5);b.m.geometry.setDrawRange(0,Math.floor(b.TS*q)*b.RS*6)});
+  c.rings[0].scale.setScalar(Math.max(.001,xm3Ease(t/.3)));c.rings[1].scale.setScalar(Math.max(.001,xm3Ease((t-.18)/.3)));c.rings[2].scale.setScalar(Math.max(.001,xm3Ease((t-.42)/.3)));c.fin.scale.setScalar(Math.max(.001,xm3Ease((t-.6)/.2)));
+  if(t<.75&&Math.random()<.7){const a=t*9+Math.random(),r=1.3-t*.4;SM.emit(V3(p.x+Math.sin(a)*r,p.y+rand(.05,.5)+t*2,p.z+Math.cos(a)*r),{c0:0x241038,c1:0x050208,s0:.5,s1:1.6,life:.8,a:.45,up:1.4})}
+  /* the crown closes */
+  if(t>=.72&&!c.locked){c.locked=1;const top=V3(p.x,p.y+XM3_H,p.z);flash(top,0xc8a0ff,12);SP.emit(top,{n:60,c0:0xffffff,c1:0x9a60ff,speed:5,life:.7,s0:.3,s1:.02});
+    for(let i=0;i<40;i++){const a=i/40*TAU;SP.emit(V3(p.x+Math.sin(a)*1.15,p.y+.15,p.z+Math.cos(a)*1.15),{n:1,c0:0xe8d8ff,c1:0x7a3aff,speed:.8,up:1.2,life:.7,s0:.22,s1:.02})}
+    try{sx('cageform',.85,null,{rate:1.1})}catch(x){}try{sx('clash',.45,null,{rate:.7})}catch(x){}P.shake=Math.max(P.shake,.3)}
+  c.U.uE.value=c.locked?.55+.45*Math.sin(t*2.2)**2:1.6;c.fg.material.opacity=c.locked?.55+.25*Math.sin(t*3):0;
+  c.SU.uA.value=xm3Ease((t-.72)/.6)*.6;c.glow.material.opacity=xm3Ease((t-.6)/.5)*(.13+.04*Math.sin(t*2));
+  if(c.locked&&Math.random()<dt*7){const a=Math.random()*TAU,s=Math.random()*.6,[r,y]=xm3Prof(s);SP.emit(V3(p.x+Math.sin(a)*r,p.y+y,p.z+Math.cos(a)*r),{n:1,c0:0xf0e4ff,c1:0x7a3aff,speed:.3,up:1.1,life:.9,s0:.16,s1:.02})}}
 function xm3CageClose(who){const a=who==='k'?KFW.a:LYR.a;if(!a)return null;a.g.visible=true;const c=xm3Cage(a.g.position.clone());c.who=who;(XO.cages||(XO.cages=[])).push(c);
-  try{sx('cageform',.9)}catch(x){}try{sx('clash',.6,null,{rate:.6})}catch(x){}P.shake=Math.max(P.shake,.4);try{a.setBase('Hit_Chest',.1);setTimeout(()=>{try{a.setBase('Idle_Loop',.4)}catch(x){}},900)}catch(x){}return c}
-function xm3CagesOff(shatter){if(!XO.cages)return;for(const c of XO.cages){if(shatter){const p=headOf(c.g.position,1.4);SP.emit(p,{n:120,c0:0xffffff,c1:0x7a3aff,speed:10,life:.9,s0:.5,s1:.04});SM.emit(p,{n:20,c0:0x1a0828,c1:0,s0:1,s1:4,life:1.2,a:.6,speed:5});try{sx('skyshatter',.6,null,{rate:1.2})}catch(x){}}scene.remove(c.g)}XO.cages=null}
+  try{sx('riser',.45,null,{rate:1.4})}catch(x){}try{a.setBase('Hit_Chest',.1);setTimeout(()=>{try{a.setBase('Idle_Loop',.4)}catch(x){}},900)}catch(x){}return c}
+const XM3_DIE=[];
+function xm3CagesOff(shatter){if(!XO.cages)return;for(const c of XO.cages){if(shatter){c.die=.001;c.skin.material.depthWrite=false;for(const m of[c.U])void m;c.bars[0].m.material.transparent=true;c.bars[0].m.material.depthWrite=false;
+      try{sx('skyshatter',.5,null,{rate:1.3})}catch(x){}flash(headOf(c.g.position,1.5),0xb488ff,14);XM3_DIE.push(c)}else scene.remove(c.g)}XO.cages=null}
+{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{for(let i=XM3_DIE.length-1;i>=0;i--){xm3CageTick(XM3_DIE[i],dt);if(XM3_DIE[i].dead)XM3_DIE.splice(i,1)}}catch(x){}return r}}
 /* the prison shots go into her entrance, just before Lyra speaks (her line now comes from inside the cage) */
 {const _pc=playCutscene;playCutscene=function(shots,done){try{if(XO.ph===1.8&&Array.isArray(shots)&&typeof XL3!=='undefined'&&!shots._xm3){const i=shots.findIndex(s=>s&&s.text===XL3.lw_12);
       if(i>=0&&(KFW.a||LYR.a)){shots=shots.slice();shots._xm3=1;const mir=()=>XO.mir||null;const mk=(who,lbl)=>{const tg=()=>(who==='k'?x4K():x4L());let fired=0;
