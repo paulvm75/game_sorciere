@@ -18270,27 +18270,27 @@ function xm3CagesOff(shatter){if(!XO.cages)return;for(const c of XO.cages){if(sh
 /* Kaen and Lyra are put where you can see them first (either side of the fight, a few metres back), made visible (Kaen may have
    been hidden while the Crown wore him), then caged. The same two shots are used whether she arrives through her entrance scene
    or straight away (chapter "The Crown, part 2"). */
-function xm3Pals(){try{if(!KFW.a&&typeof kfBuild==='function')kfBuild()}catch(x){}KFW.off=0;const m=XO.mir;const c=m?m.pos.clone():P.pos.clone();const d=V3(c.x-P.pos.x,0,c.z-P.pos.z);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();
+function xm3Pals(){try{if(!KFW.a&&typeof kfBuild==='function')kfBuild()}catch(x){}KFW.off=0;const m=XO.mir||XO.e;const c=m?m.pos.clone():P.pos.clone();const d=V3(c.x-P.pos.x,0,c.z-P.pos.z);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();
   const sd=V3(d.z,0,-d.x),mid=P.pos.clone().lerp(c,.35),B=XO.B;const spot=k=>{const q=mid.clone().addScaledVector(sd,k*6.5).addScaledVector(d,-2.5);if(B){q.x=clamp(q.x,B.x0+3,B.x1-3);q.z=clamp(q.z,B.z0+3,B.z1-3)}q.y=groundAt(q.x,q.z);return q};
   for(const [a,k] of[[KFW.a,1],[LYR.a,-1]]){if(!a)continue;if(!a.g.parent)scene.add(a.g);a.g.visible=true;a.g.position.copy(spot(k));a.g.rotation.y=Math.atan2(c.x-a.g.position.x,c.z-a.g.position.z);try{a.setBase('Idle_Loop',.2)}catch(x){}}
   KFW.pin=1;LYR.pin=1}
-function xm3CageShots(){const mir=()=>XO.mir||null;const mk=(who,lbl)=>{const tg=()=>(who==='k'?(KFW.a?KFW.a.g.position:P.pos):(LYR.a?LYR.a.g.position:P.pos));
+function xm3CageShots(stage){const mir=()=>XO.mir||XO.e||null;const mk=(who,lbl)=>{const tg=()=>(who==='k'?(KFW.a?KFW.a.g.position:P.pos):(LYR.a?LYR.a.g.position:P.pos));
     return{dur:1.9,fov:46,cut:true,cam:k=>{const p=tg(),m=mir();const from=m?V3(m.pos.x-p.x,0,m.pos.z-p.z).normalize():V3(1,0,0);const sd=V3(from.z,0,-from.x);return{pos:headOf(p,1.9-k*.3).addScaledVector(from,4.6-k*.8).addScaledVector(sd,1.4),look:headOf(p,1.2)}},
-      onStart:()=>{CS.speed=1;if(!XO.palsSet){XO.palsSet=1;xm3Pals()}const m=mir();if(m)try{m.m.actor.fire('Spell_Simple_Shoot',.6)}catch(x){}const p=tg();if(m)try{xoBeam(headOf(m.pos,1.3),headOf(p,1.2),0x8a40ff,.3,.18)}catch(x){}flash(headOf(p,1.2),0x8a40ff,10);
+      onStart:()=>{CS.speed=1;if(stage&&!XO.palsSet){XO.palsSet=1;xm3Pals()}KFW.off=0;const a0=who==='k'?KFW.a:LYR.a;if(a0){if(!a0.g.parent)scene.add(a0.g);a0.g.visible=true}const m=mir();if(m)try{m.m.actor.fire('Spell_Simple_Shoot',.6)}catch(x){}const p=tg();if(m)try{xoBeam(headOf(m.pos,1.3),headOf(p,1.2),0x8a40ff,.3,.18)}catch(x){}flash(headOf(p,1.2),0x8a40ff,10);
         after(.12,()=>{if(!(XO.cages||[]).some(c=>c.who===who))xm3CageClose(who)});if(lbl)after(.5,()=>x5Banner(lbl,'','#c9a6ff',.9,'#0a0612'))},
       update:dt=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt)}}};
-  const out=[];XO.palsSet=0;if(KFW.a||typeof kfBuild==='function')out.push(mk('k','KAEN, CAGED'));if(LYR.a)out.push(mk('l','LYRA, CAGED'));return out}
+  const has=w=>(XO.cages||[]).some(c=>c.who===w);const out=[];XO.palsSet=0;if((KFW.a||typeof kfBuild==='function')&&!has('k'))out.push(mk('k','KAEN, CAGED'));if(LYR.a&&!has('l'))out.push(mk('l','LYRA, CAGED'));return out}
 {const _pc=playCutscene;playCutscene=function(shots,done){try{if(XO.ph===1.8&&Array.isArray(shots)&&typeof XL3!=='undefined'&&!shots._xm3){const i=shots.findIndex(s=>s&&s.text===XL3.lw_12);
-      if(i>=0){shots=shots.slice();shots._xm3=1;const add=xm3CageShots();shots.splice(i,0,...add);
+      if(i>=0){shots=shots.slice();shots._xm3=1;const add=xm3CageShots(true);shots.splice(i,0,...add);
         const ly=shots[i+add.length];if(ly){const L=Object.assign({},ly);L.cam=k=>({pos:headOf(LYR.a?LYR.a.g.position:P.pos,1.45).add(V3(0,0,0)).addScaledVector(V3(Math.sin(LYR.a?LYR.a.g.rotation.y:0),0,Math.cos(LYR.a?LYR.a.g.rotation.y:0)),2.4-k*.2),look:headOf(LYR.a?LYR.a.g.position:P.pos,1.35)});
           L.update=(dt,k)=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt);ly.update&&ly.update(dt,k)};shots[i+add.length]=L}}}}catch(x){}
   return _pc.call(this,shots,done)}}
 /* straight into the fight (chapter "The Crown, part 2"): the same prison scene plays as soon as she is there */
-{const _g=xoMirrorGo;xoMirrorGo=function(){const direct=XO.ph!==1.8;const e=_g.apply(this,arguments);if(direct&&!XO.cages){const go=()=>{if(!XO.mir||XO.mir.dead||XO.cages)return;if(CS.active){after(.3,go);return}const m=XO.mir;const ib=m.invuln,bz=m.busy;m.invuln=true;m.busy=999;
-      const sh=xm3CageShots();if(LYR.a&&typeof XL3!=='undefined')sh.push({who:'Lyra',text:XL3.lw_12,fov:40,cam:k=>({pos:headOf(LYR.a.g.position,1.45).addScaledVector(V3(Math.sin(LYR.a.g.rotation.y),0,Math.cos(LYR.a.g.rotation.y)),2.4-k*.2),look:headOf(LYR.a.g.position,1.35)}),update:dt=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt)}});
+{const _g=xoMirrorGo;xoMirrorGo=function(){const direct=XO.ph!==1.8;const e=_g.apply(this,arguments);if(direct&&!(XO.cages&&XO.cages.length>=2)){const go=()=>{if(!XO.mir||XO.mir.dead||XO.cages)return;if(CS.active){after(.3,go);return}const m=XO.mir;const ib=m.invuln,bz=m.busy;m.invuln=true;m.busy=999;
+      const sh=xm3CageShots(true);if(!sh.length){m.invuln=ib;m.busy=Math.min(bz,.8);return}if(LYR.a&&typeof XL3!=='undefined')sh.push({who:'Lyra',text:XL3.lw_12,fov:40,cam:k=>({pos:headOf(LYR.a.g.position,1.45).addScaledVector(V3(Math.sin(LYR.a.g.rotation.y),0,Math.cos(LYR.a.g.rotation.y)),2.4-k*.2),look:headOf(LYR.a.g.position,1.35)}),update:dt=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt)}});
       playCutscene(sh,()=>{m.invuln=ib;m.busy=Math.min(bz,.8);P.invuln=Math.max(P.invuln||0,1.2)})};after(1.6,go)}return e}}
 /* the prisons live through the fight: the two stay inside, visible, and the cages keep moving */
-{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{if(XO.cages){if(XO.ph!==2&&XO.ph!==1.8&&XO.ph!==3){xm3CagesOff(false)}else{KFW.pin=1;LYR.pin=1;KFW.off=0;for(const c of XO.cages){if(!CS.active)xm3CageTick(c,dt);const a=c.who==='k'?KFW.a:LYR.a;if(a){if(!a.g.parent)scene.add(a.g);a.g.visible=true;a.g.position.x=c.g.position.x;a.g.position.z=c.g.position.z;a.g.position.y=c.g.position.y;
+{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{if(XO.cages){if(!XO.ph){xm3CagesOff(false)}else{KFW.pin=1;LYR.pin=1;KFW.off=0;for(const c of XO.cages){if(!CS.active)xm3CageTick(c,dt);const a=c.who==='k'?KFW.a:LYR.a;if(a){if(!a.g.parent)scene.add(a.g);a.g.visible=true;a.g.position.x=c.g.position.x;a.g.position.z=c.g.position.z;a.g.position.y=c.g.position.y;
       if(XO.mir){a.g.rotation.y=lerpAngle(a.g.rotation.y,Math.atan2(P.pos.x-a.g.position.x,P.pos.z-a.g.position.z),Math.min(1,dt*3))}}}}}}catch(x){}return r}}
 {const _xe=xoEnd;xoEnd=function(){const pass=!(xm3Live()&&(!XF2.surge||xm3Immune()));const r=_xe.apply(this,arguments);if(pass&&XO.cages&&XO.ph===3)after(.2,()=>xm3CagesOff(true));return r}}
 {const _a=x5OReset;x5OReset=function(){xm3CagesOff(false);return _a.apply(this,arguments)}}
@@ -18325,6 +18325,13 @@ function xm3FilmShot(s,src,after){const o=Object.assign({},s);const st=s.onStart
     if(left.length){const m=XM3.m;const run=i=>{if(i>=left.length){XM3.end=0;_ec.apply(self,args);return}XM3.played[left[i]]=1;if(left[i]===XM3_FILMS.death&&m){try{scene.remove(m.m.g)}catch(x){}m.dead=true;XO.mir=null}
         playFilm(()=>run(i+1),{src:left[i],subs:[],instant:true,noSkip:true,gameAudio:true,videoAudio:true})};run(0);return}}
   if(!FILM.on)XM3.end=0;return _ec.apply(this,arguments)}}
+
+/* ---------- the cages come with the Crown wearing Kaen (they replace the smoke coils that held Kaen and Lyra out of the last two
+   fights): two short shots in Kaen's reveal, right after the real Kaen falls to his knees; then they stay through the mirror fight ---------- */
+{const _c=xoCoil;xoCoil=function(on){const r=_c.apply(this,arguments);if(on){for(const c of XO.coil)Object.defineProperty(c,'visible',{get(){return false},set(){},configurable:true});
+      if(!CS.active&&XO.ph!==1.6&&XO.ph!==1.55&&XO.ph!==1.8&&!(XO.cages&&XO.cages.length)){KFW.off=0;for(const w of['k','l'])xm3CageClose(w)}}return r}}
+{const _pc=playCutscene;playCutscene=function(shots,done){try{if(XO.ph===1.6&&Array.isArray(shots)&&typeof XL3!=='undefined'&&!shots._xm3k){const i=shots.findIndex(s=>s&&s.text===XL3.kw_14);
+      if(i>=0){shots=shots.slice();shots._xm3k=1;const add=xm3CageShots(false);shots.splice(i+1,0,...add);arguments[0]=shots}}}catch(x){}return _pc.apply(this,arguments)}}
 /* ================= the cast, remade (Higgsfield image -> Meshy rigged 3D, Dec 2026) =================
    Same skeleton as before, so the retarget in zz_models.js drives them unchanged.
    - Lyra: semi-realistic face and proportions (less manga).
