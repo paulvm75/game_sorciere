@@ -18267,17 +18267,30 @@ const XM3_DIE=[];
 function xm3CagesOff(shatter){if(!XO.cages)return;for(const c of XO.cages){if(shatter){c.die=.001;c.skin.material.depthWrite=false;for(const m of[c.U])void m;c.bars[0].m.material.transparent=true;c.bars[0].m.material.depthWrite=false;
       try{sx('skyshatter',.5,null,{rate:1.3})}catch(x){}flash(headOf(c.g.position,1.5),0xb488ff,14);XM3_DIE.push(c)}else scene.remove(c.g)}XO.cages=null}
 {const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{for(let i=XM3_DIE.length-1;i>=0;i--){xm3CageTick(XM3_DIE[i],dt);if(XM3_DIE[i].dead)XM3_DIE.splice(i,1)}}catch(x){}return r}}
-/* the prison shots go into her entrance, just before Lyra speaks (her line now comes from inside the cage) */
+/* Kaen and Lyra are put where you can see them first (either side of the fight, a few metres back), made visible (Kaen may have
+   been hidden while the Crown wore him), then caged. The same two shots are used whether she arrives through her entrance scene
+   or straight away (chapter "The Crown, part 2"). */
+function xm3Pals(){try{if(!KFW.a&&typeof kfBuild==='function')kfBuild()}catch(x){}KFW.off=0;const m=XO.mir;const c=m?m.pos.clone():P.pos.clone();const d=V3(c.x-P.pos.x,0,c.z-P.pos.z);if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();
+  const sd=V3(d.z,0,-d.x),mid=P.pos.clone().lerp(c,.35),B=XO.B;const spot=k=>{const q=mid.clone().addScaledVector(sd,k*6.5).addScaledVector(d,-2.5);if(B){q.x=clamp(q.x,B.x0+3,B.x1-3);q.z=clamp(q.z,B.z0+3,B.z1-3)}q.y=groundAt(q.x,q.z);return q};
+  for(const [a,k] of[[KFW.a,1],[LYR.a,-1]]){if(!a)continue;if(!a.g.parent)scene.add(a.g);a.g.visible=true;a.g.position.copy(spot(k));a.g.rotation.y=Math.atan2(c.x-a.g.position.x,c.z-a.g.position.z);try{a.setBase('Idle_Loop',.2)}catch(x){}}
+  KFW.pin=1;LYR.pin=1}
+function xm3CageShots(){const mir=()=>XO.mir||null;const mk=(who,lbl)=>{const tg=()=>(who==='k'?(KFW.a?KFW.a.g.position:P.pos):(LYR.a?LYR.a.g.position:P.pos));
+    return{dur:1.9,fov:46,cut:true,cam:k=>{const p=tg(),m=mir();const from=m?V3(m.pos.x-p.x,0,m.pos.z-p.z).normalize():V3(1,0,0);const sd=V3(from.z,0,-from.x);return{pos:headOf(p,1.9-k*.3).addScaledVector(from,4.6-k*.8).addScaledVector(sd,1.4),look:headOf(p,1.2)}},
+      onStart:()=>{CS.speed=1;if(!XO.palsSet){XO.palsSet=1;xm3Pals()}const m=mir();if(m)try{m.m.actor.fire('Spell_Simple_Shoot',.6)}catch(x){}const p=tg();if(m)try{xoBeam(headOf(m.pos,1.3),headOf(p,1.2),0x8a40ff,.3,.18)}catch(x){}flash(headOf(p,1.2),0x8a40ff,10);
+        after(.12,()=>{if(!(XO.cages||[]).some(c=>c.who===who))xm3CageClose(who)});if(lbl)after(.5,()=>x5Banner(lbl,'','#c9a6ff',.9,'#0a0612'))},
+      update:dt=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt)}}};
+  const out=[];XO.palsSet=0;if(KFW.a||typeof kfBuild==='function')out.push(mk('k','KAEN, CAGED'));if(LYR.a)out.push(mk('l','LYRA, CAGED'));return out}
 {const _pc=playCutscene;playCutscene=function(shots,done){try{if(XO.ph===1.8&&Array.isArray(shots)&&typeof XL3!=='undefined'&&!shots._xm3){const i=shots.findIndex(s=>s&&s.text===XL3.lw_12);
-      if(i>=0&&(KFW.a||LYR.a)){shots=shots.slice();shots._xm3=1;const mir=()=>XO.mir||null;const mk=(who,lbl)=>{const tg=()=>(who==='k'?x4K():x4L());let fired=0;
-          return{dur:1.9,fov:46,cut:true,cam:k=>{const p=tg(),m=mir();const from=m?V3(m.pos.x-p.x,0,m.pos.z-p.z).normalize():V3(1,0,0);const sd=V3(from.z,0,-from.x);return{pos:headOf(p,1.9-k*.3).addScaledVector(from,4.6-k*.8).addScaledVector(sd,1.4),look:headOf(p,1.2)}},
-            onStart:()=>{CS.speed=1;const m=mir();if(m)try{m.m.actor.fire('Spell_Simple_Shoot',.6)}catch(x){}const p=tg();if(m)try{xoBeam(headOf(m.pos,1.3),headOf(p,1.2),0x8a40ff,.3,.18)}catch(x){}flash(headOf(p,1.2),0x8a40ff,10);fired=0;after(.15,()=>{xm3CageClose(who);fired=1});if(lbl)after(.5,()=>x5Banner(lbl,'','#c9a6ff',.9,'#0a0612'))},
-            update:dt=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt)}}};
-        const add=[];if(KFW.a)add.push(mk('k','KAEN, CAGED'));if(LYR.a)add.push(mk('l','LYRA, CAGED'));shots.splice(i,0,...add);
-        const ly=shots[i+add.length];if(ly){const L=Object.assign({},ly);L.update=(dt,k)=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt);ly.update&&ly.update(dt,k)};shots[i+add.length]=L}}}}catch(x){}
+      if(i>=0){shots=shots.slice();shots._xm3=1;const add=xm3CageShots();shots.splice(i,0,...add);
+        const ly=shots[i+add.length];if(ly){const L=Object.assign({},ly);L.cam=k=>({pos:headOf(LYR.a?LYR.a.g.position:P.pos,1.45).add(V3(0,0,0)).addScaledVector(V3(Math.sin(LYR.a?LYR.a.g.rotation.y:0),0,Math.cos(LYR.a?LYR.a.g.rotation.y:0)),2.4-k*.2),look:headOf(LYR.a?LYR.a.g.position:P.pos,1.35)});
+          L.update=(dt,k)=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt);ly.update&&ly.update(dt,k)};shots[i+add.length]=L}}}}catch(x){}
   return _pc.call(this,shots,done)}}
+/* straight into the fight (chapter "The Crown, part 2"): the same prison scene plays as soon as she is there */
+{const _g=xoMirrorGo;xoMirrorGo=function(){const direct=XO.ph!==1.8;const e=_g.apply(this,arguments);if(direct&&!XO.cages){const go=()=>{if(!XO.mir||XO.mir.dead||XO.cages)return;if(CS.active){after(.3,go);return}const m=XO.mir;const ib=m.invuln,bz=m.busy;m.invuln=true;m.busy=999;
+      const sh=xm3CageShots();if(LYR.a&&typeof XL3!=='undefined')sh.push({who:'Lyra',text:XL3.lw_12,fov:40,cam:k=>({pos:headOf(LYR.a.g.position,1.45).addScaledVector(V3(Math.sin(LYR.a.g.rotation.y),0,Math.cos(LYR.a.g.rotation.y)),2.4-k*.2),look:headOf(LYR.a.g.position,1.35)}),update:dt=>{if(XO.cages)for(const c of XO.cages)xm3CageTick(c,dt)}});
+      playCutscene(sh,()=>{m.invuln=ib;m.busy=Math.min(bz,.8);P.invuln=Math.max(P.invuln||0,1.2)})};after(1.6,go)}return e}}
 /* the prisons live through the fight: the two stay inside, visible, and the cages keep moving */
-{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{if(XO.cages){if(XO.ph!==2&&XO.ph!==1.8&&XO.ph!==3){xm3CagesOff(false)}else{KFW.pin=1;LYR.pin=1;for(const c of XO.cages){if(!CS.active)xm3CageTick(c,dt);const a=c.who==='k'?KFW.a:LYR.a;if(a){a.g.visible=true;a.g.position.x=c.g.position.x;a.g.position.z=c.g.position.z;
+{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{if(XO.cages){if(XO.ph!==2&&XO.ph!==1.8&&XO.ph!==3){xm3CagesOff(false)}else{KFW.pin=1;LYR.pin=1;KFW.off=0;for(const c of XO.cages){if(!CS.active)xm3CageTick(c,dt);const a=c.who==='k'?KFW.a:LYR.a;if(a){if(!a.g.parent)scene.add(a.g);a.g.visible=true;a.g.position.x=c.g.position.x;a.g.position.z=c.g.position.z;a.g.position.y=c.g.position.y;
       if(XO.mir){a.g.rotation.y=lerpAngle(a.g.rotation.y,Math.atan2(P.pos.x-a.g.position.x,P.pos.z-a.g.position.z),Math.min(1,dt*3))}}}}}}catch(x){}return r}}
 {const _xe=xoEnd;xoEnd=function(){const pass=!(xm3Live()&&(!XF2.surge||xm3Immune()));const r=_xe.apply(this,arguments);if(pass&&XO.cages&&XO.ph===3)after(.2,()=>xm3CagesOff(true));return r}}
 {const _a=x5OReset;x5OReset=function(){xm3CagesOff(false);return _a.apply(this,arguments)}}
@@ -18325,7 +18338,18 @@ GS.want.lyra='chr_lyra2';GS.want.morwen='chr_morwen2';GS.want.morwen_q='chr_morw
 /* - Maëlle holds her wand in the mesh itself now (it moves with her hand, it cannot slip out of it). Her skin tone is in the
      texture already, so the old bronze tint is not applied any more. The spell orb sits on the tip of the real wand.
    - Kaen carries his katana in the mesh, in his right hand; the old floating blade is hidden. */
-GS.want.maelle='chr_maelle3';GS.want.kaen='chr_kaen3';GS.want.kaen_lb='chr_kaenlb3';
+GS.want.maelle='chr_maelle3';GS.want.kaen_lb='chr_kaenlb3';
+/* (assets/chr_maelle_nowand.wasm is the same new Maëlle without her wand: kept, not used) */
+/* Kaen: without his sword until he gets it back (the Vesper fight, "My sword. It remembers me."), with it from then on.
+   Every Kaen built through buildIllusion (the Paris boss, and Kaen once he is geared again) is the one with the katana;
+   the ghost Kaen keeps his ghost look (no new model). */
+GS.ctx=null;Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen3':'chr_kaen_ns'},set(){},configurable:true,enumerable:true});
+{const _k=gsKeyOf;gsKeyOf=function(sx,o){if(GS.ctx==='ghost')return null;return _k.apply(this,arguments)}}
+{const _b=buildIllusion;buildIllusion=function(){const p=GS.ctx;GS.ctx='sw';try{return _b.apply(this,arguments)}finally{GS.ctx=p}};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
+{const _g=nzGhostKaen;nzGhostKaen=function(){const p=GS.ctx;GS.ctx='ghost';try{return _g.apply(this,arguments)}finally{GS.ctx=p}}}
+{const _kb=kfBuild;kfBuild=function(){if(KFW.a)return _kb.apply(this,arguments);const p=GS.ctx;if(!XII.solid)GS.ctx='ghost';try{return _kb.apply(this,arguments)}finally{GS.ctx=p}}}
+/* both Kaen files are fetched early */
+{let pre=0;const _m=muTick;muTick=function(dt){_m(dt);if(!pre&&started){pre=1;try{const p=GS.ctx;GS.ctx='sw';gsLoad('kaen');GS.ctx=null;gsLoad('kaen');GS.ctx=p}catch(x){}}}}
 gsBronze=function(){};
 /* the tip of a weapon that is part of the mesh: the vertex skinned to the right hand that lies farthest from it */
 function gsTipFind(T){let sm=null;T.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o});if(!sm)return null;const sk=sm.skeleton;const bi=sk.bones.findIndex(b=>b.name==='RightHand');if(bi<0)return null;
@@ -18341,6 +18365,14 @@ function gsTipWorld(t,out){t.sm.updateMatrixWorld(true);_gtm.copy(t.sm.matrixWor
 /* the boss Kaen: his own floating blade is hidden once the model with the katana is on */
 {const _bi=buildIllusion;buildIllusion=function(){const m=_bi.apply(this,arguments);try{const K=m&&m.K;if(K){const hide=[];m.g.traverse(q=>{if(q.isMesh&&q.material===K.bladeM&&q.parent)hide.push(q.parent)});
       const iv=setInterval(()=>{if(!m.g.parent&&!m.g.userData.gs)return;if(m.g.userData.gs&&!m.g.userData.gs.pending){clearInterval(iv);for(const h of hide){Object.defineProperty(h,'visible',{get(){return false},set(){},configurable:true})}}},500);setTimeout(()=>clearInterval(iv),60000)}}catch(x){}return m};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
+/* the Crown's Maëlle wears the same model: her old floating wand is hidden, her fire leaves the tip of the real one */
+{const _m=muTick;muTick=function(dt){_m(dt);try{for(const e of GS.list){if(e.key!=='maelle'||e.g===W.g||!e.T)continue;if(e.tip===undefined)e.tip=gsTipFind(e.T)||0;
+      if(e.tip&&!e._hid){e._hid=1;for(const q of(e.moved||[]))q.c.traverse(o=>{if(o.isMesh)Object.defineProperty(o,'visible',{get(){return false},set(){},configurable:true})})}}}catch(x){}}}
+{const _t=xmTip;xmTip=function(e){try{const s=e&&e.m&&e.m.g&&e.m.g.userData.gs;if(s&&s.tip)return gsTipWorld(s.tip)}catch(x){}return _t.apply(this,arguments)}}
+/* the target marker under the enemy you aim at: a plain soft ring instead of the rune circle */
+{let tx=null;const ring=()=>{if(tx)return tx;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,70,128,128,124);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(255,255,255,.9)');g.addColorStop(.7,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(128,128,126,0,6.2832);x.fill();tx=new THREE.CanvasTexture(c);return tx};
+  const _tt=targetTick;targetTick=function(dt){const r=_tt.apply(this,arguments);try{if(tRing&&tRing.material&&tRing.material.map!==ring()){tRing.material.map=ring();tRing.material.needsUpdate=true}}catch(x){}return r}}
 requestAnimationFrame(frame);window.__E=s=>eval(s);/*DBG*/
 })();
 

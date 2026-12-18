@@ -11,7 +11,18 @@ GS.want.lyra='chr_lyra2';GS.want.morwen='chr_morwen2';GS.want.morwen_q='chr_morw
 /* - Maëlle holds her wand in the mesh itself now (it moves with her hand, it cannot slip out of it). Her skin tone is in the
      texture already, so the old bronze tint is not applied any more. The spell orb sits on the tip of the real wand.
    - Kaen carries his katana in the mesh, in his right hand; the old floating blade is hidden. */
-GS.want.maelle='chr_maelle3';GS.want.kaen='chr_kaen3';GS.want.kaen_lb='chr_kaenlb3';
+GS.want.maelle='chr_maelle3';GS.want.kaen_lb='chr_kaenlb3';
+/* (assets/chr_maelle_nowand.wasm is the same new Maëlle without her wand: kept, not used) */
+/* Kaen: without his sword until he gets it back (the Vesper fight, "My sword. It remembers me."), with it from then on.
+   Every Kaen built through buildIllusion (the Paris boss, and Kaen once he is geared again) is the one with the katana;
+   the ghost Kaen keeps his ghost look (no new model). */
+GS.ctx=null;Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen3':'chr_kaen_ns'},set(){},configurable:true,enumerable:true});
+{const _k=gsKeyOf;gsKeyOf=function(sx,o){if(GS.ctx==='ghost')return null;return _k.apply(this,arguments)}}
+{const _b=buildIllusion;buildIllusion=function(){const p=GS.ctx;GS.ctx='sw';try{return _b.apply(this,arguments)}finally{GS.ctx=p}};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
+{const _g=nzGhostKaen;nzGhostKaen=function(){const p=GS.ctx;GS.ctx='ghost';try{return _g.apply(this,arguments)}finally{GS.ctx=p}}}
+{const _kb=kfBuild;kfBuild=function(){if(KFW.a)return _kb.apply(this,arguments);const p=GS.ctx;if(!XII.solid)GS.ctx='ghost';try{return _kb.apply(this,arguments)}finally{GS.ctx=p}}}
+/* both Kaen files are fetched early */
+{let pre=0;const _m=muTick;muTick=function(dt){_m(dt);if(!pre&&started){pre=1;try{const p=GS.ctx;GS.ctx='sw';gsLoad('kaen');GS.ctx=null;gsLoad('kaen');GS.ctx=p}catch(x){}}}}
 gsBronze=function(){};
 /* the tip of a weapon that is part of the mesh: the vertex skinned to the right hand that lies farthest from it */
 function gsTipFind(T){let sm=null;T.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o});if(!sm)return null;const sk=sm.skeleton;const bi=sk.bones.findIndex(b=>b.name==='RightHand');if(bi<0)return null;
@@ -27,3 +38,11 @@ function gsTipWorld(t,out){t.sm.updateMatrixWorld(true);_gtm.copy(t.sm.matrixWor
 /* the boss Kaen: his own floating blade is hidden once the model with the katana is on */
 {const _bi=buildIllusion;buildIllusion=function(){const m=_bi.apply(this,arguments);try{const K=m&&m.K;if(K){const hide=[];m.g.traverse(q=>{if(q.isMesh&&q.material===K.bladeM&&q.parent)hide.push(q.parent)});
       const iv=setInterval(()=>{if(!m.g.parent&&!m.g.userData.gs)return;if(m.g.userData.gs&&!m.g.userData.gs.pending){clearInterval(iv);for(const h of hide){Object.defineProperty(h,'visible',{get(){return false},set(){},configurable:true})}}},500);setTimeout(()=>clearInterval(iv),60000)}}catch(x){}return m};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
+/* the Crown's Maëlle wears the same model: her old floating wand is hidden, her fire leaves the tip of the real one */
+{const _m=muTick;muTick=function(dt){_m(dt);try{for(const e of GS.list){if(e.key!=='maelle'||e.g===W.g||!e.T)continue;if(e.tip===undefined)e.tip=gsTipFind(e.T)||0;
+      if(e.tip&&!e._hid){e._hid=1;for(const q of(e.moved||[]))q.c.traverse(o=>{if(o.isMesh)Object.defineProperty(o,'visible',{get(){return false},set(){},configurable:true})})}}}catch(x){}}}
+{const _t=xmTip;xmTip=function(e){try{const s=e&&e.m&&e.m.g&&e.m.g.userData.gs;if(s&&s.tip)return gsTipWorld(s.tip)}catch(x){}return _t.apply(this,arguments)}}
+/* the target marker under the enemy you aim at: a plain soft ring instead of the rune circle */
+{let tx=null;const ring=()=>{if(tx)return tx;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,70,128,128,124);
+  g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(255,255,255,.9)');g.addColorStop(.7,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(128,128,126,0,6.2832);x.fill();tx=new THREE.CanvasTexture(c);return tx};
+  const _tt=targetTick;targetTick=function(dt){const r=_tt.apply(this,arguments);try{if(tRing&&tRing.material&&tRing.material.map!==ring()){tRing.material.map=ring();tRing.material.needsUpdate=true}}catch(x){}return r}}
