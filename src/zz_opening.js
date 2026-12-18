@@ -267,14 +267,14 @@ function opnTitle(next){const R=OPN.R;W.g.visible=false;OPN.door=1.2;OPN.doorL=n
 /* ---------- 3. the film, cut to its last act ---------- */
 function opnFilm(next){OPN.tick=0;try{playFilm(()=>opnRoof(next),{from:60.6,to:87.6});setTimeout(()=>opnBlack(true,0),900)}catch(x){opnRoof(next)}}
 
-/* ---------- 4. tonight: the clocks stop again, a masked fox steals the page ---------- */
-const OPN_ROUTE=[[-62,-50],[-78,-64],[-95,-80],[-110,-105],[-118,-125],[-124,-136]];
-function opnRoutePts(){const fx=OPN_F.x;return[[fx-3,-(RIVER+.35)],[fx-22,-13],[Math.min(fx-40,-88),-14],[-106,-19],[-111,-40],[-114,-70],[-117,-98],[-121,-120],[-124,-136]]}
+/* ---------- 4. tonight: the clocks stop again, a masked fox on the rooftops ---------- */
+/* where Hakuko stands on the river wall, and where she lands on the quay for the hunt (zz_hunt.js) */
+function opnRoutePts(){const fx=OPN_F.x;return[[fx-3,-(RIVER+.35)],[-62,-22]]}
 function opnRoute(){const RT=opnRoutePts();const out=[];for(let s=0;s<RT.length-1;s++){const[a,b]=RT[s],[c,d]=RT[s+1];const L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/6));for(let i=0;i<n;i++){const x=a+(c-a)*i/n,z=b+(d-b)*i/n;out.push(V3(x,groundAt(x,z),z))}}
   const e=RT[RT.length-1];out.push(V3(e[0],groundAt(e[0],e[1]),e[1]));return out}
 function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark=0;document.body.classList.add('opnHide');const RR=OPN.R;const st=RR?RR.L(.6,0,RR.D+.42):V3(OPN_F.x+1.5,0,OPN_F.z+2.5);st.y=groundAt(st.x,st.z,999);P.pos.copy(st);P.vy=0;P.onGround=true;
   const route=opnRoute();OPN.route=route;const h0=route[0].clone();h0.y=.62;route[0].y=.62;P.face=Math.atan2(h0.x-P.pos.x,h0.z-P.pos.z);yaw=P.face+Math.PI;
-  const K=opnFox();K.g.position.copy(h0);K.g.rotation.y=Math.atan2(P.pos.x-h0.x,P.pos.z-h0.z);K.g.visible=true;const pg=OPN.page;
+  const K=opnFox();K.g.position.copy(h0);K.g.rotation.y=Math.atan2(P.pos.x-h0.x,P.pos.z-h0.z);K.g.visible=true;
   const f=()=>V3(Math.sin(P.face),0,Math.cos(P.face)),r=()=>V3(Math.cos(P.face),0,-Math.sin(P.face));
   const tolls=n=>{for(let i=0;i<n;i++)after(i*.85,()=>{try{sx('toll',.7-i*.08,null,{rate:.94})}catch(x){}})};
   playCutscene([
@@ -284,7 +284,7 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
       update:()=>{const w=OPN.watch;if(!w)return;w.position.copy(headOf(P.pos,1.22).addScaledVector(f(),.36));w.rotation.set(-.52,P.face,0,'YXZ')}},
     {who:'@',text:'The bells stopped. Grandma\'s watch stopped. Every clock in Paris... just like that night.',cam:witchShot(1,3.4,2),onStart:()=>{if(OPN.watch){scene.remove(OPN.watch);OPN.watch=null}P.heroAnim=null}},
     /* across the rooftops: a white mask. Maëlle calls out to her; the fox laughs */
-    {dur:3.2,fov:44,cut:true,cam:k=>{const d=V3(P.pos.x-K.g.position.x,0,P.pos.z-K.g.position.z).normalize(),sd=V3(d.z,0,-d.x);return{pos:headOf(K.g.position,1.0-k*.2).addScaledVector(d,-3.2).addScaledVector(sd,1.6),look:headOf(K.g.position,1.5).lerp(headOf(P.pos,1),.35+k*.3)}},onStart:()=>{if(OPN.page)OPN.page.visible=false;K.g.rotation.y=Math.atan2(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z)}},
+    {dur:3.2,fov:44,cut:true,cam:k=>{const d=V3(P.pos.x-K.g.position.x,0,P.pos.z-K.g.position.z).normalize(),sd=V3(d.z,0,-d.x);return{pos:headOf(K.g.position,1.0-k*.2).addScaledVector(d,-3.2).addScaledVector(sd,1.6),look:headOf(K.g.position,1.5).lerp(headOf(P.pos,1),.35+k*.3)}},onStart:()=>{K.g.rotation.y=Math.atan2(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z)}},
     {who:'@',text:'Hey! You, in the mask! Who are you? What do you know about the clocks?',cam:k=>({pos:headOf(K.g.position,2.55).addScaledVector(V3(P.pos.x-K.g.position.x,0,P.pos.z-K.g.position.z).normalize(),3.6).add(V3(.9,0,0)),look:headOf(K.g.position,2.3)})},
     {who:'Hakuko',text:'Haha! Look at you. The granddaughter of that pitiful old woman. My master fed on her light until there was nothing left.',cam:k=>({pos:headOf(K.g.position,2.6).addScaledVector(V3(P.pos.x-K.g.position.x,0,P.pos.z-K.g.position.z).normalize(),3.2).add(V3(-.6,0,0)),look:headOf(K.g.position,2.4)})},
     {who:'Hakuko',text:'Enjoy your little illusion prison, witch. Nobody ever leaves it.',cam:k=>({pos:headOf(K.g.position,2.6).addScaledVector(V3(P.pos.x-K.g.position.x,0,P.pos.z-K.g.position.z).normalize(),3.2).add(V3(-.6,0,0)),look:headOf(K.g.position,2.4)})},
@@ -294,14 +294,13 @@ function opnRoof(next){opnSetChild(false);W.g.visible=true;OPN.freeze=1;OPN.dark
       onStart:()=>{const a=P.pos.clone(),b=V3(P.pos.x+Math.sin(P.face)*4,0,-(RIVER+6.5));b.y=groundAt(b.x,b.z);OPN.leap={a,b,t:0};P.heroAnim='Jump_Loop';try{sfx.jump()}catch(x){}sx('oleap',.9);try{K.g.position.copy(OPN.route[1])}catch(x){}},update:dt=>opnLeapUpd(dt)},
     /* under the plane trees: she drops through the leaves, the broom flares, she lands running */
     {dur:1.8,fov:58,cut:true,cam:k=>{const L=OPN.leap,b=L?L.b:P.pos,n=OPN.route&&OPN.route[1]?V3(OPN.route[1].x-b.x,0,OPN.route[1].z-b.z).normalize():r();return{pos:V3(b.x,b.y+1.15,b.z).addScaledVector(n,4.4-k*.5),look:headOf(P.pos,1.1)}},update:dt=>opnLeapUpd(dt)}
-  ],()=>{document.body.classList.remove('opnHide');P.vy=0;P.onGround=true;const R1=OPN.route[2]||OPN.route[1];P.face=Math.atan2(R1.x-P.pos.x,R1.z-P.pos.z);yaw=P.face+Math.PI;opnChase(next)});void pg}
+  ],()=>{document.body.classList.remove('opnHide');P.vy=0;P.onGround=true;const R1=OPN.route[2]||OPN.route[1];P.face=Math.atan2(R1.x-P.pos.x,R1.z-P.pos.z);yaw=P.face+Math.PI;opnChase(next)})}
 function opnLeapUpd(dt){const L=OPN.leap;if(!L)return;L.t+=dt;const e=Math.min(1,L.t/1.75);P.pos.lerpVectors(L.a,L.b,e);P.pos.y=lerp(L.a.y,L.b.y,e*e)+Math.sin(e*Math.PI)*2.2;
   if(e>.8&&!L.fl){L.fl=1;SM.emit(headOf(L.b,.3),{n:14,c0:0x3a3050,c1:0x0c0a14,s0:.8,s1:2.6,life:1,a:.5,speed:2.4,flat:true});SP.emit(headOf(L.b,.6),{n:50,c0:0xffffff,c1:0x7a40ff,speed:6,life:.7});for(let i=0;i<14;i++)SP.emit(headOf(P.pos,2.5).add(V3(rand(-1.5,1.5),rand(0,2),rand(-1.5,1.5))),{n:1,c0:0x6ab04a,c1:0x2a5a2a,speed:1.5,life:1.4,s0:.18,s1:.05});try{sfx.fly()}catch(x){}}
   if(e>=1&&!L.land){L.land=1;P.heroAnim=null;P.shake=Math.max(P.shake||0,.35);try{sfx.land?sfx.land():tone(90,.18,'sine',.08)}catch(x){}}}
-/* Hakuko for the chase: the boss model, no AI, a golden page in her paw */
+/* Hakuko for the roof and the hunt: the boss model, no AI */
 function opnFox(){if(OPN.fox)return OPN.fox;let m=null;try{m=ETYPES.kitsune.build()}catch(x){}if(!m){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.ConeGeometry(.4,1.7,10),std({color:0xf4f2f4}));b.position.y=.85;g.add(b);m={g,body:g,anim:null}}
-  scene.add(m.g);m.fe={m,t:0,dead:false,busy:0,atk:0,flash:0,def:ETYPES.kitsune,type:'kitsune',pos:m.g.position};const page=new THREE.Mesh(new THREE.PlaneGeometry(.32,.42),new THREE.MeshBasicMaterial({color:0xfff0c0,side:THREE.DoubleSide,transparent:true,opacity:.95}));
-  const gl=glowSprite(0xffd070,1.3,.8);page.add(gl);m.g.add(page);page.position.set(.45,1.5,.35);OPN.page=page;OPN.fox=m;return m}
+  scene.add(m.g);m.fe={m,t:0,dead:false,busy:0,atk:0,flash:0,def:ETYPES.kitsune,type:'kitsune',pos:m.g.position};OPN.page=null;OPN.fox=m;return m}
 /* grandmother's pocket watch: gold case, white face, hands frozen at four */
 function opnWatch(){const g=new THREE.Group();const gold=std({color:0xd8b060,metalness:.9,roughness:.28,emissive:0x2a1a04});
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.016,24),gold);c.rotation.x=Math.PI/2;g.add(c);const face=new THREE.Mesh(new THREE.CircleGeometry(.047,24),new THREE.MeshBasicMaterial({color:0xfff6e0}));face.position.z=.009;g.add(face);
@@ -310,45 +309,7 @@ function opnWatch(){const g=new THREE.Group();const gold=std({color:0xd8b060,met
 {const _pb=pmBarrierTick;pmBarrierTick=function(){const r=_pb.apply(this,arguments);try{if(OPN.on)for(const w of PB.walls)w.visible=false;if(OPN.on!==OPN.pwOn){OPN.pwOn=OPN.on;for(const w of PW.walls)w.visible=!OPN.on}else if(OPN.on)for(const w of PW.walls)w.visible=false}catch(x){}return r}}
 function opnFoxOff(){if(OPN.fox){scene.remove(OPN.fox.g);OPN.fox=null}}
 
-/* ---------- 5. the chase: rubber-banded, checkpointed, with the basics taught on the way ---------- */
-function opnChase(next){const R=OPN.route,K=opnFox();OPN.freeze=0;OPN.chase={i:1,t:0,far:0,cp:1,next,hint:0,waves:{},tAll:0};opnCSS();$('opnChase').classList.add('on');bossTimer=Math.max(bossTimer,9999);
-  try{sxLoop('opnRun','rush',.35,{fade:1})}catch(x){}opnTip(0)}
-const OPN_TIPS=[()=>isTouch?'Push the joystick all the way to sprint.':'Hold Shift to sprint.',()=>isTouch?'Tap jump. Tap again in the air to ride your broom.':'Space to jump. Space again in the air to ride your broom.',
-  ()=>isTouch?'Tap the dash button to teleport forward.':'F to teleport forward. Your escape button.',()=>isTouch?'Tap a spell to cast. Hold it to charge.':'1 to 4 or click to cast. Hold to charge.'];
-function opnTip(n){OPN.tipN=n;try{x5Hint(OPN_TIPS[n]())}catch(x){}clearTimeout(OPN.tipT);OPN.tipT=setTimeout(()=>{try{if(OPN.tipN===n)x5Hint('')}catch(x){}},6500)}
-function opnChaseTick(dt){const C=OPN.chase,R=OPN.route,K=OPN.fox;if(!C||!K||CS.active||paused)return;C.tAll+=dt;
-  const d=Math.hypot(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z)+Math.max(0,Math.abs(P.pos.y-K.g.position.y)-3);
-  /* rubber band: she waits when you fall behind, bolts when you catch up */
-  const v=d>42?2.2:d>28?6:d<12?13:9.5;const a=R[C.i],b=R[C.i+1];if(!b){opnFaceoff();return}
-  const L=Math.max(.5,a.distanceTo(b));C.t+=v*dt/L;let mv=v/9;
-  if(C.t>=1){C.t=0;C.i++;if(C.i%6===0){C.cp=C.i;opnCheckpoint()}const q=C.i/(R.length-1);if(q>.22&&!C.waves.a){C.waves.a=1;opnWave(3);opnTip(3)}if(q>.55&&!C.waves.b){C.waves.b=1;opnWave(4)}if(q>.1&&C.hint<1){C.hint=1;opnTip(1)}if(q>.4&&C.hint<2){C.hint=2;opnTip(2)}return}
-  const jump=Math.abs(a.y-b.y)>1.2||Math.abs(groundAt((a.x+b.x)/2,(a.z+b.z)/2)-(a.y+b.y)/2)>1.2;const y=lerp(a.y,b.y,C.t)+(jump?Math.sin(C.t*Math.PI)*(2+L*.12):0);
-  K.g.position.set(lerp(a.x,b.x,C.t),y,lerp(a.z,b.z,C.t));K.g.rotation.y=lerpAngle(K.g.rotation.y,Math.atan2(b.x-a.x,b.z-a.z),Math.min(1,dt*8));
-  if(d>42&&Math.random()<.01)sx('cackle',.5);if(K.anim){K.fe.t+=dt;try{K.anim(K.fe,dt,jump?.2:mv,0)}catch(x){}}
-  if(Math.random()<.5)SP.emit(headOf(K.g.position,1.5),{n:1,c0:0xffe0a0,c1:0xff6040,speed:.4,life:.5,s0:.3,s1:.02});
-  const el=$('opnChase');el.innerHTML=`<i></i>HAKUKO<b>${Math.round(d)} m</b>`;el.classList.toggle('far',d>48);
-  /* lost her: back to the last checkpoint after a few seconds */
-  if(d>62){C.far+=dt;if(C.far>4.5){C.far=0;opnRestart()}}else C.far=Math.max(0,C.far-dt)}
-function opnCheckpoint(){try{x5Banner('CHECKPOINT','',  '#f2d496',1.1)}catch(x){}try{tone(990,.12,'sine',.05);tone(1480,.18,'sine',.04,1,.08)}catch(x){}}
-function opnRestart(){const C=OPN.chase,R=OPN.route,K=OPN.fox;opnFlash(700,'#000');C.i=C.cp;C.t=0;const back=R[Math.max(0,C.cp-3)];P.pos.copy(back);P.vy=0;P.flying=false;K.g.position.copy(R[C.cp]);
-  try{x5Banner('SHE GOT AWAY','BACK TO THE LAST CHECKPOINT','#ff8a9a',1.6)}catch(x){}}
-function opnWave(n){const K=OPN.fox;for(let i=0;i<n;i++){const s=findSpot(K.g.position.x,K.g.position.z,4,12)||findSpot(P.pos.x,P.pos.z,8,16);if(s){const e=spawnEnemy(i%2?'spider':'pig',s);if(e)e.opnWave=1;SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}
-  try{toast('Hakuko is letting the catacomb vermin out to slow you down.','Ambush')}catch(x){}}
-/* ---------- 6. the face-off at the Trocadéro, the Eiffel Tower across the river ---------- */
-function opnFaceoff(){const C=OPN.chase;if(!C||C.done)return;C.done=1;const next=C.next;OPN.chase=null;$('opnChase').classList.remove('on');try{sxStop('opnRun',.6)}catch(x){}try{x5Hint('')}catch(x){}
-  const K=OPN.fox,kp=K.g.position.clone();const toE=V3(EIFFEL.x-kp.x,0,EIFFEL.z-kp.z).normalize();K.g.rotation.y=Math.atan2(P.pos.x-kp.x,P.pos.z-kp.z);
-  const pp=kp.clone().addScaledVector(toE,-6);pp.y=groundAt(pp.x,pp.z);if(P.pos.distanceTo(kp)>14){P.pos.copy(pp)}P.face=Math.atan2(kp.x-P.pos.x,kp.z-P.pos.z);P.flying=false;
-  for(const e of enemies.slice())if(e.opnWave&&!e.dead)removeEnemy(e);
-  const side=V3(toE.z,0,-toE.x);
-  playCutscene([
-    {dur:3.4,fov:44,cut:true,cam:k=>({pos:kp.clone().addScaledVector(toE,-12+k*2).addScaledVector(side,7).add(V3(0,3.5,0)),look:V3(EIFFEL.x,28+k*8,EIFFEL.z)}),title:['Trocadéro','Paris, 16th']},
-    {who:'Hakuko',text:'Your grandmother wrote this the night she bargained with the Crown.',cam:()=>({pos:headOf(kp,1.7).addScaledVector(V3(P.pos.x-kp.x,0,P.pos.z-kp.z).normalize(),2.4).addScaledVector(side,.7),look:headOf(kp,1.7)})},
-    {who:'@',text:'She bargained...? Is she alive?',cam:witchShot(1,3.2,1.9)},
-    {who:'Hakuko',text:'Alive is a strong word. Grow some claws, little witch. Then come and take it.',cam:()=>({pos:headOf(kp,1.6).addScaledVector(side,3).addScaledVector(toE,-1),look:headOf(kp,1.7)})},
-    {dur:2.6,fov:48,cut:true,cam:k=>({pos:headOf(P.pos,2.4).addScaledVector(V3(P.pos.x-kp.x,0,P.pos.z-kp.z).normalize(),4.5),look:headOf(kp,1.5+k*3)}),onStart:()=>{sx('cackle',1);after(.5,()=>{flash(headOf(kp,1.2),0xff6040,26);SP.emit(headOf(kp,1.2),{n:120,c0:0xffffff,c1:0xff5020,speed:10,life:1,s0:.5,s1:.04});SM.emit(headOf(kp,1),{n:30,c0:0x401010,c1:0x080204,s0:2,s1:6,life:1.6,a:.6,speed:3});opnFoxOff();
-        for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}})}},
-    {who:'@',text:'Fine. If I have to go through every monster in Paris to get to you, I will.',cam:witchShot(-1,3.6,2.2)}
-  ],()=>{OPN.on=0;OPN.freeze=0;bossTimer=40;peaceT=0;try{x5Hint('')}catch(x){}try{opnCardShow('Chapter I','<span style="font-size:.42em;letter-spacing:.26em">The Masked Fox</span>','Hakuko knows what happened to Grandma',3.8)}catch(x){}next&&next()})}
+/* ---------- 5. the hunt: see zz_hunt.js ---------- */
 
 /* ---------- the new story opening replaces the narrated intro, the old cutscene and the training ---------- */
 {const _pi=playIntro;playIntro=function(done){if(MODE==='open')return _pi.apply(this,arguments);try{OPN.story=1;opnBlack(true,0);opnCold(()=>{try{TUT.flyShown=true}catch(x){}done&&done()})}catch(x){console.warn(x);opnBlack(false,.3);_pi.apply(this,arguments)}}}
@@ -376,4 +337,4 @@ function opnAbort(){if(!OPN.on&&!OPN.chase&&!OPN.child&&!OPN.hint)return;OPN.ab=
 {const _ac=applyChapter;applyChapter=function(){try{opnAbort()}catch(x){console.warn(x)}return _ac.apply(this,arguments)}}
 /* a stale timer from an aborted run never restarts a stage */
 {const _c=opnCold;opnCold=function(){OPN.ab=0;return _c.apply(this,arguments)}}
-{const G=f=>function(){if(OPN.ab)return;return f.apply(this,arguments)};opnGift=G(opnGift);opnStop=G(opnStop);opnCloset=G(opnCloset);opnTitle=G(opnTitle);opnFilm=G(opnFilm);opnRoof=G(opnRoof);opnChase=G(opnChase);opnFaceoff=G(opnFaceoff);opnMemory=G(opnMemory)}
+{const G=f=>function(){if(OPN.ab)return;return f.apply(this,arguments)};opnGift=G(opnGift);opnStop=G(opnStop);opnCloset=G(opnCloset);opnTitle=G(opnTitle);opnFilm=G(opnFilm);opnRoof=G(opnRoof);opnChase=G(opnChase);opnMemory=G(opnMemory)}

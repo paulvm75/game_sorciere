@@ -11,11 +11,3 @@ try{SPEAKER.Grandma='#f2d496';SPEAKER['The Crown']=SPEAKER['The Crown']||'#7fe0f
 function opnVoPre(){try{for(const k in VOPK9.idx)voLoad(k)}catch(x){}}
 {const _pi=playIntro;playIntro=function(){opnVoPre();return _pi.apply(this,arguments)}}
 
-/* the chase talks: Hakuko taunts when you close in, Maëlle shouts when she pulls away */
-const OPB={t:5,hi:0,mi:0};
-const OPB_H=['op_h6','op_h7','op_h8'],OPB_M=['op_m8','op_m9','op_m10'];
-{const _ct=opnChaseTick;opnChaseTick=function(dt){const r=_ct.apply(this,arguments);try{const C=OPN.chase,K=OPN.fox;if(!C||!K||CS.active||paused)return r;OPB.t-=dt;if(OPB.t>0)return r;
-    const d=Math.hypot(P.pos.x-K.g.position.x,P.pos.z-K.g.position.z);
-    if(d<16&&OPB.hi<OPB_H.length){const k=OPB_H[OPB.hi++];epSay('Hakuko',XLO[k]);try{sx('cackle',.5)}catch(x){}OPB.t=rand(8,12)}
-    else if(d>24&&OPB.mi<OPB_M.length){const k=OPB_M[OPB.mi++];epSay('@',XLO[k]);OPB.t=rand(8,12)}else OPB.t=1.5}catch(x){}return r}}
-{const _oc=opnChase;opnChase=function(){OPB.t=6;OPB.hi=0;OPB.mi=0;return _oc.apply(this,arguments)}}
