@@ -258,6 +258,12 @@ body.ow:not(.touch) #moveBtns{left:auto;right:calc(18px + env(safe-area-inset-ri
 </div>
 <div id="ttl" role="button" aria-label="Press any key to begin"><div class="stg"><img class="tx" src="assets/ui_title_txt.webp" alt=""></div></div>
 <script>
+/* always the latest version: if the site has a newer build than this page (browser cache), load it fresh */
+window.BUILD_V='__BUILD_V__';(function(){try{if(!/^https?:/.test(location.protocol)||/localhost|127\.0\.0\.1/.test(location.host))return;
+  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(!v||v===window.BUILD_V)return;const k='sv_rl_'+v;
+    if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}).catch(()=>{})}catch(e){}})();
+</script>
+<script>
 /* template scale: --s covers the screen (pictures), --u fits inside it (live text) */
 (function(){const R=document.documentElement;const f=()=>{const w=innerWidth,h=innerHeight;R.style.setProperty('--s',Math.max(w/1672,h/941));R.style.setProperty('--u',Math.min(w/1672,h/941)+'px')};f();addEventListener('resize',f)})();
 /* rotating lines on every loading screen */
