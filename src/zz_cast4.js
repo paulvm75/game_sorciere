@@ -40,3 +40,9 @@ const MWQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.1,0,0));
 /* the build on the title screen, small, so you can tell which version you are playing */
 {const d=document.createElement('div');d.id='buildTag';d.textContent='build '+(window.BUILD_V||'');d.style.cssText='position:fixed;left:10px;bottom:6px;z-index:60;font:500 10px Outfit,system-ui,sans-serif;color:rgba(80,50,40,.55);letter-spacing:.06em;pointer-events:none';document.body.appendChild(d);
   setInterval(()=>{d.style.display=started?'none':''},500)}
+/* ---------- Dec 18, late: Maëlle and Kaen rebuilt from new references (more attractive, green-eyed Maëlle with darker skin,
+   handsome Kaen), 150k triangles with normal maps, and the reference face projected onto each head at 4096 so the face in the
+   game is the face that was generated ---------- */
+GS.want.maelle='chr_maelle4';
+Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen4':'chr_kaen_ns4'},set(){},configurable:true,enumerable:true});
+GS_MOUTHY.maelle=.805;GS_MOUTHY.kaen=.877;

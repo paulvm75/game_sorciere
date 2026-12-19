@@ -31,7 +31,7 @@ function gsTipFind(T){let sm=null;T.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o});
   if(best<0)return null;v.fromBufferAttribute(Pa,best).applyMatrix4(sm.bindMatrix).applyMatrix4(sk.boneInverses[bi]);return{sm,bone:sk.bones[bi],local:v.clone(),len:bd}}
 const _gtv=new THREE.Vector3(),_gtm=new THREE.Matrix4();
 function gsTipWorld(t,out){t.sm.updateMatrixWorld(true);_gtm.copy(t.sm.matrixWorld).multiply(t.sm.bindMatrixInverse).multiply(t.bone.matrixWorld);return (out||new THREE.Vector3()).copy(t.local).applyMatrix4(_gtm)}
-{const _wr=wandRemake;wandRemake=function(){const r=_wr.apply(this,arguments);try{const e=W.g.userData.gs;if(r&&e&&e.key==='maelle'&&GS.want.maelle==='chr_maelle3'){const w=W.orb.parent;if(!e.tip)e.tip=gsTipFind(e.T);
+{const _wr=wandRemake;wandRemake=function(){const r=_wr.apply(this,arguments);try{const e=W.g.userData.gs;if(r&&e&&e.key==='maelle'&&/chr_maelle[34]/.test(GS.want.maelle)){const w=W.orb.parent;if(!e.tip)e.tip=gsTipFind(e.T);
       if(e.tip){if(w.userData.v2)w.userData.v2.visible=false;for(const c of w.children)if(c!==W.orb&&c.isMesh)c.visible=false}}}catch(x){}return r}}
 {const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{const e=W&&W.g&&W.g.userData.gs;if(e&&e.key==='maelle'&&e.tip&&W.orb&&W.orb.parent){const w=W.orb.parent;if(w.userData.v2)w.userData.v2.visible=false;
       const p=gsTipWorld(e.tip,_gtv);w.updateMatrixWorld(true);W.orb.position.copy(w.worldToLocal(p))}}catch(x){}return r}}

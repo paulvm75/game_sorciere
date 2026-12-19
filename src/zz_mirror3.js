@@ -140,7 +140,7 @@ function xm3CageShots(stage){const mir=()=>XO.mir||XO.e||null;const mk=(who,lbl)
    Each film opens on the exact in-game frame of that moment, so the cut in and out is seamless. They are fetched in the
    background as soon as she appears; if a file is not there in time, the in-game version plays instead. */
 const XM3_FILMS={death:'assets/mirror_death.mp4?v=1',flee:'assets/crown_escape.mp4?v=1'};
-{const _g=xoMirrorGo;xoMirrorGo=function(){const r=_g.apply(this,arguments);try{filmPrefetch(XM3_FILMS.death);filmPrefetch(XM3_FILMS.flee)}catch(x){}return r}}
+{const _g=xoMirrorGo;xoMirrorGo=function(){const r=_g.apply(this,arguments);try{filmPrefetch(XM3_FILMS.death)}catch(x){}return r}}
 const XM3={end:0,played:{}};
 function xm3FilmOk(src){const p=FILM.pre&&FILM.pre[src];return !!(p&&p.url)}
 function xm3FilmShot(s,src,after){const o=Object.assign({},s);const st=s.onStart,up=s.update;let film=0;
@@ -150,9 +150,9 @@ function xm3FilmShot(s,src,after){const o=Object.assign({},s);const st=s.onStart
 {const _pc=playCutscene;playCutscene=function(shots,done){try{if(XO.ph===3&&Array.isArray(shots)&&typeof XL3!=='undefined'&&!shots._xm3f){const tx=shots.map(s=>s&&s.text);const i0=tx.indexOf(XL3.mw_18),i1=tx.indexOf(XL3.cr_11);
       if(i0>=0&&tx.includes(XL3.cr_10)){shots=shots.slice();shots._xm3f=1;const m=XO.mir;XM3.end=1;XM3.played={};XM3.m=m;
         shots[i0+2]=xm3FilmShot(shots[i0+2],XM3_FILMS.death,()=>{if(m){try{scene.remove(m.m.g)}catch(x){}m.dead=true}XO.mir=null;try{x4Kin('out')}catch(x){}try{renderer.domElement.style.filter='none';renderer.domElement.getAnimations().forEach(a=>a.cancel())}catch(x){}});
-        if(i1>=0&&shots[i1+1]&&shots[i1+1].dur===3)shots[i1+1]=xm3FilmShot(shots[i1+1],XM3_FILMS.flee,()=>{try{xcFigOff()}catch(x){}});arguments[0]=shots}}}catch(x){}return _pc.apply(this,arguments)}}
+        /* (the Crown's escape stays the in-game shot: no film there) */arguments[0]=shots}}}catch(x){}return _pc.apply(this,arguments)}}
 /* the films cannot be skipped: skipping the ending scene still plays whichever film has not been shown yet, then ends it */
-{const _ec=endCutscene;endCutscene=function(){if(XM3.end&&CS.active&&!FILM.on){const left=[XM3_FILMS.death,XM3_FILMS.flee].filter(s=>!XM3.played[s]&&xm3FilmOk(s));const self=this,args=arguments;
+{const _ec=endCutscene;endCutscene=function(){if(XM3.end&&CS.active&&!FILM.on){const left=[XM3_FILMS.death].filter(s=>!XM3.played[s]&&xm3FilmOk(s));const self=this,args=arguments;
     if(left.length){const m=XM3.m;const run=i=>{if(i>=left.length){XM3.end=0;_ec.apply(self,args);return}XM3.played[left[i]]=1;if(left[i]===XM3_FILMS.death&&m){try{scene.remove(m.m.g)}catch(x){}m.dead=true;XO.mir=null}
         playFilm(()=>run(i+1),{src:left[i],subs:[],instant:true,noSkip:true,gameAudio:true,videoAudio:true})};run(0);return}}
   if(!FILM.on)XM3.end=0;return _ec.apply(this,arguments)}}

@@ -68,3 +68,8 @@ setInterval(ld2StallCheck,250);
 /* ---------- the very first screen (boot): it also waits for the files and a steady picture before it lets go ---------- */
 if(window.BOOT){const _d=BOOT.done;BOOT.done=function(){const self=this,t0=performance.now();
   const w=()=>{const el=performance.now()-t0;if((ld2Pending()===0&&ld2Steady(8))||el>12000)return _d.call(self);if(el>600)try{BOOT.msg('Waking the city')}catch(x){}setTimeout(w,80)};w()}}
+
+/* ---------- sound waits with the picture: while the loading screen holds the game frozen, the audio is paused too, so a voice line
+   never plays out behind the screen and is lost (cutscenes that start under it begin speaking when the screen lifts) ---------- */
+function ld2Audio(on){try{if(typeof AC==='undefined'||!AC)return;if(!on&&AC.state==='running'&&!ld2Film()){AC.suspend();LD2.acs=1}else if(on&&LD2.acs){LD2.acs=0;AC.resume()}}catch(x){}}
+setInterval(()=>{const hold=LD2.hold&&LD2.shown&&!ld2Film();ld2Audio(!hold)},50);
