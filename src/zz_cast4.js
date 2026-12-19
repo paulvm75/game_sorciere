@@ -46,3 +46,7 @@ const MWQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.1,0,0));
 GS.want.maelle='chr_maelle4';
 Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen4':'chr_kaen_ns4'},set(){},configurable:true,enumerable:true});
 GS_MOUTHY.maelle=.805;GS_MOUTHY.kaen=.877;
+/* ---------- Dec 19: Kaen again - a man of about thirty, square masculine jaw (the jaw widened in the mesh to match), tanned skin,
+   rebuilt from a new reference with the face projected on; with and without his sword ---------- */
+Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen5':'chr_kaen_ns5'},set(){},configurable:true,enumerable:true});
+{const MY={chr_kaen5:.8695,chr_kaen_ns5:.8843,chr_maelle4:.805};const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){try{const f=GS.fileOf.get(g);if(f&&MY[f]!=null)GS_MOUTHY[key]=MY[f]}catch(x){}return _pl.apply(this,arguments)}}
