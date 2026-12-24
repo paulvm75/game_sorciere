@@ -22,7 +22,7 @@ export function solve(p,r=.42){p.x=Math.max(BX.x0,Math.min(BX.x1,p.x));p.z=Math.
   for(const c of W.col){const dx=p.x-c.x,dz=p.z-c.z,R=c.r+r,d=dx*dx+dz*dz;if(d<R*R&&d>1e-6){const q=Math.sqrt(d);p.x=c.x+dx/q*R;p.z=c.z+dz/q*R}}return p}
 export const inSquare=(x,z)=>x>30&&x<66&&z<-8;
 /* camera kept out of the walls */
-export function camClamp(c,t){const f=t.x>30&&t.x<66&&(t.z<-9||c.z<-12)?-26.6:-12.2;if(c.z<f)c.z=f;if(f<-20){c.x=Math.max(31,Math.min(65,c.x))}c.y=Math.max(c.y,groundY(c.x,c.z)+.35);return c}
+export function camClamp(c,t){const f=t.x>30&&t.x<66&&(t.z<-9||c.z<-12)?-26.6:-12.2;if(c.z<f)c.z=f;if(f<-20){c.x=Math.max(31,Math.min(65,c.x))}c.y=Math.max(c.y,groundY(c.x,c.z)+.35);/* over the river wall, never through it */if(c.z>8.2){c.z=Math.min(c.z,11.4);c.y=Math.max(c.y,1.75)}return c}
 export const DATA={};
 function lay(){const LA=[],LB=[];for(let k=0;k<11;k++)LA.push([-90+18*k,-9.35,.18]);for(let k=0;k<10;k++)LB.push([-81+18*k,6,.18]);return[...LA,...LB,[36,-25.6,.02],[60,-25.6,.02]]}
 export async function buildWorld(prog){
@@ -48,7 +48,7 @@ function skyCol(d){/* the same sky for the dome, the river and the far reflectio
   const h=saturate(d.y.mul(1.5));const base=mix(skyU.lo,skyU.hi,pow(h,.55));const mo=max(dot(d,skyU.md),0);return base.add(skyU.mc.mul(pow(mo,14).mul(.10).add(pow(mo,90).mul(.22))))}
 export const skyU={lo:uniform(new THREE.Color(.075,.150,.245)),hi:uniform(new THREE.Color(.010,.022,.055)),mc:uniform(new THREE.Color(.75,.88,1.15)),md:uniform(moonDir.clone()),cloud:uniform(1),stars:uniform(1),magic:uniform(0),magicC:uniform(new THREE.Color(.45,.12,1))};
 const pano=(d,lod)=>{const u=atan(d.z,d.x).div(TAU).add(.5);const t=texture(tex('skyline.webp',true,true),vec2(fract(u.add(.12)),saturate(asin(clampN(d.y)).div(.785).add(.60))));return t};const clampN=x=>x.clamp(-1,1);
-function river(){const g=new THREE.PlaneGeometry(420,150,1,1);g.rotateX(-Math.PI/2);const m=new THREE.MeshBasicNodeMaterial();const NT=noiseTex();const P=positionWorld.xz;
+function river(){const g=new THREE.PlaneGeometry(420,160,1,1);g.rotateX(-Math.PI/2);const m=new THREE.MeshBasicNodeMaterial();const NT=noiseTex();const P=positionWorld.xz;
   const w1=texture(NT,P.mul(vec2(.020,.045)).add(vec2(time.mul(.010),time.mul(.006)))).rg.sub(.5),w2=texture(NT,P.mul(vec2(.07,.16)).add(vec2(time.mul(-.021),time.mul(.013)))).rg.sub(.5);const bz=texture(NT,P.mul(.09).add(vec2(time.mul(.05),time.mul(-.12)))).r;
   const n=normalize(vec3(w1.x.mul(.30).add(w2.x.mul(.22)),1,w1.y.mul(.42).add(w2.y.mul(.30))).add(vec3(bz.sub(.5),0,bz.sub(.5)).mul(riverU.boil).mul(1.4)));
   const VV=normalize(cameraPosition.sub(positionWorld));const R0=reflect(VV.negate(),n);const R=vec3(R0.x,abs(R0.y).add(.002),R0.z);const f=pow(float(1).sub(saturate(dot(VV,n))),3).mul(.86).add(.06);
@@ -57,7 +57,7 @@ function river(){const g=new THREE.PlaneGeometry(420,150,1,1);g.rotateX(-Math.PI
   const s=lampStreak(P,VV,n,float(6.0),float(18),float(-81)).add(lampStreak(P,VV,n,float(84.0),float(12),float(3)).mul(1.5));
   const foam=smoothstep(.62,.72,bz).mul(riverU.boil);
   m.colorNode=riverU.col.add(r.mul(f)).add(vec3(1.5,.80,.32).mul(s)).add(riverU.glowC.mul(riverU.boil).mul(smoothstep(46,0,length(P.sub(vec2(0,34)))).mul(bz.mul(1.4).add(foam.mul(1.5)))));
-  const o=new THREE.Mesh(g,m);o.position.set(0,-6.1,14+74);W.river=o;W.quay.add(o)}
+  const o=new THREE.Mesh(g,m);o.position.set(0,-6.1,89.2);W.river=o;W.quay.add(o)}
 const lampStreak=Fn(([P,VV,n,lz,sp,off])=>{const x=round(P.x.sub(off).div(sp)).mul(sp).add(off);const l=vec3(x,4.2,lz);const p=vec3(P.x,-6.1,P.y);const d=l.sub(p);const Ld=normalize(d);const H=normalize(Ld.add(VV));const h=saturate(dot(n,H));return pow(h,420).mul(9).add(pow(h,60).mul(.22)).mul(smoothstep(90,8,length(d)))});
 /* ---------- the sky: gradient, brushed clouds, stars, a big moon, the painted skyline ---------- */
 function sky(){const g=new THREE.SphereGeometry(600,48,32);const m=new THREE.MeshBasicNodeMaterial({side:THREE.BackSide,depthWrite:false,fog:false});const d=normalize(positionLocal);const NT=noiseTex();
@@ -73,7 +73,7 @@ function sky(){const g=new THREE.SphereGeometry(600,48,32);const m=new THREE.Mes
 /* ---------- the other bank: a painted row of houses, its lamps, its wall ---------- */
 function farBank(){const Hh=25,Wd=187;const m=new THREE.MeshBasicNodeMaterial({transparent:true,alphaTest:.3});const t=texture(tex('farbank.webp',true,true),vec2(uv().x.mul(2.0),uv().y));m.colorNode=t.rgb.mul(L.win.mul(.35).add(.65)).mul(1.1);m.opacityNode=t.a;const o=new THREE.Mesh(new THREE.PlaneGeometry(Wd*2,Hh),m);o.rotation.y=Math.PI;o.position.set(0,Hh/2-1.2,98);W.quay.add(o);
   const wl=new THREE.MeshBasicNodeMaterial();const n=texture(noiseTex(),positionWorld.xy.mul(vec2(.03,.08))).r;const lx=abs(fract(positionWorld.x.sub(3).div(12).add(.5)).sub(.5)).mul(12);wl.colorNode=vec3(.030,.040,.058).mul(n.add(.5)).add(vec3(.13,.070,.026).mul(exp(lx.mul(-.55))).mul(smoothstep(-6,1,positionWorld.y)).mul(L.lamp));const w=new THREE.Mesh(new THREE.PlaneGeometry(420,8),wl);w.rotation.y=Math.PI;w.position.set(0,-3.2,83);W.quay.add(w);
-  const top=new THREE.Mesh(new THREE.PlaneGeometry(420,16),wl);top.rotation.x=-Math.PI/2;top.position.set(0,.8,91);W.quay.add(top);
+  /* our own bank, from the parapet down to the water */const own=new THREE.Mesh(new THREE.PlaneGeometry(420,7.3),wl);own.position.set(0,-3.05,9.24);W.quay.add(own);const top=new THREE.Mesh(new THREE.PlaneGeometry(420,16),wl);top.rotation.x=-Math.PI/2;top.position.set(0,.8,91);W.quay.add(top);
   const pg=new THREE.SphereGeometry(.34,8,6),im=new THREE.InstancedMesh(pg,lampGlass(),34);const M=new THREE.Matrix4();for(let i=0;i<34;i++){M.makeTranslation(-198+12*i+3,4.4,84);im.setMatrixAt(i,M)}im.frustumCulled=false;W.quay.add(im);
   /* clumps of trees along it */
   const tm=new THREE.MeshBasicNodeMaterial({transparent:true,alphaTest:.35});const tt=texture(tex('leaves_d.webp',true,true,true),uv());tm.colorNode=tt.rgb.mul(vec3(.045,.065,.075)).add(vec3(.10,.055,.018).mul(smoothstep(.6,.1,uv().y)));tm.opacityNode=tt.a;const ti=new THREE.InstancedMesh(new THREE.PlaneGeometry(9,8),tm,40);for(let i=0;i<40;i++){M.makeRotationY(Math.PI);M.setPosition(-190+i*9.7+rand(-2,2),5.2+rand(-.6,.8),85+rand(0,3));ti.setMatrixAt(i,M)}ti.frustumCulled=false;W.quay.add(ti)}
