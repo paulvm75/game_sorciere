@@ -1,0 +1,19 @@
+/* The storyteller: waits, lines, skipping, and one token so that a restarted chapter silences the old one. */
+import {after,cancel,tween,onTick,G,clearClock,clamp01} from './core.js';import {I,took} from './input.js';import * as UI from './ui.js';import {voice,sfx,AUD,hush} from './audio.js';import {C,shot} from './cam.js';
+export const ST={tok:0,cut:null};
+const never=()=>new Promise(()=>{});
+/* resolves when the test turns true; dies with its chapter */
+export function until(f){const k=ST.tok;return new Promise(r=>{const off=onTick(dt=>{if(ST.tok!==k){off();return}const v=f(dt);if(v){off();r(v)}})})}
+export const pause=s=>{const k=ST.tok;return new Promise(r=>after(s,()=>{if(ST.tok===k)r()}))};
+export async function cutscene(fn,o={}){const k=ST.tok;const s={skip:false,pend:new Set(),line:null};ST.cut=s;
+  s.wait=t=>{if(ST.tok!==k)return never();if(s.skip)return Promise.resolve();return new Promise(r=>{const o={go(){cancel(o.h);s.pend.delete(o);if(ST.tok===k)r()}};o.h=after(t,()=>o.go());s.pend.add(o)})};
+  s.at=(t,f)=>{if(s.skip){f();return}const o={go(){cancel(o.h);s.pend.delete(o);f()}};o.h=after(t,()=>o.go());s.pend.add(o)};
+  s.go=(t,f,done)=>{if(s.skip){f(1);done&&done();return Promise.resolve()}return new Promise(r=>{let fin=0;const end=()=>{if(fin)return;fin=1;s.pend.delete(o);done&&done();if(ST.tok===k)r()};const off=tween(t,f,end);const o={go(){if(fin)return;off();f(1);end()}};s.pend.add(o)})};
+  s.shot=(f,p)=>{if(!s.skip)shot(f,p)};
+  /* a spoken line. Never cut short: the picture waits for the voice */
+  s.say=async(who,text,vk,actor,p={})=>{if(ST.tok!==k)return never();if(s.skip)return;UI.sub(who,text,p.thought);const h=vk?voice(vk,actor,{v:p.v,lp:p.lp,wet:p.wet}):null;const base=Math.max(1.5,text.split(' ').length*.34+.7);let L=base;if(h){const l=await Promise.race([h.len,new Promise(r=>setTimeout(()=>r(null),2500))]);if(l)L=l}if(s.skip||ST.tok!==k){UI.sub();if(ST.tok!==k)return never();return}await new Promise(r=>{const o={go(){cancel(o.h);s.pend.delete(o);s.line=null;r()}};o.h=after(L+(p.gap??.28),()=>o.go());s.pend.add(o);s.line=o});if(h&&s.skip)h.stop();UI.sub()};
+  if(!o.bare)UI.cine(true);UI.hud(false);await fn(s);if(ST.tok!==k)return never();AUD.mute=0;ST.cut=null;UI.sub();if(!o.keep)UI.cine(false);return s.skip}
+export function abort(){ST.tok++;ST.cut=null;AUD.mute=0;hush();clearClock();UI.cine(false);UI.sub();UI.hint();UI.boss();UI.objective();UI.way();UI.card()}
+/* hold Enter (or the corner button) to pass the scene */
+let hold=0,btn=0;export function skipInit(){const b=UI.$('#skip');b.addEventListener('pointerdown',()=>btn=1);addEventListener('pointerup',()=>btn=0);const c=UI.$('#skc');onTick((dt,r)=>{const s=ST.cut;if(!s||s.skip||G.paused){hold=0;c.style.strokeDashoffset=63;return}if(I.down.ok||btn)hold+=r;else hold=Math.max(0,hold-r*3);c.style.strokeDashoffset=63*(1-clamp01(hold/.8));if(hold>.8){hold=0;btn=0;skipNow()}})}
+export function skipNow(){const s=ST.cut;if(!s||s.skip)return;UI.black(true,.25);setTimeout(()=>{if(ST.cut!==s)return;s.skip=true;s.onSkip&&s.onSkip();AUD.mute=1;hush();UI.sub();UI.card();for(let n=0;n<40&&s.pend.size;n++)for(const o of[...s.pend])o.go()},G.manual?0:280)}
