@@ -259,7 +259,7 @@ body.ow:not(.touch) #moveBtns{left:auto;right:calc(18px + env(safe-area-inset-ri
 <div id="ttl" role="button" aria-label="Press any key to begin"><div class="stg"><img class="tx" src="assets/ui_title_txt.webp" alt=""></div></div>
 <script>
 /* always the latest version: if the site has a newer build than this page (browser cache), load it fresh */
-window.BUILD_V='20261219-115554';(function(){try{if(!/^https?:/.test(location.protocol)||/localhost|127\.0\.0\.1/.test(location.host))return;
+window.BUILD_V='20261224-011806';(function(){try{if(!/^https?:/.test(location.protocol)||/localhost|127\.0\.0\.1/.test(location.host))return;
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=(v||'').trim();if(!v||v===window.BUILD_V)return;const k='sv_rl_'+v;
     if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}).catch(()=>{})}catch(e){}})();
 </script>
@@ -5201,7 +5201,7 @@ function buildKitsune2(){const a=makeCHActor('f',{skin:0xfff4f0,skinLift:[1.45,1
   const para=new THREE.Group();const shaft=new THREE.Mesh(G.cyl,std({color:0x2a1010,roughness:.4}));shaft.scale.set(.012,.95,.012);shaft.position.y=.2;para.add(shaft);
   const canopy=new THREE.Mesh(lathe([[.001,.17],[.24,.13],[.54,.05],[.78,-.07]],28),MAT.parasol);canopy.position.y=.62;para.add(canopy);
   for(let k=0;k<12;k++){const r=new THREE.Mesh(G.cyl,std({color:0x3a0808}));const ang=k*TAU/12;r.scale.set(.006,.8,.006);r.position.set(Math.sin(ang)*.39,.67,Math.cos(ang)*.39);r.rotation.set(Math.cos(ang)*1.35,0,-Math.sin(ang)*1.35);para.add(r)}
-  para.scale.setScalar(1.78);para.position.set(.62,1.95,.1);para.rotation.z=-.22;a.body.add(para);
+  para.scale.setScalar(1.78);para.position.set(.62,2.02,.06);para.rotation.order='XZY';para.rotation.z=-.2;para.rotation.x=-.24;/* spins on its own shaft, leaning back: it never sweeps in front of her face */a.body.add(para);
   // five white tails
   const tails=[];for(let k=0;k<5;k++){const pv=new THREE.Group();const t=new THREE.Mesh(G.tail,MAT.whiteFur);t.scale.setScalar(.25);t.rotation.x=-1.1;pv.add(t);
     if(FUR_N.value)furShells(t,{map:TX.whitefur.map,len:.18,rep:6,droop:.4,shells:Math.min(5,FUR_N.value),rim:0xa0b0ff});
@@ -13257,7 +13257,7 @@ float hair=smoothstep(.4,.62,lum)*(1.-smoothstep(.22,.4,sat))*step(c.g*.93,c.b);
 diffuseColor.rgb=mix(c,vec3(1.,.74,.26)*(.55+lum*1.7),gm*.92);gGlow=gm;`
      :`gVein=smoothstep(.06,.25,c.b-max(c.r,c.g)*.85)*smoothstep(.35,.65,c.b);`)+`}`)
      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.9,gSkin);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-gSkin;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-totalEmissiveRadiance*=mix(1.,.12,gSkin);totalEmissiveRadiance+=vec3(1.,.72,.28)*gGlow*.45;
+totalEmissiveRadiance*=mix(1.,.12,gSkin);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.93,.88)*gSkin*.24;totalEmissiveRadiance+=vec3(1.,.72,.28)*gGlow*.45;
 {vec3 p=vGp*7.;float f=.6+.4*sin(uT*23.+p.y*2.);float b1=abs(sin(p.y*3.3+sin(p.x*2.7+uT*6.)*1.9+uT*4.));float b2=abs(sin(p.x*4.1-p.z*2.3+sin(p.y*3.1-uT*5.)*1.6));
 float bl=max(smoothstep(.986,.999,b1),smoothstep(.988,.999,b2));totalEmissiveRadiance+=vec3(.35,.72,1.)*bl*uBolt*f*3.;}
 totalEmissiveRadiance+=diffuseColor.rgb*vec3(.6,.9,1.3)*gVein*uV*(1.8+.6*sin(uT*5.+vGp.y*9.));`)};
@@ -13455,7 +13455,7 @@ gsMouthCal=function(T){if(T.userData.mcal!==undefined)return T.userData.mcal;T.u
   const rgb=h=>{if(!h||!P)return null;const px=Math.min(P.w-1,Math.max(0,Math.round(h.u*P.w))),py=Math.min(P.h-1,Math.max(0,Math.round((P.flip?1-h.v:h.v)*P.h)));const o=(py*P.w+px)*4;return[P.d[o]/255,P.d[o+1]/255,P.d[o+2]/255]};
   const acc=[0,0,0];let an=0;for(const[dx,dy]of[[-.016,.011],[.016,.011],[-.022,0],[.022,0],[0,-.016],[-.012,-.013],[.012,-.013],[-.008,.012],[.008,.012]]){const c=rgb(hit(hp.x+dx,my+dy));if(c&&c[0]+c[1]+c[2]>.6){acc[0]+=c[0];acc[1]+=c[1];acc[2]+=c[2];an++}}
   const skinC=an?new THREE.Color(acc[0]/an,acc[1]/an,acc[2]/an):new THREE.Color(.9,.7,.6);
-  return T.userData.mcal={mc:new THREE.Vector3(hp.x,my,mz),H,half,hi,sm,my0,best,skin,skinC}};
+  return T.userData.mcal={mc:new THREE.Vector3(hp.x,my,mz),H,half,hi,sm,my0,best,skin,skinC,rgbAt:(dx,dy)=>rgb(hit(hp.x+dx,my+dy))}};
 /* the face itself: the painted mouth is covered with skin and a clean anime mouth is drawn on the surface; it opens with the voice, the lower lip and chin follow */
 gsMouthInject=function(m,U){const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
   m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);for(const k of['uMouth','uMC','uMOn','uMSkin','uMW','uMEr','uMCurve','uMHt','uMJaw','uMNar','uMSlim'])sh.uniforms[k]=U[k];
@@ -15727,7 +15727,7 @@ function gsBronze(tex){if(!tex||!tex.image||tex.__bronze)return;tex.__bronze=1;t
   const blur=(a,R)=>{const o=new Float32Array(a.length);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let s=0,n=0;for(let v=-R;v<=R;v++){const y=j+v;if(y<0||y>=h)continue;for(let u=-R;u<=R;u++){const xx=i+u;if(xx<0||xx>=w)continue;s+=a[y*w+xx];n++}}o[j*w+i]=s/n}return o};
   m=blur(m,2);for(let k=0;k<m.length;k++)m[k]=Math.min(1,Math.max(0,(m[k]-.3)/.35));m=blur(m,1);
   for(let y=0;y<H0;y++){const fy=Math.min(h-1,y/S);for(let xx=0;xx<W0;xx++){const t=m[(fy|0)*w+Math.min(w-1,xx/S|0)];if(t<=0)continue;const k=(y*W0+xx)*4;
-      const r=d[k],g=d[k+1],b=d[k+2];const l=r*.3+g*.59+b*.11,dr=r+(l-r)*.38,dg=g+(l-g)*.38,db=b+(l-b)*.38;d[k]=r+(dr*.86-r)*t;d[k+1]=g+(dg*.78-g)*t;d[k+2]=b+(db*.69-b)*t;if(t>.5)d[k+3]=Math.min(d[k+3],250)}}
+      const r=d[k],g=d[k+1],b=d[k+2];const l=r*.3+g*.59+b*.11,dr=r+(l-r)*.38,dg=g+(l-g)*.38,db=b+(l-b)*.38;d[k]=r+(dr*.95-r)*t;d[k+1]=g+(dg*.895-g)*t;d[k+2]=b+(db*.83-b)*t;if(t>.5)d[k+3]=Math.min(d[k+3],250)}}
   x.putImageData(D,0,0);tex.image=cv;tex.needsUpdate=true}catch(e){}}
 {const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){if(key==='maelle')try{T.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&o.material.map.image&&o.material.map.image.width>=1024)gsBronze(o.material.map)})}catch(e){}return _pl.apply(this,arguments)}}
 /* open world crowd: never draw before the crowd instancing exists (it threw every frame and froze the rest of the update) */
@@ -17915,277 +17915,104 @@ addEventListener('keydown',e=>{const tg=e.target&&e.target.tagName;if(tg==='INPU
 gsMenuArm=function(){const e=W&&W.g&&W.g.userData.gs;if(!e||!e.pose||!e._menuArm)return;e._menuArm=false;delete e.pose.off.RightArm;delete e.pose.off.RightForeArm;delete e.pose.off.RightHand};
 {let last=null,lastH=null;setInterval(()=>{try{const h=W&&W.orb&&W.orb.parent;if(!h)return;const onMenu=!started;if(onMenu!==last||h!==lastH){last=onMenu;lastH=h;h.visible=!onMenu}}catch(x){}},150)}
 window.__ttlGo=()=>{try{initAudio()}catch(x){}};
-/* ================= CHAPTER I: HAKUKO, A RUNNING FIGHT =================
-   A real boss fight with the game's own spells, in three rounds, entirely inside the playable map (south quay, the river,
-   north quay; the world ends at x -212). You never catch her: she breaks away each round and escapes at the end.
-     A  THE QUAY     she fights you on the south quay. A fox-fire veil eats most of your damage: hit her right after an attack,
-                     or dodge at the last instant (F) for WITCH TIME (the world slows, her veil drops, your spells hit harder).
-     B  THE CHASE    at two thirds she bolts over the river on fox-fire. Teleport across (F at the light) or take the bridge.
-                     On the north quay she always runs a little faster than you, drops fox-fire mines, turns to throw.
-                     Hit her as she runs; ice slows her. Get too close and she leaps away.
-     C  THE MIRROR   cornered at the west end she splits in three. Witch time shows the real one (the copies fade).
-                     Hitting a copy pops it and its fire comes back at you.
-     END             her mask cracks (slow motion), she talks, leaps for the rooftops and vanishes. The monsters come. Chapter I.
-   Her fire never takes you below 20% health: no hard fail in the first chapter. */
+/* ================= CHAPTER I: "FIND ME" =================
+   No chase. Maëlle lands on the quay, Hakuko answers with two lines ("Then find me, little witch"), leaps for the rooftops and is
+   gone; her pets crawl out of the smoke. Then the normal chapter: hunt monsters, and once enough of them are down (and she is
+   level 5) Hakuko shows herself: a pillar of light somewhere near, she waits there, you walk up to her, she falls from the sky
+   in a comet of fox-fire, and it is the normal boss fight. */
 
 /* ---------- global slow motion for the big beats (the frame clock itself; also used by other chapters) ---------- */
 const CK3={slow:0,slowK:1};
 {const _fr=frame;frame=function(now){if(CK3.slow>0){const real=Math.min(.05,(now-last)/1000);CK3.slow-=real;last=now-(now-last)*CK3.slowK}return _fr.call(this,now)}}
 function ck3Tint(on){let t=$('ck3Tint');if(!t){t=document.createElement('div');t.id='ck3Tint';t.style.cssText='position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 50%,rgba(200,226,255,.05) 30%,rgba(20,30,70,.42) 100%)';document.body.appendChild(t)}t.style.opacity=on?'1':'0'}
 function ck3Streak(){}
-function hkSlowMo(dur,k){CK3.slow=Math.max(CK3.slow,dur);CK3.slowK=k;ck3Tint(true);HNT.tint=1;try{sx('hkslow',.7)}catch(x){}}
 
 /* ---------- the lines (voiced: Hakuko = Izumi, Maëlle = Blondie Intense) ---------- */
 const HKL={hk_r1:'Haha! Look at you. The granddaughter of that pitiful old woman. My master fed on her light until there was nothing left.',hk_r2:'Enjoy your little illusion prison, witch. Nobody ever leaves it.',
-  hk_3:'Ow! ...Lucky shot.',hk_4:"Well? I'm right here.",hk_5:'Water stops little witches. Not foxes.',hk_6:'Walking? How charming.',hk_7:'Run, run! The whole city is my playground tonight.',hk_9:"Let's see you dance.",hk_10:'You little...!',
-  hk_11:'Which one of us is real, witch? Choose carefully.',hk_12:'Wrong one!',hk_13:"Clever girl. But clever isn't enough.",hk_14:'Enough games. Show me what that old woman left you.',
-  hk_15:'Still standing? Stubborn. Just like her.',hk_16:"Persistent, aren't you? Just like her. She fought too, at the end. It did not help.",hk_17:'You want answers? Survive the night first. My master sends his regards.',hk_lg:'Hahaha!',
-  hk_e1:"My mask...! You'll pay for that, witch. But not tonight.",
-  hm_r1:'Hey! You, in the mask! Who are you? What do you know about the clocks?',hm_r2:'Your master...? The Crown? Wait! Tell me what happened to her!',hm_1:'Did you really think a river would stop me?',
-  hm_2:'Missed me.',hm_3:'Which one... Focus. Find the real one.',hm_4:"She left me her light. And I'm not letting it go out.",hm_5:'Not yet... not like this.'};
+  hm_r1:'Hey! You, in the mask! Who are you? What do you know about the clocks?',hm_r2:'Your master...? The Crown? Wait! Tell me what happened to her!',
+  hk_f1:'Oh, you want the truth? Then find me, little witch.',hk_f2:'But first... my pets are hungry.',
+  hk_i1:"Well, well. You found me. And you're still in one piece.",hm_i1:'No more games. What did your master do to my grandmother?',hk_i2:'Then come and take the truth from me, witch. If you can.',hk_lg:'Hahaha!'};
 for(const k in HKL)VO_MAP[HKL[k]]=k;
-const HK_SX=['hkbells','hkfire','hkfly','hkburst','hksplit','hkpop','hkmask','hkhop','hktp','hkslow','hkfast','hkfocus','hkcrack','hkveil'];
+const HK_SX=['hkbells','hkfire','hkfly','hkburst','hkpop','hkhop'];
 for(const n of HK_SX)SX.sets[n]=1;
-function hkSay(k,prio){const who=k.startsWith('hm')||k.startsWith('op_m')?'@':'Hakuko';const t=HKL[k]||(typeof XLO!=='undefined'&&XLO[k]);if(t)try{epSay(who,t,prio?1:0)}catch(x){}}
 function hkTxt(k){return HKL[k]||(typeof XLO!=='undefined'&&XLO[k])||''}
-function hkPre(){try{for(const k in HKL)voLoad(k);for(const k of['op_m5','op_m8','op_h6','op_h7','op_h8'])voLoad(k)}catch(x){}try{for(const n of HK_SX)clipLoad(sxKey(n,0))}catch(x){}try{for(const c in BK.kitsune)for(const it of BK.kitsune[c])voLoad(it[0])}catch(x){}}
 function hkSx(n,v,o){try{sx(n,v,null,o)}catch(x){}}
-
-/* ---------- the map: open quays only (checked against world bounds and colliders) ---------- */
-const HKP={start:[-70,-24],perch:[-92,-9.35],steps:[[-94,-3.5],[-96,2.5],[-98,8]],land:[-98,14],tpFrom:[-92,-11.6],tpTo:[-94,13.2],
-  run:[[-84,21],[-60,25],[-36,22],[-40,31],[-70,32],[-100,27],[-128,24],[-156,23],[-182,21],[-198,17]],cC:[-170,23]};
-const HKB={A:{x0:-200,x1:-26,z0:-34,z1:-13},C:{x0:-204,x1:-134,z0:12.5,z1:34}};
-const HNT={on:0,ph:'',t:0,K:null,e:null,hop:null,path:null,orbs:[],mines:[],copies:[],said:{},ui:null};
-function hkTop(x,z){let y=groundAt(x,z);for(const b of boxes)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.h<y+2.5)y=Math.max(y,b.h);return y}
-function hkV(p,y){return V3(p[0],y==null?hkTop(p[0],p[1]):y,p[1])}
-function hkFree(x,z){for(const b of boxes)if(x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1&&b.h>groundAt(x,z)+.4)return false;try{for(const t of treeList)if(Math.hypot(t[0]-x,t[1]-z)<1.3*(t[2]||1))return false}catch(x){}return true}
-function hkIn(B,x,z){return x>B.x0&&x<B.x1&&z>B.z0&&z<B.z1}
-function hkRing(c,r0,r1,B){for(let i=0;i<16;i++){const a=rand(0,TAU),r=rand(r0,r1);const x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r;if(hkIn(B,x,z)&&hkFree(x,z))return hkV([x,z])}
-  return hkV([clamp(c.x+rand(-6,6),B.x0+1,B.x1-1),clamp(c.z+rand(-5,5),B.z0+1,B.z1-1)])}
-function hkD(g){const p=(g||HNT.K.g).position;return Math.hypot(P.pos.x-p.x,P.pos.z-p.z)}
-
-/* ---------- HUD: objective pill, a marker over her head (edge arrow when off screen), notches on the boss bar ---------- */
-function hkUI(){if(HNT.ui)return HNT.ui;const st=document.createElement('style');st.textContent=`
-#hkHud{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:31;display:none;align-items:center;gap:12px;padding:7px 16px 7px 8px;border-radius:999px;background:rgba(14,8,18,.72);border:1px solid rgba(242,212,150,.32);box-shadow:0 8px 24px rgba(0,0,0,.4);font:600 13px/1 Outfit,system-ui,sans-serif;color:#fff3e4;pointer-events:none;white-space:nowrap}
-#hkHud.on{display:flex;animation:hkIn .4s cubic-bezier(.2,.8,.2,1)}@keyframes hkIn{from{opacity:0;transform:translate(-50%,-10px)}}
-#hkHud .mk{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff 0 30%,#f3ead8 31% 55%,#c23a2a 56% 63%,#2a0e10 64%);box-shadow:0 0 12px rgba(255,90,60,.4)}
-#hkHud .ob b{color:#ffd98a;font-weight:700}#hkHud .d{color:rgba(255,243,228,.55);font-weight:500}
-#hkMark{position:fixed;left:0;top:0;z-index:30;pointer-events:none;display:none;transform:translate(-50%,-100%)}
-#hkMark.edge{transform:translate(-50%,-50%)}#hkMark.edge i{width:0;height:0;border:9px solid transparent;border-bottom:16px solid #ff8a5a;background:none;box-shadow:none;transform:rotate(var(--a));filter:drop-shadow(0 0 6px rgba(255,120,80,.9))}
-#hkMark i{display:block;width:11px;height:11px;transform:rotate(45deg);background:#ff8a5a;box-shadow:0 0 10px rgba(255,120,80,.9);border:2px solid #fff}#hkMark.open i{background:#fff1c2;box-shadow:0 0 18px rgba(255,220,140,1)}
-#hkTip{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:31;display:none;padding:5px 14px;border-radius:10px;background:rgba(14,8,18,.6);font:500 12.5px/1.35 Outfit,system-ui,sans-serif;color:rgba(255,243,228,.92);text-align:center;pointer-events:none;max-width:min(90vw,560px)}#hkTip.on{display:block;animation:hkIn .35s cubic-bezier(.2,.8,.2,1)}#hkTip b{color:#ffd98a}
-#boss .bar{position:relative}#boss .hkN{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff3d8;box-shadow:0 0 6px rgba(255,230,180,.9);opacity:.85}`;document.head.appendChild(st);
-  const h=document.createElement('div');h.id='hkHud';h.innerHTML='<span class="mk"></span><span class="ob"></span><span class="d"></span>';document.body.appendChild(h);
-  const m=document.createElement('div');m.id='hkMark';m.innerHTML='<i></i>';document.body.appendChild(m);const t=document.createElement('div');t.id='hkTip';document.body.appendChild(t);HNT.ui={h,m,t};return HNT.ui}
-/* a short tip under the pill: '|' splits it into two lines */
-function hkTip(text){const t=hkUI().t;if(!text){t.classList.remove('on');return}t.innerHTML=text.split('|').map((l,i)=>i?l:'<b>'+l+'</b>').join('<br>');t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
-function hkObj(t){const o=hkUI().h.querySelector('.ob');if(o._t!==t){o._t=t;o.innerHTML=t}}
-function hkNotches(on){const bar=document.querySelector('#boss .bar');if(!bar)return;bar.querySelectorAll('.hkN').forEach(n=>n.remove());if(on)for(const f of[.66]){const n=document.createElement('span');n.className='hkN';n.style.left=(f*100)+'%';bar.appendChild(n)}}
-function hkHudTick(){const u=hkUI(),K=HNT.K;if(!K)return;u.h.querySelector('.d').textContent=HNT.ph==='B'||HNT.ph==='Bw'?Math.round(hkD())+' m':'';
-  if(HNT.ph==='C'||HNT.ph==='END'||!K.g.visible){u.m.style.display='none';return}/* no marker in the mirror round: it would give her away */
-  const p=headOf(K.g.position,2.6).project(camera);let x=p.x,y=p.y;const behind=p.z>1;if(behind){x=-x;y=-y}
-  const on=!behind&&Math.abs(x)<.92&&y<.82&&y>-.9;if(!on){const m=Math.max(Math.abs(x)/.92,Math.abs(y)/.82,1e-3);x/=m;y/=m;if(behind&&Math.abs(y)<.5)y=-.5}
-  u.m.style.display='block';u.m.style.left=((x+1)/2*innerWidth)+'px';u.m.style.top=((1-y)/2*innerHeight)+'px';u.m.classList.toggle('open',hkOpen());u.m.classList.toggle('edge',!on);u.m.style.setProperty('--a',(Math.atan2(-y,x)*180/Math.PI+90)+'deg')}
-
-/* ---------- moves: hop on an arc, run a path, a straight dash ---------- */
-function hkHop(st,g,to,dur,h,done){st.hop={g,a:g.position.clone(),b:to.clone(),t:0,d:dur,h,done};if(st===HNT)HNT.path=null;hkSx('hkhop',.5,{rate:rand(.95,1.1)})}
-function hkHopTick(st,dt){const H=st.hop;if(!H)return false;H.t+=dt;const k=Math.min(1,H.t/H.d);H.g.position.lerpVectors(H.a,H.b,k);H.g.position.y+=Math.sin(k*Math.PI)*H.h;
-  H.g.rotation.y=lerpAngle(H.g.rotation.y,Math.atan2(H.b.x-H.a.x,H.b.z-H.a.z),Math.min(1,dt*10));if(Math.random()<.5)FL.emit(headOf(H.g.position,.9),{n:1,c0:0xffe0a0,c1:0xff5020,s0:.6,s1:.05,life:.35,speed:.4});
-  if(k>=1){st.hop=null;SP.emit(headOf(H.g.position,.2),{n:12,c0:0xffe0a0,c1:0xff6040,speed:2.4,life:.4,s0:.25,s1:.02,flat:true});H.done&&H.done()}return true}
-function hkHopLen(a,b,base){return base+Math.hypot(b.x-a.x,b.z-a.z)/26}
-function hkRun(pts,done){HNT.path=pts.map(p=>hkV(p));HNT.pi=0;HNT.done=done;HNT.hop=null}
-function hkRunTick(dt,v){const g=HNT.K.g;const tgt=HNT.path[HNT.pi];if(!tgt){const f=HNT.done;HNT.path=null;HNT.done=null;f&&f();return 0}
-  const dx=tgt.x-g.position.x,dz=tgt.z-g.position.z,L=Math.hypot(dx,dz);if(L<.3){HNT.pi++;return v/9}const s=Math.min(L,v*dt);g.position.x+=dx/L*s;g.position.z+=dz/L*s;g.position.y=hkTop(g.position.x,g.position.z);
-  if(v>.5)g.rotation.y=lerpAngle(g.rotation.y,Math.atan2(dx,dz),Math.min(1,dt*10));else hkFace(g,dt);return Math.min(1.4,v/9)}
-function hkFace(g,dt){g.rotation.y=lerpAngle(g.rotation.y,Math.atan2(P.pos.x-g.position.x,P.pos.z-g.position.z),Math.min(1,dt*7))}
-function hkGlow(K){if(!K.vg){K.vg=glowSprite(0xfff0c8,1.7,0);K.vg.position.y=2.05;K.g.add(K.vg);K.vl=glowSprite(0xff7a30,3.6,0);K.vl.position.y=1.3;K.g.add(K.vl)}return K}
-function hkOpen(){return HNT.rec>0||SLW.t>0||HNT.stag>0}
-
-/* ---------- her fire: orbs (slowed by witch time), mines, the dash strike ---------- */
-function hkOrb(from,dir,sp,o){o=o||{};const g=new THREE.Group();g.add(glowSprite(0xffd080,.6,1));g.add(glowSprite(0xff6a20,1.5,.7));g.position.copy(from);scene.add(g);
-  const b={g,v:dir.clone().normalize().multiplyScalar(sp),t:0,life:o.life||3.4,home:o.home||0,dmg:o.dmg||.08,near:99};HNT.orbs.push(b);return b}
-function hkHand(g){return headOf(g.position,1.35).add(V3(Math.sin(g.rotation.y)*.6,0,Math.cos(g.rotation.y)*.6))}
-function hkVolley(g,n,spread,sp,o){const from=hkHand(g);const at=headOf(P.pos,1.1);const base=at.clone().sub(from);const yaw0=Math.atan2(base.x,base.z),L=Math.hypot(base.x,base.z);
-  hkSx('hkfire',.75);for(let i=0;i<n;i++){const a=yaw0+(n>1?(i/(n-1)-.5)*spread:0);const d=V3(Math.sin(a),base.y/Math.max(1,L),Math.cos(a));hkOrb(from.clone().addScaledVector(d,i*.05),d,sp,o)}after(.1,()=>hkSx('hkfly',.45,{rate:rand(.9,1.1)}))}
-function hkOrbsTick(dt){const ph=headOf(P.pos,1.1);for(let i=HNT.orbs.length-1;i>=0;i--){const b=HNT.orbs[i];b.t+=dt;if(b.home&&b.t>.3){const to=ph.clone().sub(b.g.position).normalize().multiplyScalar(b.v.length());b.v.lerp(to,Math.min(1,dt*b.home))}
-  b.g.position.addScaledVector(b.v,dt);if(Math.random()<.8)FL.emit(b.g.position.clone(),{n:1,c0:0xffe8b0,c1:0xff3a10,s0:.7,s1:.08,life:.35,speed:.4,up:.6});
-  const d=b.g.position.distanceTo(ph);b.near=d;let end=b.t>b.life||b.g.position.y<groundAt(b.g.position.x,b.g.position.z)-.2;
-  if(d<1.05&&!(P.invuln>0)){end=true;try{damagePlayer(Math.round(maxHP()*b.dmg))}catch(x){}}
-  if(end){scene.remove(b.g);HNT.orbs.splice(i,1);hkSx('hkburst',.45,{rate:rand(.9,1.15)});FL.emit(b.g.position.clone(),{n:14,c0:0xfff0b0,c1:0xff3010,s0:1,s1:.1,life:.45,speed:3,up:1.5})}}}
-function hkMine(at){const p=at.clone();p.y=groundAt(p.x,p.z);const g=new THREE.Group();g.position.copy(p);const ring=new THREE.Mesh(new THREE.RingGeometry(.92,1,48),new THREE.MeshBasicMaterial({color:0xff7a30,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);
-  const core=glowSprite(0xffa040,1.4,.9);core.position.y=.35;g.add(core);scene.add(g);HNT.mines.push({g,ring,core,p,t:0,dur:1.7,r:2.6})}
-function hkMinesTick(dt){for(let i=HNT.mines.length-1;i>=0;i--){const m=HNT.mines[i];m.t+=dt;const k=Math.min(1,m.t/m.dur);m.ring.scale.setScalar(m.r*(.3+.7*k));m.ring.material.opacity=.4+.6*k;m.core.material.opacity=.6+.4*Math.sin(m.t*(8+k*20));
-  if(m.t>=m.dur){scene.remove(m.g);HNT.mines.splice(i,1);FL.emit(headOf(m.p,.4),{n:40,c0:0xfff0b0,c1:0xff3010,s0:1.4,s1:.1,life:.55,speed:6,up:3});hkSx('hkburst',.7,{rate:.85});
-    if(Math.hypot(P.pos.x-m.p.x,P.pos.z-m.p.z)<m.r&&P.pos.y-m.p.y<2.2&&!(P.invuln>0))try{damagePlayer(Math.round(maxHP()*.1))}catch(x){}}}}
-function hkClearFire(){for(const b of HNT.orbs)scene.remove(b.g);HNT.orbs=[];for(const m of HNT.mines)scene.remove(m.g);HNT.mines=[];HNT.strike=null;HNT.dashM=null;HNT.wind=null}
-/* the strike: a line on the ground, then she dashes through it */
-function hkStrike(from,to,dur){HNT.strike={a:from.clone(),b:to.clone(),t:0,dur};try{lineTelegraph(from,to,2.4,dur,0xff7040,null)}catch(x){}hkSx('hkbells',.55)}
-function hkStrikeTick(dt){const S=HNT.strike;if(S){S.t+=dt;if(S.t>=S.dur){HNT.strike=null;HNT.dashM={a:S.a,b:S.b,t:0,d:.24,hit:0};hkSx('hkfire',.8,{rate:1.15})}}
-  const D=HNT.dashM;if(!D)return false;const g=HNT.K.g;D.t+=dt;const k=Math.min(1,D.t/D.d);g.position.lerpVectors(D.a,D.b,k);g.position.y=hkTop(g.position.x,g.position.z);g.rotation.y=Math.atan2(D.b.x-D.a.x,D.b.z-D.a.z);
-  SP.emit(headOf(g.position,1.1),{n:6,c0:0xffffff,c1:0xff7040,speed:2,life:.4,s0:.8,s1:.1});FL.emit(headOf(g.position,.9),{n:3,c0:0xfff0b0,c1:0xff3010,s0:1,s1:.1,life:.3,speed:1});
-  if(!D.hit&&k>.4&&distToSeg(P.pos,D.a,D.b)<2&&Math.abs(P.pos.y-D.a.y)<3&&!(P.invuln>0)){D.hit=1;try{damagePlayer(Math.round(maxHP()*.14))}catch(x){}}
-  if(k>=1){HNT.dashM=null;HNT.rec=1.7;HNT.e&&(HNT.e.atk=.3)}return true}
-/* witch time also answers her fire: an orb on you, a mine about to blow under you, the dash coming through you */
-function hkDanger(){if(!HNT.on)return false;if(HNT.orbs.some(b=>b.near<3.6))return true;
-  for(const m of HNT.mines)if(m.t>m.dur-.5&&Math.hypot(P.pos.x-m.p.x,P.pos.z-m.p.z)<m.r+.6)return true;
-  const S=HNT.strike;if(S&&S.t>S.dur-.5&&distToSeg(P.pos,S.a,S.b)<2.8)return true;const D=HNT.dashM;if(D&&distToSeg(P.pos,D.a,D.b)<2.8)return true;return false}
-{const _sp=sloPerfect;sloPerfect=function(){if(HNT.on&&hkDanger())return true;return _sp.apply(this,arguments)}}
-
-/* ---------- the boss entity: her model, the game's spells hit it; she never dies ---------- */
-ETYPES.hkfox={name:'Hakuko, the Masked Fox',boss:true,hp:1000,speed:0,dmg:20,range:0,cd:999,xp:0,r:.9,h:2.6,fly:1,ghost:true,noCalm:true,build:()=>ETYPES.hkfox._m};
-ETYPES.hkcopy=Object.assign({},ETYPES.hkfox,{build:()=>ETYPES.hkcopy._m});
-BOSSAI.hkfox=(e,dt,d)=>hkAI(e,dt,d);BOSSAI.hkcopy=(e,dt,d)=>hkCopyAI(e,dt,d);
-function hkSpawnEnt(type,m,at){const before=new Set(m.g.children),sc=m.g.scale.clone();ETYPES[type]._m=m;const keep=bossRef;const e=spawnEnemy(type,at.clone());
-  for(const c of[...m.g.children])if(!before.has(c))m.g.remove(c);m.g.scale.copy(sc);m.g.position.copy(at);e.dash={};e.cd=1e9;e.quest=1;if(type==='hkcopy'){e.hkCopy=1;bossRef=keep}return e}
-/* she is never teleported to you by the generic boss leash */
-{const _tn=teleportNear;teleportNear=function(e){if(HNT.on&&e&&(e===HNT.e||e.hkCopy))return;return _tn.apply(this,arguments)}}
-/* damage: the veil (guarded) eats most of it; witch time hits harder; copies pop */
-{const _de=damageEnemy;damageEnemy=function(e,amt,color,dot){if(HNT.on&&e&&e.hkCopy){if(!dot&&!e.dead)hkCopyHit(e);return}
-  if(HNT.on&&e&&e===HNT.e&&!e.invuln){const h0=e.hp,open=!e.guarded;if(SLW.t>0&&!dot){amt*=1.6;color='#ffe08a'}if(!open&&!dot)hkDeflect();
-    const r=_de.call(this,e,amt,color,dot);const lost=h0-e.hp;if(lost>0){HNT.lost=(HNT.lost||0)+lost;if(open&&!dot)hkHurt(e)}return r}
-  return _de.apply(this,arguments)}}
-function hkDeflect(){const K=HNT.K;if(performance.now()-(HNT.defT||0)>120){HNT.defT=performance.now();hkSx('hkveil',.5,{rate:rand(.9,1.15)})}SP.emit(headOf(K.g.position,1.3),{n:14,c0:0xffe0a0,c1:0xff7a30,speed:4,life:.35,s0:.4,s1:.05});
-  HNT.defN=(HNT.defN||0)+1;if(HNT.defN===3&&!HNT.said.veil){HNT.said.veil=1;try{hkTip(isTouch?'Her veil eats your spells|hit her right after she attacks · or dash at the last instant':'Her veil eats your spells|hit her right after she attacks · or F at the last instant')}catch(x){}after(6,()=>{try{hkTip('')}catch(x){}})}}
-function hkHurt(e){e.flash=.15;if(!HNT.said.h1){HNT.said.h1=1;hkSay('hk_3',1)}else try{bark('kitsune','hurt',1,7,.35)}catch(x){}SP.emit(headOf(HNT.K.g.position,1.5),{n:24,c0:0xffffff,c1:0xffa040,speed:6,life:.5,s0:.35,s1:.03})}
-/* no hard fail: her fire never takes you below 20% */
-{const _dp=damagePlayer;damagePlayer=function(a){const r=_dp.apply(this,arguments);try{if(HNT.on){const fl=maxHP()*.2;if(P.hp<fl){P.hp=fl;if(!HNT.said.m5){HNT.said.m5=1;hkSay('hm_5',1)}}else if(P.hp<maxHP()*.45&&!HNT.said.k15){HNT.said.k15=1;after(.8,()=>hkSay('hk_15'))}}}catch(x){}return r}}
-
-/* ---------- her mind ---------- */
-function hkAI(e,dt,d){if(!HNT.on||HNT.e!==e)return;const K=HNT.K,g=K.g;e.rooted=0;e.frozen=Math.min(e.frozen,.5);e.stun=Math.min(e.stun,.3);e.dash=e.dash||{};
-  HNT.rec=Math.max(0,HNT.rec-dt);HNT.stag=Math.max(0,(HNT.stag||0)-dt);let mv=0;
-  if(HNT.vanish>0){HNT.vanish-=dt;if(HNT.vanish<=0)hkReappear()}
-  else if(hkStrikeTick(dt))mv=.4;else if(hkHopTick(HNT,dt))mv=.3;
-  else if(HNT.wind){const W=HNT.wind;W.t+=dt;hkFace(g,dt);e.atk=Math.max(e.atk,.2);if(Math.random()<.7)FL.emit(hkHand(g),{n:2,c0:0xfff0c0,c1:0xff5020,s0:.7,s1:.05,life:.3,speed:.6,up:.5});if(W.t>=W.d){HNT.wind=null;W.fn()}}
-  const ph=HNT.ph;if(ph==='A')hkPhaseA(e,dt,d);else if(ph==='Bw')hkPhaseBw(e,dt,d);else if(ph==='B')mv=Math.max(mv,hkPhaseB(e,dt,d));else if(ph==='C')hkPhaseC(e,dt,d);
-  if(!HNT.hop&&!HNT.path&&!HNT.dashM&&!HNT.strike)hkFace(g,dt);
-  e.moveK=lerp(e.moveK||0,mv,Math.min(1,dt*8));
-  const open=hkOpen();e.guarded=!open;hkGlow(K);K.vg.material.opacity=lerp(K.vg.material.opacity,open?.95:0,Math.min(1,dt*10));K.vl.material.opacity=open?lerp(K.vl.material.opacity,0,Math.min(1,dt*8)):.16+.07*Math.sin(HNT.t*7)}
-/* round A: a duel on the south quay */
-function hkAttack(kind){const g=HNT.K.g;HNT.last=kind;
-  if(kind==='fan')HNT.wind={t:0,d:.6,fn:()=>{hkVolley(g,5,.85,13.5);HNT.rec=1.5}};
-  else if(kind==='wisps')HNT.wind={t:0,d:.5,fn:()=>{hkSx('hkfire',.7);for(let i=0;i<3;i++)after(i*.3,()=>{if(HNT.on)hkOrb(hkHand(g),V3(rand(-1,1),.7,rand(-1,1)),8,{home:1.7,life:4.4,dmg:.06})});HNT.rec=1.6}};
-  else if(kind==='strike'){const a=g.position.clone(),dir=V3(P.pos.x-a.x,0,P.pos.z-a.z);const L=dir.length()||1;dir.divideScalar(L);const B=HNT.ph==='C'?HKB.C:HKB.A;let b=a.clone().addScaledVector(dir,Math.min(26,L+5));b.x=clamp(b.x,B.x0+1,B.x1-1);b.z=clamp(b.z,B.z0+1,B.z1-1);b.y=hkTop(b.x,b.z);hkStrike(a,b,.85)}
-  else if(kind==='behind'){HNT.vanish=.5;g.visible=false;SM.emit(headOf(g.position,1),{n:16,c0:0x5a2a2a,c1:0x0a0406,s0:.8,s1:2.6,life:.7,a:.5,speed:2});hkSx('hkbells',.7)}}
-function hkReappear(){const g=HNT.K.g;const f=V3(Math.sin(P.face),0,Math.cos(P.face));const B=HKB.C;let a=P.pos.clone().addScaledVector(f,-7);a.x=clamp(a.x,B.x0+1,B.x1-1);a.z=clamp(a.z,B.z0+1,B.z1-1);a.y=hkTop(a.x,a.z);g.position.copy(a);g.visible=true;
-  FL.emit(headOf(a,1.2),{n:24,c0:0xfff0b0,c1:0xff3010,s0:1,s1:.1,life:.4,speed:3,up:1});const dir=V3(P.pos.x-a.x,0,P.pos.z-a.z).normalize();let b=a.clone().addScaledVector(dir,12);b.x=clamp(b.x,B.x0+1,B.x1-1);b.z=clamp(b.z,B.z0+1,B.z1-1);b.y=hkTop(b.x,b.z);hkStrike(a,b,.7)}
-function hkPick(list){const c=list.filter(k=>k!==HNT.last);return c[(Math.random()*c.length)|0]}
-function hkPhaseA(e,dt,d){if(HNT.wind||HNT.hop||HNT.strike||HNT.dashM)return;
-  if(e.hp<=Math.ceil(e.maxhp*.66)+1){hkBreakA();return}
-  HNT.atkT-=dt;if(HNT.atkT>0||HNT.rec>0)return;
-  if(!HNT.repo&&(d<7||d>17||Math.random()<.5)){HNT.repo=1;const to=hkRing(P.pos,9.5,13,HKB.A);hkHop(HNT,HNT.K.g,to,hkHopLen(HNT.K.g.position,to,.4),1.3,null);return}
-  HNT.repo=0;hkAttack(hkPick(['fan','wisps','strike']));HNT.atkT=rand(2.6,3.4);try{bark('kitsune','taunt',0,9,.3)}catch(x){}
-  if(!HNT.said.k4&&HNT.t>14&&(HNT.lost||0)<1){HNT.said.k4=1;hkSay('hk_4')}}
-function hkBreakA(){const e=HNT.e,K=HNT.K;HNT.ph='X';e.invuln=true;hkClearFire();hkSlowMo(1.1,.22);try{x5Punch(12,.45)}catch(x){}hkSx('hkmask',.85);flash(headOf(K.g.position,1.4),0xffc080,10);
-  SP.emit(headOf(K.g.position,1.5),{n:80,c0:0xffffff,c1:0xffa040,speed:9,life:.8,s0:.4,s1:.03});hkSay('hk_10',1);try{hkTip('')}catch(x){}
-  const per=hkV(HKP.perch,.62);after(.5,()=>{if(!HNT.on)return;hkHop(HNT,K.g,per,hkHopLen(K.g.position,per,.6),2.4,()=>{hkSay('hk_5',1);after(1.1,()=>{if(HNT.on)hkRiverHops()})})})}
-/* over the river on fox-fire stepping stones; you teleport across at the light, or take the bridge */
-function hkRiverHops(){const S=HKP.steps.map(p=>V3(p[0],-.25,p[1]));HNT.steps3=S.map(p=>{const g=glowSprite(0xff8a3a,1.2,.9);g.position.copy(p).add(V3(0,.3,0));scene.add(g);return g});
-  let i=0;const nx=()=>{if(!HNT.on)return;if(i<S.length){const p=S[i++];FL.emit(p.clone().add(V3(0,.2,0)),{n:16,c0:0xfff0b0,c1:0xff4010,s0:1,s1:.1,life:.5,speed:2,up:2});hkHop(HNT,HNT.K.g,p,.42,1.4,nx)}
-    else hkHop(HNT,HNT.K.g,hkV(HKP.land),.5,1.6,()=>{HNT.ph='Bw';HNT.atkT=2.5;const e=HNT.e;e.invuln=false;e.hpFloor=.34;hkObj(`Cross the river · <b>${isTouch?'dash':'F'}</b> at the light`)})};nx()}
-function hkPhaseBw(e,dt,d){hkPillar(dt);if(P.pos.z>9.5){hkGoB(false);return}
-  if(!HNT.said.rt&&Math.hypot(P.pos.x-HKP.tpFrom[0],P.pos.z-HKP.tpFrom[1])<10){HNT.said.rt=1;try{x5Banner('NEW · TELEPORT',isTouch?'DASH AT THE LIGHT':'PRESS F AT THE LIGHT','#bfe8ff',1.6)}catch(x){}try{hkTip(isTouch?'Dash at the light: teleport across|or walk round by the bridge':'F at the light: teleport across|or walk round by the bridge')}catch(x){}}
-  if(HNT.wind||HNT.hop)return;HNT.atkT-=dt;if(HNT.atkT<=0&&d<45){HNT.atkT=3.4;HNT.wind={t:0,d:.5,fn:()=>{hkVolley(HNT.K.g,1,0,12);HNT.rec=.9}}}}
-function hkPillar(dt){if(!HNT.pil){const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,3.2,16,1,true),new THREE.MeshBasicMaterial({color:0x9ad8ff,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));c.position.y=1.6;g.add(c);g.add(glowSprite(0xbfe8ff,2.4,.6));
-    g.position.copy(hkV(HKP.tpFrom));scene.add(g);HNT.pil=g}HNT.pil.children[0].material.opacity=.16+.1*Math.sin(HNT.t*4);if(Math.random()<.5)SP.emit(HNT.pil.position.clone().add(V3(rand(-.5,.5),rand(.2,3),rand(-.5,.5))),{n:1,c0:0xffffff,c1:0x7ac8ff,speed:.5,up:1.5,life:.7,s0:.2,s1:.02})}
-function hkPillarOff(){if(HNT.pil){scene.remove(HNT.pil);HNT.pil=null}if(HNT.steps3){for(const g of HNT.steps3)scene.remove(g);HNT.steps3=null}}
-function hkCross(){const a=P.pos.clone();hkSx('hktp',.85);SP.emit(headOf(a,1),{n:60,c0:0xffffff,c1:0x7a40ff,speed:6,life:.6});SM.emit(headOf(a,.8),{n:10,c0:0x3a3060,c1:0x0c0a14,s0:.8,s1:2.4,life:.8,a:.5,speed:2});
-  const to=hkV(HKP.tpTo);P.pos.copy(to);P.vy=0;P.onGround=true;P.blinkCd=.9;P.invuln=Math.max(P.invuln,.4);P.face=-Math.PI/2;yaw=P.face+Math.PI;try{opnFlash(260,'#e8f0ff')}catch(x){}SP.emit(headOf(to,1),{n:60,c0:0xffffff,c1:0x7a40ff,speed:6,life:.6});hkGoB(true)}
-function hkGoB(tp){if(HNT.ph!=='Bw')return;hkPillarOff();HNT.ph='B';HNT.atkT=3;HNT.bk=0;try{hkTip('')}catch(x){}hkSay(tp?'hm_1':'hk_6',1);hkObj('Chase her · <b>hit her</b> as she runs');
-  after(tp?1.7:1.3,()=>{if(!HNT.on)return;hkSay('hk_7');hkRun(HKP.run,()=>{HNT.runDone=1})});after(.3,()=>{try{x5Banner('THE CHASE','SHE IS FASTER THAN YOU · HIT HER AS SHE RUNS','#ffd0a0',1.6)}catch(x){}})}
-/* round B: she always runs a little faster than you, and leaps away if you get close */
-function hkPhaseB(e,dt,d){const g=HNT.K.g;let mv=0;
-  if(HNT.path&&!HNT.hop&&!HNT.strike&&!HNT.dashM){let v;if(HNT.wind||HNT.hold>0)v=0;else v=d>38?0:clamp(13.8+(15-d)*.9,7,20);if(e.slow>0)v*=.55;HNT.hold=Math.max(0,(HNT.hold||0)-dt);
-    if(d<6.5&&!HNT.wind&&(HNT.evT=(HNT.evT||0)-dt)<=0){HNT.evT=1.6;const tgt=HNT.path[HNT.pi]||HNT.path[HNT.path.length-1];const dir=V3(tgt.x-g.position.x,0,tgt.z-g.position.z);const L=dir.length();
-      if(L>2){dir.divideScalar(L);const to=g.position.clone().addScaledVector(dir,Math.min(9,L));to.y=hkTop(to.x,to.z);const keep=HNT.path,pi=HNT.pi,dn=HNT.done;hkHop(HNT,g,to,.45,1.6,()=>{HNT.path=keep;HNT.pi=pi;HNT.done=dn});
-        hkSx('hkfly',.6);try{bark('kitsune','taunt',1,5,.7)}catch(x){};return .3}}
-    mv=hkRunTick(dt,v)}
-  if(HNT.runDone&&!HNT.path&&!HNT.hop){if(d<28){hkStartC();return 0}}
-  if(HNT.wind||HNT.hop||HNT.dashM)return mv;HNT.atkT-=dt;if(HNT.atkT>0||d>32)return mv;
-  HNT.bk++;if(HNT.bk%2){hkMine(g.position);hkSx('hkfire',.55,{rate:.8});HNT.atkT=2.4}else{HNT.wind={t:0,d:.55,fn:()=>{hkVolley(g,3,.42,14);HNT.rec=1.1;HNT.hold=1.1}};HNT.atkT=3.6}
-  if(HNT.bk===2&&!HNT.said.k7b){HNT.said.k7b=1;after(1.5,()=>hkSay(['op_h6','op_h7'][(Math.random()*2)|0]))}return mv}
-/* round C: three of her at the end of the quay; witch time shows the real one */
-function hkStartC(){const e=HNT.e,K=HNT.K;HNT.ph='C0';e.invuln=true;e.hpFloor=.08;hkClearFire();hkSay('hk_14',1);hkObj('Find the real one · <b>witch time</b> reveals her');
-  after(3.2,()=>{if(!HNT.on)return;HNT.ph='C';e.invuln=false;HNT.atkT=2.6;HNT.lost=0;hkSx('hksplit',.9);hkSlowMo(.7,.3);FL.emit(headOf(K.g.position,1.2),{n:50,c0:0xfff0b0,c1:0xff3010,s0:1.4,s1:.1,life:.6,speed:6,up:1});
-    for(const c of HNT.copies)c.e=null;hkShuffle(true);hkSay('hk_11',1);after(3.4,()=>hkSay('hm_3',1));
-    after(1.2,()=>{try{x5Banner('NEW · FOCUS','IN WITCH TIME THE COPIES FADE','#fff1c2',2.2)}catch(x){}try{hkTip(isTouch?'Dash at the last instant: witch time|the copies fade, the real one glows':'F at the last instant: witch time|the copies fade, the real one glows')}catch(x){}});after(9,()=>{try{hkTip('')}catch(x){}})})}
-function hkShuffle(first){const c0=hkV(HKP.cC);const pts=[];const base=rand(0,TAU);for(let i=0;i<3;i++){const a=base+i*TAU/3,r=rand(7,10);let x=clamp(c0.x+Math.sin(a)*r,HKB.C.x0+1,HKB.C.x1-1),z=clamp(c0.z+Math.cos(a)*r,HKB.C.z0+1,HKB.C.z1-1);pts.push(hkV([x,z]))}
-  pts.sort(()=>Math.random()-.5);const K=HNT.K;HNT.wind=null;HNT.strike=null;hkHop(HNT,K.g,pts[0],.55,1.8,null);
-  HNT.copies.forEach((c,i)=>{if(!c.e||c.e.dead){c.m.g.position.copy(K.g.position);c.e=hkSpawnEnt('hkcopy',c.m,K.g.position.clone());c.e.hkc=c;c.atkT=rand(2,4)}hkHop(c,c.m.g,pts[i+1],.55,1.8,null)});if(!first)hkSx('hksplit',.6)}
-function hkCopyAI(e,dt,d){const c=e.hkc;if(!c||!HNT.on)return;e.dash=e.dash||{};e.rooted=0;const g=c.m.g;let mv=0;if(hkHopTick(c,dt))mv=.3;else hkFace(g,dt);e.moveK=mv;e.guarded=true;
-  if(HNT.ph!=='C')return;c.atkT-=dt;if(c.atkT<=0&&!c.hop){c.atkT=rand(4,5.5);hkVolley(g,1,0,11,{dmg:.05})}}
-function hkCopyHit(e){const c=e.hkc;const at=headOf(e.pos,1.2);removeEnemy(e);if(c){c.e=null;c.hop=null}hkSx('hkpop',.8);SM.emit(at,{n:20,c0:0x5a2a2a,c1:0x0a0406,s0:1,s1:3.2,life:1,a:.6,speed:2});FL.emit(at,{n:24,c0:0xfff0b0,c1:0xff3010,s0:1.2,s1:.1,life:.5,speed:4,up:2});
-  if(!HNT.said.k12){HNT.said.k12=1;hkSay('hk_12',1)}else try{bark('kitsune','taunt',1,6,.5)}catch(x){}
-  after(.3,()=>{if(HNT.on)hkOrb(at,headOf(P.pos,1.1).sub(at),12,{dmg:.06})});after(3.2,()=>{if(HNT.on&&HNT.ph==='C')hkShuffle(false)})}
-function hkPhaseC(e,dt,d){if(e.hp<=Math.ceil(e.maxhp*.08)+1){hkFinale();return}
-  if(HNT.lost>e.maxhp*.08&&!HNT.hop&&!HNT.strike&&!HNT.dashM&&!HNT.wind&&!(HNT.vanish>0)){HNT.lost=0;hkShuffle(false);if(!HNT.said.k13){HNT.said.k13=1;hkSay('hk_13',1)}return}
-  if(HNT.wind||HNT.hop||HNT.strike||HNT.dashM||HNT.vanish>0)return;HNT.atkT-=dt;if(HNT.atkT>0||HNT.rec>0)return;hkAttack(hkPick(['fan','wisps','strike','behind']));HNT.atkT=rand(2.4,3.2)}
-/* copies fade in witch time (alpha on their own cloned materials) */
-function hkCopyAlpha(c,a){if(Math.abs((c.a==null?1:c.a)-a)<.01)return;c.a=a;c.m.g.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){o.material.transparent=a<.99;o.material.opacity=a;o.material.depthWrite=a>.99}})}
-
-/* ---------- the end: the mask cracks, she talks, she leaps for the rooftops and is gone ---------- */
-function hkFinale(){const e=HNT.e,K=HNT.K;HNT.ph='END';e.invuln=true;hkClearFire();for(const c of HNT.copies){if(c.e&&!c.e.dead){const at=headOf(c.e.pos,1.2);removeEnemy(c.e);SM.emit(at,{n:16,c0:0x5a2a2a,c1:0x0a0406,s0:1,s1:3,life:.9,a:.5,speed:2})}c.e=null}
-  hkSlowMo(2.2,.12);try{x5Punch(18,.6)}catch(x){}hkSx('hkcrack',1);hkSx('hkmask',.7);flash(headOf(K.g.position,2),0xffffff,16);try{x5Banner('THE MASK CRACKS','','#fff1c2',1.6)}catch(x){}
-  SP.emit(headOf(K.g.position,2.2),{n:120,c0:0xffffff,c1:0xd8e0ff,speed:9,life:1,s0:.3,s1:.03});hkUI().h.classList.remove('on');hkUI().m.style.display='none';
-  after(.3,()=>{if(HNT.on)hkEscape()})}
-function hkEscape(){const K=HNT.K,e=HNT.e;removeEnemy(e);HNT.e=null;scene.add(K.g);K.g.visible=true;$('boss').classList.add('hidden');hkNotches(false);bossRef=null;CK3.slow=0;ck3Tint(false);try{hkTip('')}catch(x){}try{for(const o of floats)o.el.remove();floats.length=0}catch(x){}
-  const kp=()=>K.g.position,toP=()=>V3(P.pos.x-kp().x,0,P.pos.z-kp().z).normalize(),sd=()=>{const t=toP();return V3(t.z,0,-t.x)};
-  const fe={m:K,t:0,dead:false,busy:0,atk:0,flash:0,def:ETYPES.kitsune,type:'kitsune',pos:K.g.position,moveK:0};const an=dt=>{fe.t+=dt;try{K.anim&&K.anim(fe,dt,0,0)}catch(x){}};
-  const face=()=>{K.g.rotation.y=Math.atan2(P.pos.x-kp().x,P.pos.z-kp().z)};const sparks=()=>{if(Math.random()<.4)SP.emit(headOf(kp(),2.35),{n:1,c0:0xffffff,c1:0xd0d8ff,speed:.6,life:.5,s0:.15,s1:.02})};
-  const close=s=>k=>({pos:headOf(kp(),2.45).addScaledVector(toP(),2.9).addScaledVector(sd(),s),look:headOf(kp(),2.3)});
-  playCutscene([
-    {who:'Hakuko',text:hkTxt('hk_e1'),cam:close(.7),onStart:()=>{face();K.g.rotation.x=-.18},update:dt=>{an(dt);sparks()}},
-    {who:'Hakuko',text:hkTxt('hk_16'),cam:close(-.7),onStart:()=>{face();K.g.rotation.x=0},update:dt=>{an(dt);sparks()}},
-    {who:'@',text:hkTxt('hm_4'),cam:witchShot(1,3.4,2),update:an},
-    {who:'Hakuko',text:hkTxt('hk_17'),cam:close(.5),onStart:face,update:dt=>{an(dt);sparks()}},
-    /* the leap: up and away towards the rooftops, gone in a burst of fox-fire at the top */
-    {dur:2.3,fov:50,cut:true,cam:k=>({pos:headOf(P.pos,1.9).addScaledVector(toP(),2.5).addScaledVector(sd(),1.6),look:headOf(HNT.leap?HNT.leap.b:kp(),2).lerp(headOf(kp(),1.5),.6)}),
-      onStart:()=>{const a=kp().clone(),away=toP().multiplyScalar(-1);const b=a.clone().addScaledVector(away,6);b.z=Math.max(b.z,a.z+10);b.y=a.y+13;HNT.leap={a,b,t:0};hkSx('hkfly',.9,{rate:.8});hkSay('hk_lg')},
-      update:dt=>{const L=HNT.leap;if(!L)return;an(dt);L.t+=dt;const k=Math.min(1,L.t/1.3);K.g.position.lerpVectors(L.a,L.b,k);K.g.position.y=lerp(L.a.y,L.b.y,k)+Math.sin(k*Math.PI)*2;if(Math.random()<.9)FL.emit(headOf(K.g.position,1),{n:2,c0:0xfff0c0,c1:0xff4020,s0:.9,s1:.08,life:.5,up:1,speed:1});
-        if(k>=.85&&!L.gone){L.gone=1;K.g.visible=false;flash(headOf(K.g.position,1),0xff6040,24);SP.emit(headOf(K.g.position,1),{n:140,c0:0xffffff,c1:0xff5020,speed:12,life:1.1,s0:.5,s1:.04});FL.emit(headOf(K.g.position,1),{n:60,c0:0xfff0b0,c1:0xff3010,s0:2,s1:.1,life:.8,speed:8});hkSx('hkpop',.9,{rate:.8})}}},
-    {who:'@',text:hkTxt('op_m8'),cam:witchShot(1,3.6,2)}
-  ],()=>{if(!HNT.on)return;try{opnFoxOff()}catch(x){}HNT.leap=null;
-    const rf=runeFlash;runeFlash=()=>{};try{for(let i=0;i<5;i++){const s=findSpot(P.pos.x,P.pos.z,9,20);if(s){spawnEnemy(i%2?'spider':'pig',s);SM.emit(V3(s.x,(s.y||0)+.4,s.z),{n:18,c0:0x3a1a4a,c1:0x07040a,s0:1,s1:3.4,life:1.3,a:.7,speed:1.6,up:1.2})}}}finally{runeFlash=rf}
-    after(1.2,()=>hkSay('op_m5',1));after(4.2,hkFinish)})}
-function hkFinish(){if(!HNT.on)return;const next=HNT.next;hkCleanup();OPN.chase=null;OPN.on=0;OPN.freeze=0;bossTimer=90;peaceT=0;CK3.foEnd=performance.now();
-  try{opnCardShow('Chapter I','<span style="font-size:.42em;letter-spacing:.26em">The Masked Fox</span>',"Hakuko knows what happened to Grandma",3.8)}catch(x){}next&&next()}
-
-/* ---------- start (opnRoof hands over here once Maëlle has landed on the quay) and the per-frame tick ---------- */
-function opnChase(next){if(OPN.ab)return;const K=opnFox();OPN.freeze=0;P.flying=false;P.glide=false;hkPre();
-  Object.assign(HNT,{on:1,ph:'A',t:0,next,K,orbs:[],mines:[],said:{},hop:null,path:null,wind:null,strike:null,dashM:null,rec:0,stag:0,atkT:2.4,repo:0,lost:0,vanish:0,runDone:0,last:'',hold:0,evT:0,tint:0,wt:0,defN:0});
-  OPN.chase={hunt:1};bossTimer=Math.max(bossTimer,9999);try{W.aura.visible=false;x9HeroRings(true)}catch(x){}
-  /* the two copies are built now, hidden, so the split costs nothing later */
-  if(!HNT.copies.length)for(let i=0;i<2;i++){try{const m=ETYPES.kitsune.build();m.g.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material))o.material=o.material.clone()});HNT.copies.push({m,e:null,hop:null,atkT:3})}catch(x){}}
-  const at=hkV(HKP.start);K.g.visible=true;K.g.rotation.x=0;const e=hkSpawnEnt('hkfox',K,at);HNT.e=e;e.maxhp=e.hp=Math.round(22*power()*95*((DF()&&DF().boss)||1));e.hpFloor=.66;bossRef=e;
-  $('boss').classList.remove('hidden');hkNotches(true);hkUI().h.classList.add('on');hkObj(`Break her guard · <b>${isTouch?'dash':'F'}</b> at the last instant`);
-  hkSay('hk_9',1);after(.6,()=>{try{x5Banner('HAKUKO','THE MASKED FOX','#ffd0a0',1.8)}catch(x){}});after(2.2,()=>{try{hkTip(isTouch?'Tap a spell to cast at her|dash to dodge her fire':'1 or click: cast at her|F: dodge her fire')}catch(x){}});after(8,()=>{try{if(!HNT.said.veil)hkTip('')}catch(x){}})}
-function opnChaseTick(dt){if(!HNT.on||CS.active||paused)return;HNT.t+=dt;if(P.flying){P.flying=false;P.glide=false}const sdt=dt*SLW.k;
-  hkOrbsTick(sdt);hkMinesTick(sdt);
-  if(HNT.tint&&CK3.slow<=0){HNT.tint=0;ck3Tint(false);hkSx('hkfast',.45)}
-  /* witch time: the first one explains itself; the copies fade while it lasts */
-  if(SLW.t>0&&!HNT.wt){HNT.wt=1;hkSx('hkslow',.6);try{sxLoop('hkFoc','hkfocus',.22,{fade:.3})}catch(x){}if(!HNT.said.wt){HNT.said.wt=1;hkSay('hm_2');try{hkTip('Witch time! Her veil is down|hit her now')}catch(x){}after(4,()=>{try{hkTip('')}catch(x){}})}}
-  else if(SLW.t<=0&&HNT.wt){HNT.wt=0;try{sxStop('hkFoc',.2)}catch(x){}hkSx('hkfast',.4)}
-  for(const c of HNT.copies)if(c.e&&!c.e.dead)hkCopyAlpha(c,SLW.t>0?.2:1);
-  if(Math.random()<.4&&HNT.K.g.visible)SP.emit(headOf(HNT.K.g.position,1.5),{n:1,c0:0xffe0a0,c1:0xff6040,speed:.4,life:.5,s0:.3,s1:.02});
-  if(HNT.ph==='B'&&hkD()>40&&(HNT.callT=(HNT.callT||0)+dt)>9){HNT.callT=0;hkSay(['op_h7','op_h6'][(Math.random()*2)|0])}
-  hkHudTick()}
-/* F at the light crosses the river */
-{const _bl=blink;blink=function(){if(HNT.on&&!CS.active&&HNT.ph==='Bw'&&!(P.blinkCd>0)&&!paused&&P.alive&&P.pos.z<-9&&Math.hypot(P.pos.x-HKP.tpFrom[0],P.pos.z-HKP.tpFrom[1])<8){hkCross();return}return _bl.apply(this,arguments)}}
-function hkCleanup(){HNT.on=0;try{W.aura.visible=true;x9HeroRings(false)}catch(x){}HNT.ph='';CK3.slow=0;ck3Tint(false);try{sxStop('hkFoc',.2)}catch(x){}hkClearFire();hkPillarOff();
-  if(HNT.e&&!HNT.e.dead)removeEnemy(HNT.e);HNT.e=null;for(const c of HNT.copies){if(c.e&&!c.e.dead)removeEnemy(c.e);scene.remove(c.m.g)}HNT.copies=[];
-  if(bossRef&&(bossRef.type==='hkfox'||bossRef.type==='hkcopy'))bossRef=null;$('boss').classList.add('hidden');hkNotches(false);
-  try{hkTip('')}catch(x){}if(HNT.ui){HNT.ui.h.classList.remove('on');HNT.ui.m.style.display='none'}}
-{const _a=opnAbort;opnAbort=function(){if(HNT.on)hkCleanup();return _a.apply(this,arguments)}}
-/* the roof lines are voiced too: warm everything as the roof scene starts */
+function hkPre(){try{for(const k in HKL)voLoad(k);voLoad('op_m5')}catch(x){}try{for(const n of HK_SX)clipLoad(sxKey(n,0))}catch(x){}}
 {const _r=opnRoof;opnRoof=function(){hkPre();return _r.apply(this,arguments)}}
-/* no objective tracker over the hunt pill during the opening */
-{const _o=objTick;objTick=function(dt){const el=$('objTrack');if(OPN.on||OPN.chase){if(el&&el.style.display!=='none')el.style.display='none';return}if(el&&el.style.display==='none')el.style.display='';return _o.apply(this,arguments)}}
-/* no rune ring under the target during this fight (the marker over her head does that job, and in the mirror round it would give her away) */
-{const _tt=targetTick;targetTick=function(dt){const r=_tt.apply(this,arguments);try{if(HNT.on&&tRing)tRing.visible=false}catch(x){}return r}}
-/* no rune circles anywhere on screen during this fight (some come from generic systems: boss markers, spawn flashes) */
-function hkNoRunes(){const h=HNT.hid||(HNT.hid=new Set());for(const o of scene.children){const t=o.isMesh?[o]:o.isGroup?o.children:null;if(!t)continue;for(const m of t)if(m.isMesh&&m.visible&&m.material&&m.material.map===runeTex){m.visible=false;h.add(m)}}}
-function hkRunesBack(){if(HNT.hid){for(const m of HNT.hid)m.visible=true;HNT.hid=null}}
-{const _t=opnChaseTick;opnChaseTick=function(dt){const r=_t.apply(this,arguments);if(HNT.on)try{hkNoRunes()}catch(x){}return r}}
-{const _c=hkCleanup;hkCleanup=function(){const r=_c.apply(this,arguments);try{hkRunesBack()}catch(x){}return r}}
+
+/* HFD: the search. need = monsters to beat before she shows herself */
+const HFD={on:0,need:8,from:0,said:0};
+function hfdLeft(){return HFD.on?Math.max(0,HFD.need-(STATS.kills-HFD.from)):0}
+function hkBurst(at,n,s){FL.emit(at,{n,c0:0xfff0b0,c1:0xff3010,s0:s||1.6,s1:.1,life:.7,speed:7,up:1.5});SP.emit(at,{n:n*2,c0:0xffffff,c1:0xff5020,speed:10,life:1,s0:.45,s1:.04})}
+
+/* her eyes, wherever her body puts them (she stands almost three metres tall with her tails) */
+function hkEyes(g){let hb=g.userData.hkHead;if(hb===undefined){hb=null;g.traverse(o=>{if(!hb&&o.isBone&&/^head$/i.test(o.name))hb=o});g.userData.hkHead=hb}if(!hb)return headOf(g.position,2.95);hb.updateWorldMatrix(true,false);const v=new THREE.Vector3().setFromMatrixPosition(hb.matrixWorld);v.y+=.12;return v}
+/* cutscenes stay clean: no target ring, no "new spell" card over them (nor over a boss fight: it comes back after) */
+{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{if(CS.active&&typeof tRing!=='undefined'&&tRing)tRing.visible=false;const c=$('tutCard');if(c){const h=(CS.active||bossRef)&&/New ·/.test(c.textContent)?'hidden':'';if(c.style.visibility!==h)c.style.visibility=h}}catch(x){}return r}}
+
+/* ---------- on the quay: two lines, a leap, and her pets ---------- */
+function opnChase(next){if(OPN.ab)return;const K=opnFox(),g=K.g;OPN.freeze=1;OPN.chase=null;P.flying=false;P.glide=false;hkPre();document.body.classList.add('opnHide');
+  const f0=V3(Math.sin(P.face),0,Math.cos(P.face)),A=P.pos.clone().addScaledVector(f0,8.5);A.y=groundAt(A.x,A.z);g.position.copy(A);g.visible=true;g.rotation.set(0,Math.atan2(P.pos.x-A.x,P.pos.z-A.z),0);
+  const kp=()=>g.position,toP=()=>V3(P.pos.x-kp().x,0,P.pos.z-kp().z).normalize(),sd=()=>{const t=toP();return V3(t.z,0,-t.x)};
+  const fe={m:K,t:0,dead:false,busy:0,atk:0,flash:0,def:ETYPES.kitsune,type:'kitsune',pos:g.position,moveK:0,spin:0};
+  const an=dt=>{fe.t+=dt;try{K.anim&&K.anim(fe,dt,0,0)}catch(x){}if(Math.random()<.5){const a=fe.t*2.2+rand(0,.4);FL.emit(headOf(kp(),.3+rand(0,1.6)).add(V3(Math.sin(a)*1.5,0,Math.cos(a)*1.5)),{n:1,c0:0xffe8b0,c1:0xff4a18,s0:.55,s1:.05,life:.6,up:1.4,speed:.3})}};
+  let leap=null,pets=null;
+  playCutscene([
+    {dur:2,fov:46,cut:true,snap:true,cam:k=>({pos:headOf(kp(),1.7+k*.25).addScaledVector(toP(),-6.2+k*.6).addScaledVector(sd(),2.5),look:headOf(P.pos,1.7).lerp(hkEyes(g),.42)}),onStart:()=>hkSx('hkbells',.6),update:an},
+    {who:'Hakuko',text:hkTxt('hk_f1'),fov:32,cut:true,cam:k=>{const e=hkEyes(g);return{pos:e.clone().addScaledVector(toP(),3.3-k*.55).addScaledVector(sd(),.7).add(V3(0,-.12,0)),look:e.add(V3(0,-.16,0))}},update:an},
+    {who:'Hakuko',text:hkTxt('hk_f2'),fov:34,cut:true,cam:k=>{const e=hkEyes(g);return{pos:e.clone().addScaledVector(toP(),2.5-k*.3).addScaledVector(sd(),-.8).add(V3(0,-.5,0)),look:e.add(V3(0,-.06,0))}},onStart:()=>hkSx('hkfire',.6),update:an},
+    /* up and away to the rooftops, gone in a burst of fox-fire */
+    {dur:2.1,fov:52,cut:true,cam:k=>({pos:headOf(P.pos,1.7).addScaledVector(toP(),2.6).addScaledVector(sd(),1.5),look:headOf(leap?leap.b:kp(),1.5).lerp(headOf(kp(),1.5),.6)}),
+      onStart:()=>{const a=kp().clone(),b=a.clone().addScaledVector(toP(),-9);b.y=a.y+15;leap={a,b,t:0};hkBurst(headOf(a,.4),26,1.4);SM.emit(headOf(a,.3),{n:22,c0:0x5a2a2a,c1:0x0a0406,s0:1.2,s1:4,life:1.3,a:.55,speed:4,flat:true});P.shake=Math.max(P.shake||0,.5);hkSx('hkhop',.8);hkSx('hkfly',.9,{rate:.8})},
+      update:dt=>{if(!leap)return;an(dt);leap.t+=dt;const k=Math.min(1,leap.t/1.15);g.position.lerpVectors(leap.a,leap.b,k);g.position.y=lerp(leap.a.y,leap.b.y,1-(1-k)*(1-k));if(!leap.gone)FL.emit(headOf(g.position,1),{n:3,c0:0xfff0c0,c1:0xff4020,s0:1.1,s1:.08,life:.55,up:.6,speed:1});
+        if(k>=.9&&!leap.gone){leap.gone=1;g.visible=false;flash(headOf(g.position,1),0xff6040,22);hkBurst(headOf(g.position,1),50,2);hkSx('hkpop',.9,{rate:.8});try{voPlay('Hakuko',HKL.hk_lg)}catch(x){}}}},
+    /* her pets come out of the smoke */
+    {dur:2.8,fov:50,cut:true,cam:k=>{const c=pets?pets.c:P.pos;return{pos:V3(c.x-f0.x*(5.6-k*.8)+f0.z*1.2,c.y+1.15+k*.35,c.z-f0.z*(5.6-k*.8)-f0.x*1.2),look:V3(c.x+f0.x*1.5,c.y+.95,c.z+f0.z*1.5)}},
+      onStart:()=>{OPN.freeze=0;spawnT=Math.max(spawnT,6);const c=P.pos.clone().addScaledVector(f0,12);c.y=groundAt(c.x,c.z);pets={c,t:0,l:[]};const rf=runeFlash;runeFlash=()=>{};try{for(let i=0;i<5;i++){const a=P.face+(i-2)*.27,d=11+(i%2)*2.4;let s=V3(P.pos.x+Math.sin(a)*d,0,P.pos.z+Math.cos(a)*d);if(!validSpot(s.x,s.z))s=findSpot(c.x,c.z,0,4)||s;s.y=groundAt(s.x,s.z);
+            const e=spawnEnemy(i%2?'spider':'pig',s);if(e){e.m.g.rotation.y=Math.atan2(P.pos.x-s.x,P.pos.z-s.z);pets.l.push({e,y:s.y});e.pos.y=s.y-2.4;e.m.g.position.copy(e.pos)}
+            SM.emit(headOf(s,.3),{n:26,c0:0x3a1a4a,c1:0x07040a,s0:1.2,s1:4.2,life:1.8,a:.75,speed:1.8,up:1.4})}}finally{runeFlash=rf}try{sx('summon',.6)}catch(x){}try{sx('squelch',.5)}catch(x){}},
+      update:dt=>{if(!pets)return;pets.t+=dt;const k=Math.min(1,pets.t/1.3),e=1-Math.pow(1-k,3);for(const q of pets.l){q.e.pos.y=q.y-2.4*(1-e);q.e.m.g.position.copy(q.e.pos);q.e.t+=dt;try{animateEnemy(q.e,dt,.25)}catch(x){}}
+        if(k<1&&Math.random()<.7){const q=pets.l[(Math.random()*pets.l.length)|0];if(q)SM.emit(V3(q.e.pos.x+rand(-.6,.6),q.y+.2,q.e.pos.z+rand(-.6,.6)),{n:2,c0:0x3a1a4a,c1:0x07040a,s0:.8,s1:2.6,life:1.1,a:.6,speed:.8,up:1})}}},
+    {who:'@',text:hkTxt('op_m5'),fov:36,cut:true,cam:k=>({pos:headOf(P.pos,1.72).addScaledVector(f0,2.75-k*.45).add(V3(-f0.z*.95,0,f0.x*.95)),look:headOf(P.pos,1.74)}),onStart:()=>{P.heroAnim='Spell_Simple_Idle_Loop'}}
+  ],()=>{P.heroAnim=null;document.body.classList.remove('opnHide');if(pets)for(const q of pets.l)if(!q.e.dead)q.e.pos.y=q.y;try{opnFoxOff()}catch(x){}
+    OPN.on=0;OPN.freeze=0;OPN.chase=null;peaceT=0;bossTimer=6;HFD.on=1;HFD.from=STATS.kills;HFD.said=0;CK3.foEnd=performance.now();
+    try{opnCardShow('Chapter I','<span style="font-size:.42em;letter-spacing:.26em">The Masked Fox</span>','Find Hakuko',3.6)}catch(x){}next&&next()})}
+function opnChaseTick(){}
+/* leaving the chapter ends the search */
+{const _ac=applyChapter;applyChapter=function(){HFD.on=0;return _ac.apply(this,arguments)}}
+
+/* ---------- the search: she shows herself once her pets are dealt with ---------- */
+{const _nb=nextBoss;nextBoss=function(){const b=_nb.apply(this,arguments);if(b==='kitsune'&&HFD.on&&hfdLeft()>0)return null;return b}}
+{const _ot=objTick;objTick=function(dt){const el=$('objTrack');if(OPN.on){if(el&&el.style.display!=='none')el.style.display='none';return}if(el&&el.style.display==='none')el.style.display='';
+  const r=_ot.apply(this,arguments);if(MODE==='open'||!el||beaten.has('kitsune')||bossRef||P.weak)return r;const q=enemies.find(q=>q.dormant&&!q.dead&&q.type==='kitsune');let t='';
+  if(q)t=`Follow the light · <b>Hakuko</b> ${Math.round(q.pos.distanceTo(P.pos))}m`;else if(HFD.on){const n=hfdLeft();t=n>0?`Find <b>Hakuko</b> · defeat her pets ${HFD.need-n}/${HFD.need}`:P.level<ETYPES.kitsune.gate?`Find <b>Hakuko</b> · reach level ${ETYPES.kitsune.gate} (you are ${P.level})`:'<b>Hakuko</b> is close...'}
+  if(t&&el.innerHTML!==t)el.innerHTML=t;return r}}
+{const _bd=bossDormant;bossDormant=function(e){if(e&&e.type==='kitsune'&&MODE!=='open'){/* open ground: no wall, awning or tree right next to her */let b=null,bs=-1;for(let i=0;i<60;i++){const s=findSpot(P.pos.x,P.pos.z,42,70);if(!s)continue;let m=2;while(m<9&&validSpot(s.x,s.z,m))m+=1;if(m>bs){bs=m;b=s}if(m>=9)break}if(b){e.pos.set(b.x,groundAt(b.x,b.z),b.z);e.m.g.position.copy(e.pos)}}
+  const r=_bd.apply(this,arguments);if(e&&e.type==='kitsune'&&MODE!=='open'){try{toast('She is waiting for you. Follow the light.','You found her trail',true)}catch(x){}hkSx('hkbells',.9);if(e.beacon)e.beacon.material.color.setHex(0xff9a50)}return r}}
+/* "find me": she waits where she is, she does not come to you */
+{const _bw=bossWake;bossWake=function(e,d,dt){if(!e||e.type!=='kitsune'||MODE==='open'||d>140||(d<20&&P.alive&&!CS.active&&Math.abs(P.pos.y-e.pos.y)<14))return _bw.apply(this,arguments);
+  if(e.beacon){e.beacon.position.set(e.pos.x,e.pos.y+35,e.pos.z);e.beacon.material.opacity=.2+Math.sin(e.t*3)*.07}
+  e.m.g.rotation.y=lerpAngle(e.m.g.rotation.y,Math.atan2(P.pos.x-e.pos.x,P.pos.z-e.pos.z),Math.min(1,dt*2));e.moveK=0;try{animateEnemy(e,dt,0)}catch(x){}
+  if(d<70&&Math.random()<.35){const a=e.t*2+rand(0,.5);FL.emit(headOf(e.pos,.3+rand(0,1.8)).add(V3(Math.sin(a)*1.7,0,Math.cos(a)*1.7)),{n:1,c0:0xffe8b0,c1:0xff4a18,s0:.6,s1:.05,life:.7,up:1.6,speed:.3})}return true}}
+
+/* ---------- her entrance: a comet of fox-fire, then the fight ---------- */
+function hkIntro(e){HFD.on=0;const def=e.def;e.invuln=true;faceBoss(e);P.flying=false;P.glide=true;const boss=e.pos,H=def.h,gy=groundAt(boss.x,boss.z);const g=e.m.g;let st=0,hit=0;
+  const dP=()=>V3(P.pos.x-boss.x,0,P.pos.z-boss.z).normalize(),sd=()=>{const d=dP();return V3(d.z,0,-d.x)};const idle=dt=>{e.t+=dt;animateEnemy(e,dt,0);if(Math.random()<.5){const a=e.t*2.4+rand(0,.4);FL.emit(headOf(boss,.3+rand(0,1.8)).add(V3(Math.sin(a)*1.6,0,Math.cos(a)*1.6)),{n:1,c0:0xffe8b0,c1:0xff4a18,s0:.6,s1:.05,life:.6,up:1.5,speed:.3})}};
+  const land=()=>{if(hit)return;hit=1;g.visible=true;const c=headOf(V3(boss.x,gy,boss.z),.5);flash(c,0xffa060,34);opnFlash(260,'#ffe2b8');hkBurst(c,110,3);SM.emit(c,{n:46,c0:0x4a2622,c1:0x080406,s0:2,s1:8,life:2,a:.6,speed:10,flat:true});
+    for(let i=0;i<26;i++){const a=i/26*TAU;FL.emit(V3(boss.x+Math.sin(a)*1.2,gy+.3,boss.z+Math.cos(a)*1.2),{n:3,c0:0xfff0b0,c1:0xff3010,s0:1.6,s1:.1,life:.9,dir:V3(Math.sin(a)*13,1,Math.cos(a)*13),speed:1})}
+    try{groundMark(scorchTex,V3(boss.x,gy,boss.z),0xffffff,8,14,false,.8)}catch(x){}P.shake=1.5;try{x5Punch(20,.6)}catch(x){}CK3.slow=.55;CK3.slowK=.25;hkSx('hkburst',1,{rate:.7});try{sx('impact',1,null,{rate:.7})}catch(x){}sfx.bossIn()};
+  const talk=s=>k=>{const e2=hkEyes(g);return{pos:e2.clone().addScaledVector(dP(),2.9-k*.4).addScaledVector(sd(),s).add(V3(0,-.4,0)),look:e2.add(V3(0,-.1,0))}};
+  playCutscene([
+    /* the sky lights up behind the roofs, and falls */
+    {dur:1.9,fov:56,cut:true,snap:true,cam:k=>({pos:headOf(P.pos,1.05).addScaledVector(dP(),2.3).addScaledVector(sd(),1.15),look:headOf(boss,lerp(15,1.4,Math.min(1,k*1.25)))}),onStart:()=>{g.visible=false;hkSx('hkfly',1,{rate:.6});hkSx('hkbells',.8)},
+      update:dt=>{st+=dt;const k=Math.min(1,st/1.35);if(k<1){const p=V3(boss.x-dP().x*16*(1-k)+sd().x*9*(1-k),gy+34*(1-k*k)+1,boss.z-dP().z*16*(1-k)+sd().z*9*(1-k));FL.emit(p,{n:9,c0:0xffffff,c1:0xff4a10,s0:2.4,s1:.2,life:.7,speed:1.6});SP.emit(p,{n:5,c0:0xffffff,c1:0xff7030,speed:3,life:.8,s0:.5,s1:.05})}else land()}},
+    /* she rises out of the fire */
+    {dur:3,fov:42,cut:true,cam:k=>{const e2=k*k*(3-2*k);return{pos:headOf(boss,.45+e2*2.1).addScaledVector(dP(),5.6-e2*1.2).addScaledVector(sd(),-2.2+e2*3.4),look:headOf(boss,1.2).lerp(hkEyes(g),e2)}},title:['Hakuko','The Masked Fox'],onStart:land,update:dt=>{idle(dt);if(Math.random()<.8)FL.emit(V3(boss.x+rand(-1.6,1.6),gy+.1,boss.z+rand(-1.6,1.6)),{n:2,c0:0xffe0a0,c1:0xff3a10,s0:1.1,s1:.1,life:.8,up:2.6,speed:.5})}},
+    {who:'Hakuko',text:hkTxt('hk_i1'),fov:34,cut:true,cam:talk(-.6),update:idle},
+    {who:'@',text:hkTxt('hm_i1'),fov:36,cut:true,cam:k=>{const f=V3(Math.sin(P.face),0,Math.cos(P.face));return{pos:headOf(P.pos,1.72).addScaledVector(f,2.6-k*.4).add(V3(f.z*.85,0,-f.x*.85)),look:headOf(P.pos,1.76)}},update:idle},
+    {who:'Hakuko',text:hkTxt('hk_i2'),fov:30,cut:true,cam:talk(-.8),onStart:()=>hkSx('hkfire',.7),update:idle}
+  ],()=>{g.visible=true;e.invuln=false;$('boss').classList.remove('hidden');try{x5Banner('HAKUKO','DEFEAT HER','#ffb070',1.4)}catch(x){}musicT=0})}
+{const _bi=bossIntro;bossIntro=function(e){if(e&&e.type==='kitsune'&&MODE!=='open')return hkIntro(e);return _bi.apply(this,arguments)}}
 /* ================= The Crown wearing Maëlle (mirror fight): the rules of her last stand =================
    1. She can never fall before her void surge. Whatever ends the fight (her bar at the floor, the clash, the second limit
       breaker), the first time it would end it, the void surge comes instead.
@@ -18403,60 +18230,19 @@ GS.want.lyra='chr_lyra2';GS.want.morwen='chr_morwen2';GS.want.morwen_q='chr_morw
   if(sx==='f'&&o.hair==='hairLong'){if(h===0xffcf55)return 'morwen_q';if(h===0xeadfb8||h===0xd8c89a)return 'morwen'}return null}}
 /* Morwen fades in and out like a ghost at first: her new model follows the same opacity */
 {const _mw=mwTick;mwTick=function(dt){const r=_mw.apply(this,arguments);try{const a=MW.a,T=a&&a.g.userData.gsModel;if(T&&MW._gsT!==T){MW._gsT=T;T.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){o.material=o.material.clone();MW.mats.push(o.material);(MW.gsm=MW.gsm||[]).push(o.material)}})}if(MW.gsm)for(const m of MW.gsm){const t=m.opacity<.99;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}}}catch(x){}return r}}
-/* - Maëlle holds her wand in the mesh itself now (it moves with her hand, it cannot slip out of it). Her skin tone is in the
-     texture already, so the old bronze tint is not applied any more. The spell orb sits on the tip of the real wand.
-   - Kaen carries his katana in the mesh, in his right hand; the old floating blade is hidden. */
-GS.want.maelle='chr_maelle3';GS.want.kaen_lb='chr_kaenlb3';
-/* (assets/chr_maelle_nowand.wasm is the same new Maëlle without her wand: kept, not used) */
-/* Kaen: without his sword until he gets it back (the Vesper fight, "My sword. It remembers me."), with it from then on.
-   Every Kaen built through buildIllusion (the Paris boss, and Kaen once he is geared again) is the one with the katana;
-   the ghost Kaen keeps his ghost look (no new model). */
-GS.ctx=null;Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen3':'chr_kaen_ns'},set(){},configurable:true,enumerable:true});
-{const _k=gsKeyOf;gsKeyOf=function(sx,o){if(GS.ctx==='ghost')return null;return _k.apply(this,arguments)}}
-{const _b=buildIllusion;buildIllusion=function(){const p=GS.ctx;GS.ctx='sw';try{return _b.apply(this,arguments)}finally{GS.ctx=p}};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
+/* Maëlle and Kaen are the November models again (chr_maelle, chr_kaen, chr_kaen_lb: see zz_models.js), with their wand and
+   katana held for real (zz_cast5.js). The ghost Kaen keeps his ghost look (no new model). */
+GS.ctx=null;{const _k=gsKeyOf;gsKeyOf=function(){if(GS.ctx==='ghost')return null;return _k.apply(this,arguments)}}
+{const _b=buildIllusion;buildIllusion=function(){const p=GS.ctx;GS.ctx=null;try{return _b.apply(this,arguments)}finally{GS.ctx=p}};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
 {const _g=nzGhostKaen;nzGhostKaen=function(){const p=GS.ctx;GS.ctx='ghost';try{return _g.apply(this,arguments)}finally{GS.ctx=p}}}
 {const _kb=kfBuild;kfBuild=function(){if(KFW.a)return _kb.apply(this,arguments);const p=GS.ctx;if(!XII.solid)GS.ctx='ghost';try{return _kb.apply(this,arguments)}finally{GS.ctx=p}}}
-/* both Kaen files are fetched early */
-{let pre=0;const _m=muTick;muTick=function(dt){_m(dt);if(!pre&&started){pre=1;try{const p=GS.ctx;GS.ctx='sw';gsLoad('kaen');GS.ctx=null;gsLoad('kaen');GS.ctx=p}catch(x){}}}}
-gsBronze=function(){};
-/* the tip of a weapon that is part of the mesh: the vertex skinned to the right hand that lies farthest from it */
-function gsTipFind(T){let sm=null;T.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o});if(!sm)return null;const sk=sm.skeleton;const bi=sk.bones.findIndex(b=>b.name==='RightHand');if(bi<0)return null;
-  const g=sm.geometry,Pa=g.attributes.position,J=g.attributes.skinIndex,Wt=g.attributes.skinWeight;const hb=new THREE.Matrix4().copy(sk.boneInverses[bi]).invert();const hp=new THREE.Vector3().setFromMatrixPosition(hb);
-  const ja=J.array,wa=Wt.array,wn=Wt.normalized?(wa instanceof Uint8Array?255:wa instanceof Uint16Array?65535:1):1;let best=-1,bd=0;const v=new THREE.Vector3();for(let i=0;i<Pa.count;i++){let w=0;for(let c=0;c<4;c++)if(ja[i*4+c]===bi)w+=wa[i*4+c]/wn;if(w<.6)continue;v.fromBufferAttribute(Pa,i).applyMatrix4(sm.bindMatrix);const d=v.distanceTo(hp);if(d>bd){bd=d;best=i}}
-  if(best<0)return null;v.fromBufferAttribute(Pa,best).applyMatrix4(sm.bindMatrix).applyMatrix4(sk.boneInverses[bi]);return{sm,bone:sk.bones[bi],local:v.clone(),len:bd}}
-const _gtv=new THREE.Vector3(),_gtm=new THREE.Matrix4();
-function gsTipWorld(t,out){t.sm.updateMatrixWorld(true);_gtm.copy(t.sm.matrixWorld).multiply(t.sm.bindMatrixInverse).multiply(t.bone.matrixWorld);return (out||new THREE.Vector3()).copy(t.local).applyMatrix4(_gtm)}
-{const _wr=wandRemake;wandRemake=function(){const r=_wr.apply(this,arguments);try{const e=W.g.userData.gs;if(r&&e&&e.key==='maelle'&&/chr_maelle[34]/.test(GS.want.maelle)){const w=W.orb.parent;if(!e.tip)e.tip=gsTipFind(e.T);
-      if(e.tip){if(w.userData.v2)w.userData.v2.visible=false;for(const c of w.children)if(c!==W.orb&&c.isMesh)c.visible=false}}}catch(x){}return r}}
-{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{const e=W&&W.g&&W.g.userData.gs;if(e&&e.key==='maelle'&&e.tip&&W.orb&&W.orb.parent){const w=W.orb.parent;if(w.userData.v2)w.userData.v2.visible=false;
-      const p=gsTipWorld(e.tip,_gtv);w.updateMatrixWorld(true);W.orb.position.copy(w.worldToLocal(p))}}catch(x){}return r}}
-/* the boss Kaen: his own floating blade is hidden once the model with the katana is on */
-{const _bi=buildIllusion;buildIllusion=function(){const m=_bi.apply(this,arguments);try{const K=m&&m.K;if(K){const hide=[];m.g.traverse(q=>{if(q.isMesh&&q.material===K.bladeM&&q.parent)hide.push(q.parent)});
-      const iv=setInterval(()=>{if(!m.g.parent&&!m.g.userData.gs)return;if(m.g.userData.gs&&!m.g.userData.gs.pending){clearInterval(iv);for(const h of hide){Object.defineProperty(h,'visible',{get(){return false},set(){},configurable:true})}}},500);setTimeout(()=>clearInterval(iv),60000)}}catch(x){}return m};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
-/* the Crown's Maëlle wears the same model: her old floating wand is hidden, her fire leaves the tip of the real one */
-{const _m=muTick;muTick=function(dt){_m(dt);try{for(const e of GS.list){if(e.key!=='maelle'||e.g===W.g||!e.T)continue;if(e.tip===undefined)e.tip=gsTipFind(e.T)||0;
-      if(e.tip&&!e._hid){e._hid=1;for(const q of(e.moved||[]))q.c.traverse(o=>{if(o.isMesh)Object.defineProperty(o,'visible',{get(){return false},set(){},configurable:true})})}}}catch(x){}}}
-{const _t=xmTip;xmTip=function(e){try{const s=e&&e.m&&e.m.g&&e.m.g.userData.gs;if(s&&s.tip)return gsTipWorld(s.tip)}catch(x){}return _t.apply(this,arguments)}}
 /* the target marker under the enemy you aim at: a plain soft ring instead of the rune circle */
 {let tx=null;const ring=()=>{if(tx)return tx;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,70,128,128,124);
   g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(255,255,255,.9)');g.addColorStop(.7,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(128,128,126,0,6.2832);x.fill();tx=new THREE.CanvasTexture(c);return tx};
-  const _tt=targetTick;targetTick=function(dt){const r=_tt.apply(this,arguments);try{if(tRing&&tRing.material&&tRing.material.map!==ring()){tRing.material.map=ring();tRing.material.needsUpdate=true}}catch(x){}return r}}
-/* ================= the new Maëlle, finished =================
-   - Her skin is marked in the texture again (alpha), without tinting it: the skin tone is already in the new texture.
-     Without the mark the night glow every model gets washed her face to white, and the limit breaker gilded her skin.
-   - Her limit breaker on the new model: gold hair, gold on the crimson and the trims, her glow, blue lightning at x2,
-     and the dark tattoos that spread over her skin, everywhere she can use it (the open world too), like the old model.
-   - The title screen: the wand in her hand, its tip glowing. */
-gsBronze=function(tex){if(!tex||!tex.image||tex.__skin)return;tex.__skin=1;try{const im=tex.image,W0=im.width,H0=im.height;const cv=document.createElement('canvas');cv.width=W0;cv.height=H0;const x=cv.getContext('2d');x.drawImage(im,0,0);
-  const D=x.getImageData(0,0,W0,H0),d=D.data;const S=4,w=W0/S|0,h=H0/S|0;let m=new Float32Array(w*h);
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){let acc=0;for(let v=0;v<S;v++)for(let u=0;u<S;u++){const k=((j*S+v)*W0+i*S+u)*4;const r=d[k]/255,g=d[k+1]/255,b=d[k+2]/255;
-      const mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=(mx-mn)/(mx+1e-4),lum=r*.3+g*.59+b*.11,gr=g/Math.max(r,.001),br=b/Math.max(r,.001);
-      /* skin: warm, r > g > b, not the gold of the trims (gold has far less blue) */
-      if(r>=g&&g>=b&&gr>.5&&gr<.9&&br>.38&&sat>.12&&sat<.62&&lum>.16&&lum<.86)acc++}m[j*w+i]=acc/(S*S)}
-  const blur=(a,R)=>{const o=new Float32Array(a.length);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let s=0,n=0;for(let v=-R;v<=R;v++){const y=j+v;if(y<0||y>=h)continue;for(let u=-R;u<=R;u++){const xx=i+u;if(xx<0||xx>=w)continue;s+=a[y*w+xx];n++}}o[j*w+i]=s/n}return o};
-  m=blur(m,2);for(let k=0;k<m.length;k++)m[k]=Math.min(1,Math.max(0,(m[k]-.3)/.35));m=blur(m,1);
-  let n=0;for(let y=0;y<H0;y++){const fy=Math.min(h-1,y/S|0);for(let xx=0;xx<W0;xx++){const t=m[fy*w+Math.min(w-1,xx/S|0)];if(t>.5){d[(y*W0+xx)*4+3]=250;n++}}}
-  x.putImageData(D,0,0);tex.image=cv;tex.format=THREE.RGBAFormat;tex.needsUpdate=true;GS.skinPx=n}catch(e){console.warn('skin mask',e)}};
+  const _tt=targetTick;targetTick=function(dt){const r=_tt.apply(this,arguments);try{reticle.material.visible=false;/* the old second marker, a rune circle */if(tRing&&tRing.material&&tRing.material.map!==ring()){tRing.material.map=ring();tRing.material.needsUpdate=true}}catch(x){}return r}}
+/* ================= Maëlle's limit breaker on her model =================
+   Gold hair, gold on the crimson and the trims, her glow, blue lightning at x2, and the dark tattoos that spread over her skin,
+   everywhere she can use it (the open world too). */
 /* the shader: gold everywhere the limit breaker burns (not only in the story), and her tattoos */
 {const _lk=gsLook;gsLook=function(o,key,U){const r=_lk.apply(this,arguments);if(key!=='maelle')return r;U.uTat=U.uTat||{value:0};const m=o.material,ob=m.onBeforeCompile;
   m.onBeforeCompile=function(sh,rd){ob.call(this,sh,rd);sh.uniforms.uTat=U.uTat;
@@ -18474,47 +18260,168 @@ gsHeroLook=function(dt){const e=W&&W.g&&W.g.userData.gs;if(!e||!e.U)return;const
   if(U.uBolt.value>.3&&Math.random()<dt*10){const c=headOf(P.pos,1.0),a=V3(c.x+rand(-.9,.9),c.y+rand(-.9,1.2),c.z+rand(-.9,.9));lightning(c,a,0x60b0ff)}};
 /* which file each model came from (for checks) */
 GS.fileOf=new WeakMap();{const _sw=gsSwap;gsSwap=function(g,root,key){const f=GS.want[key];const r=_sw.apply(this,arguments);try{if(g)GS.fileOf.set(g,f)}catch(x){}return r}}
-/* title screen: her wand shows, the tip glowing (the old wand group was hidden on the menu; now it is only the glow on the real tip) */
-const MWQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.1,0,0));
-{const _mp=menuPreview;menuPreview=function(dt,now){const r=_mp.apply(this,arguments);try{const e=W.g.userData.gs;if(e&&e.key==='maelle'&&e.pose&&!e.pending){e.pose.off.RightForeArm=MWQ;e._mw=1}if(e&&e.key==='maelle'&&!e.pending&&e.T&&W.orb&&W.orb.parent){if(e.tip===undefined)e.tip=gsTipFind(e.T)||0;
-      const w=W.orb.parent;if(e.tip){w.visible=true;if(w.userData.v2)w.userData.v2.visible=false;for(const c of w.children)if(c!==W.orb&&c.isMesh)c.visible=false;W.orb.visible=true;
-        const p=gsTipWorld(e.tip,_gtv);w.updateMatrixWorld(true);W.orb.position.copy(w.worldToLocal(p))}}}catch(x){}return r}}
-{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{const e=W.g.userData.gs;if(e&&e._mw&&e.pose){e._mw=0;if(e.pose.off.RightForeArm===MWQ)delete e.pose.off.RightForeArm}if(e&&e.key==='maelle'&&!e.pending&&e.T&&e.tip===undefined)e.tip=gsTipFind(e.T)||0}catch(x){}return r}}
 /* the build on the title screen, small, so you can tell which version you are playing */
 {const d=document.createElement('div');d.id='buildTag';d.textContent='build '+(window.BUILD_V||'');d.style.cssText='position:fixed;left:10px;bottom:6px;z-index:60;font:500 10px Outfit,system-ui,sans-serif;color:rgba(80,50,40,.55);letter-spacing:.06em;pointer-events:none';document.body.appendChild(d);
   setInterval(()=>{d.style.display=started?'none':''},500)}
-/* ---------- Dec 18, late: Maëlle and Kaen rebuilt from new references (more attractive, green-eyed Maëlle with darker skin,
-   handsome Kaen), 150k triangles with normal maps, and the reference face projected onto each head at 4096 so the face in the
-   game is the face that was generated ---------- */
-GS.want.maelle='chr_maelle4';
-Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen4':'chr_kaen_ns4'},set(){},configurable:true,enumerable:true});
-GS_MOUTHY.maelle=.805;GS_MOUTHY.kaen=.877;
-/* ---------- Dec 19: Kaen again - a man of about thirty, square masculine jaw (the jaw widened in the mesh to match), tanned skin,
-   rebuilt from a new reference with the face projected on; with and without his sword ---------- */
-Object.defineProperty(GS.want,'kaen',{get(){return GS.ctx==='sw'?'chr_kaen5':'chr_kaen_ns5'},set(){},configurable:true,enumerable:true});
-{const MY={chr_kaen5:.8695,chr_kaen_ns5:.8843,chr_maelle4:.805};const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){try{const f=GS.fileOf.get(g);if(f&&MY[f]!=null)GS_MOUTHY[key]=MY[f]}catch(x){}return _pl.apply(this,arguments)}}
-/* ================= talking mouths on the new faces =================
-   The new models have real painted lips, so nothing is painted over them any more and the face shape is left exactly as it was
-   made (the old models had their jaw slimmed and mouth corners pinched: on Kaen that made the triangle face).
+/* ================= talking mouths =================
+   The face shape is left exactly as it was made (no more slimmed jaw: on Kaen that made the triangle face). Maëlle keeps her painted
+   lips. Kaen's painted mouth was a wide, jagged line: it is filled with the skin around it and drawn again, clean, with real lips.
    When they speak (driven by the loudness of the voice): the lower lip and chin drop, the upper lip lifts a hair, and the gap
    between the lips opens dark, with a hint of upper teeth, wider in the middle than at the corners. */
+/* skin colours above and below the mouth, smoothed: used to fill the painted line without leaving a patch */
+function mouthPal(c,w,h,oy){const N=16,cols=[];for(const v of[-1,1]){const row=[];for(let i=0;i<N;i++){const a=[0,0,0];let k=0;for(let j=-2;j<=2;j++){const q=c.rgbAt(((i+.5+j*.6)/N*2-1)*w,oy+v*h*(.86+.05*Math.abs(j)));if(q&&q[0]>.35){a[0]+=q[0];a[1]+=q[1];a[2]+=q[2];k++}}row.push(k?a.map(x=>x/k):null)}
+    for(let i=0;i<N;i++)if(!row[i])row[i]=row.slice(0,i).reverse().find(x=>x)||row.slice(i).find(x=>x)||[c.skinC.r,c.skinC.g,c.skinC.b];const z=row.map(x=>x.slice());for(let i=1;i<N-1;i++)row[i]=[0,1,2].map(q=>(z[i-1][q]+z[i][q]*2+z[i+1][q])/4);cols.push(row)}
+  const L=x=>x<.04045?x/12.92:Math.pow((x+.055)/1.055,2.4),d=new Float32Array(N*2*4);for(let r=0;r<2;r++)for(let i=0;i<N;i++){const o=(r*N+i)*4;for(let q=0;q<3;q++)d[o+q]=L(cols[r][i][q]);d[o+3]=1}
+  const t=new THREE.DataTexture(d,N,2,THREE.RGBAFormat,THREE.FloatType);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;return t}
+/* half width and height of the area to fill, half width of the new mouth, height offset */
+const MOUTH_CLEAN={kaen:[.047,.0118,.0215,.0034]},MOUTH_NOPAL=new THREE.DataTexture(new Uint8Array(4),1,1,THREE.RGBAFormat);
 gsMouthInject=function(m,U){const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
-  m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);for(const k of['uMouth','uMC','uMOn','uMW','uMJaw'])sh.uniforms[k]=U[k];
+  m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);for(const k of['uMouth','uMC','uMOn','uMW','uMJaw','uMPal','uMCl'])sh.uniforms[k]=U[k];
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uMouth,uMW,uMOn,uMJaw;uniform vec3 uMC;varying vec3 vMp;').replace('#include <begin_vertex>',`#include <begin_vertex>
 vMp=transformed;
 {vec3 d=transformed-uMC;float front=smoothstep(-.032,-.012,d.z);float jx=1.-smoothstep(uMW*1.05,uMW*2.6,abs(d.x));
  float below=smoothstep(-.0004,-.0048,d.y)*(1.-smoothstep(.04,.075,-d.y));float above=smoothstep(.0004,.0026,d.y)*(1.-smoothstep(.006,.012,d.y));
  float o=uMouth*uMJaw;transformed.y-=o*.0068*jx*below*front;transformed.z-=o*.0015*jx*below*front;transformed.y+=o*.0011*jx*above*front;}`);
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uMouth,uMW,uMOn;uniform vec3 uMC;varying vec3 vMp;').replace('#include <map_fragment>',`#include <map_fragment>
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uMouth,uMW,uMOn;uniform vec4 uMCl;uniform sampler2D uMPal;uniform vec3 uMC;varying vec3 vMp;').replace('#include <map_fragment>',`#include <map_fragment>
+if(uMCl.x>0.){vec3 d=vMp-uMC;float front=smoothstep(-.026,-.014,d.z);float q=length(vec2(d.x/uMCl.x,(d.y-uMCl.w)/uMCl.y));float er=(1.-smoothstep(.72,1.,q))*front;
+ vec3 pal=texture2D(uMPal,vec2(d.x/uMCl.x*.5+.5,clamp((d.y-uMCl.w)/uMCl.y*.5+.5,.25,.75))).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,pal,er);
+ float t=clamp(d.x/uMCl.z,-1.2,1.2);float cf=1.-smoothstep(.55,1.05,abs(t));float yl=-.0006*t*t+.0004;float th=.00055*(1.-.55*t*t);
+ float ln=(1.-smoothstep(th*.5,th*1.5,abs(d.y-yl)))*cf*front;float up=(1.-smoothstep(0.,.0036,abs(d.y-yl-.0026)))*(1.-smoothstep(.5,.95,abs(t)))*front;float lo=(1.-smoothstep(0.,.0046,abs(d.y-yl+.0040)))*(1.-smoothstep(.35,.85,abs(t)))*front;
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.84,.62,.58),up*.55);diffuseColor.rgb*=mix(vec3(1.),vec3(.93,.70,.66),lo*.5);
+ diffuseColor.rgb*=1.-.22*(1.-smoothstep(0.,.0028,abs(d.y-yl+.0098)))*(1.-smoothstep(.2,.6,abs(t)))*front;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.045,.04),ln*.88);}
 if(uMOn>.5&&uMouth>.02){vec3 d=vMp-uMC;float front=smoothstep(-.026,-.014,d.z);float t=clamp(d.x/uMW,-1.2,1.2);float cf=1.-smoothstep(.72,1.02,abs(d.x/uMW));
  float w=(.0004+.0021*uMouth)*(1.-t*t*.75);float yc=-.0021;float dy=d.y-yc;
  float inside=(1.-smoothstep(w*.55,w,abs(dy)))*cf*front;float iy=clamp((w-dy)/(2.*w),0.,1.);
  vec3 inC=mix(vec3(.2,.05,.06),vec3(.07,.015,.02),smoothstep(.25,.75,iy));
  inC=mix(inC,vec3(.88,.85,.8),(1.-smoothstep(.1,.32,iy))*(1.-smoothstep(.35,.75,abs(t)))*smoothstep(.3,.65,uMouth)*.8);
  diffuseColor.rgb=mix(diffuseColor.rgb,inC,inside*smoothstep(.02,.15,uMouth));}`)};
-  m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|mouth4'};m.needsUpdate=true};
-{const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){const r=_pl.apply(this,arguments);try{if(U.uMNar)U.uMNar.value=0;if(U.uMSlim)U.uMSlim.value=0;if(U.uNar)U.uNar.value=0;
-    const c=T.userData.mcal;if(c){U.uMOn.value=1;U.uMW.value=Math.max(.009,Math.min(.024,c.half*1.05))}}catch(x){}return r}}
+  m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|mouth5'};m.needsUpdate=true};
+{const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){U.uMPal={value:MOUTH_NOPAL};U.uMCl={value:new THREE.Vector4()};const r=_pl.apply(this,arguments);try{if(U.uMNar)U.uMNar.value=0;if(U.uMSlim)U.uMSlim.value=0;if(U.uNar)U.uNar.value=0;
+    const c=T.userData.mcal;if(c){U.uMOn.value=1;U.uMW.value=Math.max(.009,Math.min(.024,c.half*1.05));const K=MOUTH_CLEAN[key];if(K&&c.rgbAt){U.uMPal.value=mouthPal(c,K[0],K[1],K[3]);U.uMCl.value.set(...K);U.uMW.value=K[2]*.86}if(key==='kaen_lb'){U.uMC.value.y+=.0106;U.uMW.value=.019}/* his real lip line sits above the shadow the scan picked */delete c.rgbAt}}catch(x){}return r}}
+/* ================= hands, wand, katana, light: the November Maëlle and Kaen, finished =================
+   1. Their hands really hold: fingers bent round the grip in the mesh.
+   2. Maëlle's wand: ebony, a twisted grip inlaid with gold, a fine tapering shaft. Nothing stuck on its tip: only a small light
+      that wakes up when she casts.
+   3. Kaen's katana: a real curved blade (ridge, temper line, angled point), gold guard, wrapped handle.
+   4. A soft rim of moonlight and sharper textures on the whole cast. */
+/* ---------- hands that hold: the generated models come with open hands. Once, when a model is loaded, the fingers of its right
+   hand are bent around the grip in the mesh itself (bind pose), so they follow every animation. Returns where the grip sits
+   and which way it points, in the frame of the hand bone. ---------- */
+const GRIPK={maelle:{k1:.46,R:.0165,pin:4.7,idx:2.3,tilt:.74,thA:.62,thB:.25,r0:0,cn:1.2},kaen:{k1:.5,R:.0285,pin:4.1,idx:3.9,tilt:.12,thA:.72,thB:.45,r0:0},kaen_lb:{k1:.52,R:.0265,pin:4.5,idx:4.3,tilt:.12,thA:.8,thB:.4,r0:0}};
+function gsGrip(sm,key){const K=GRIPK[key];if(!K||!sm)return null;const g=sm.geometry;const sk=sm.skeleton,bi=sk.bones.findIndex(b=>b.name==='RightHand');if(bi<0)return null;
+  for(const q of['position','normal']){const a=g.attributes[q],f=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){f[i*3]=a.getX(i);f[i*3+1]=a.getY(i);f[i*3+2]=a.getZ(i)}g.setAttribute(q,new THREE.BufferAttribute(f,3))}
+  const Pa=g.attributes.position,Na=g.attributes.normal,J=g.attributes.skinIndex,Wt=g.attributes.skinWeight,n=Pa.count;const wn=Wt.normalized?((Wt.array instanceof Uint8Array)?255:65535):1,GC=['getX','getY','getZ','getW'];/* (the files interleave their attributes: read through the accessors) */
+  /* the bone's bind matrix, in the frame of the geometry */
+  const B=new THREE.Matrix4().copy(sk.boneInverses[bi]).invert().premultiply(new THREE.Matrix4().copy(sm.bindMatrix).invert()),H=new THREE.Vector3().setFromMatrixPosition(B),v=new THREE.Vector3();
+  const w=new Float32Array(n);let idx=[],dm=0;for(let i=0;i<n;i++){let a=0;for(let c=0;c<4;c++)if(J[GC[c]](i)===bi)a+=Wt[GC[c]](i)/wn;w[i]=a;if(a>.5){idx.push(i);v.fromBufferAttribute(Pa,i);dm=Math.max(dm,v.distanceTo(H))}}
+  if(idx.length<60)return null;const u=new THREE.Vector3();for(const i of idx){v.fromBufferAttribute(Pa,i).sub(H);if(v.length()>dm*.9)u.add(v)}u.normalize();
+  const r=new THREE.Vector3(0,0,1);r.addScaledVector(u,-r.dot(u)).normalize();const nn=new THREE.Vector3().crossVectors(u,r);if(nn.x*Math.sign(-H.x||1)<0)nn.negate();
+  const S=new Float32Array(n*3);let sm1=0;for(const i of idx){v.fromBufferAttribute(Pa,i).sub(H);S[i*3]=v.dot(u);S[i*3+1]=v.dot(r);S[i*3+2]=v.dot(nn);sm1=Math.max(sm1,S[i*3])}
+  /* the thumb: the piece that comes apart on the index side once you cut above the knuckles */
+  const id=new Int32Array(n).fill(-1),mp=new Map();let nid=0;for(const i of idx){const k=Math.round(Pa.getX(i)*1e4)+'_'+Math.round(Pa.getY(i)*1e4)+'_'+Math.round(Pa.getZ(i)*1e4);let q=mp.get(k);if(q===undefined){q=nid++;mp.set(k,q)}id[i]=q}
+  const I=g.index?g.index.array:null,tc=I?I.length:n;let thumb=null,tk=0;for(let f=.42;f<.72&&!thumb;f+=.03){const k=f*sm1,par=new Int32Array(nid);for(let i=0;i<nid;i++)par[i]=i;const fd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+    for(let t=0;t<tc;t+=3){const a=I?I[t]:t,b=I?I[t+1]:t+1,c=I?I[t+2]:t+2;if(w[a]>.5&&w[b]>.5&&w[c]>.5&&S[a*3]>k&&S[b*3]>k&&S[c*3]>k){par[fd(id[a])]=fd(id[b]);par[fd(id[b])]=fd(id[c])}}
+    const ro=new Map();for(const i of idx)if(S[i*3]>k){const q=fd(id[i]);let o=ro.get(q);if(!o)ro.set(q,o={n:0,r:0,nn:0,l:[]});o.n++;o.r+=S[i*3+1];o.nn+=S[i*3+2];o.l.push(i)}
+    let best=null;for(const o of ro.values())if(o.n>14&&o.r/o.n>sm1*.17&&(!best||o.r/o.n>best.r/best.n))best=o;if(best&&ro.size>1){thumb=best;tk=k}}
+  const isT=new Uint8Array(n);if(thumb)for(const i of thumb.l)isT[i]=1;
+  const k1=K.k1*sm1;/* centre line of the fingers (their natural bend), as a parabola past the knuckles */
+  let rmin=1e9,rmax=-1e9;{const a=[];for(const i of idx)if(!isT[i]&&S[i*3]>k1*1.12)a.push(S[i*3+1]);a.sort((p,q)=>p-q);rmin=a[(a.length*.06)|0];rmax=a[(a.length*.94)|0]}
+  const NB=10,cs=new Float32Array(NB),cn=new Float32Array(NB);for(const i of idx)if(!isT[i]&&S[i*3]>k1*.86&&S[i*3+1]<rmax*1.25){const b=Math.min(NB-1,Math.max(0,((S[i*3]-k1)/(sm1-k1)*NB)|0));cs[b]+=S[i*3+2];cn[b]++}
+  let last=0;for(let b=0;b<NB;b++){if(cn[b])last=cs[b]/cn[b];cs[b]=last}const cl=s=>{const x=Math.max(0,Math.min(NB-1.001,(s-k1)/(sm1-k1)*NB-.5)),b=x|0;return cs[b]+(cs[Math.min(NB-1,b+1)]-cs[b])*(x-b)};
+  const c0=cs[0],Lf=sm1-k1;const N0=new THREE.Vector3();
+  const put=(i,s,rr,h)=>{Pa.setXYZ(i,H.x+u.x*s+r.x*rr+nn.x*h,H.y+u.y*s+r.y*rr+nn.y*h,H.z+u.z*s+r.z*rr+nn.z*h)};
+  const rotN=(i,fn)=>{N0.fromBufferAttribute(Na,i);const a=[N0.dot(u),N0.dot(r),N0.dot(nn)];const b=fn(a);Na.setXYZ(i,u.x*b[0]+r.x*b[1]+nn.x*b[2],u.y*b[0]+r.y*b[1]+nn.y*b[2],u.z*b[0]+r.z*b[1]+nn.z*b[2])};
+  for(const i of idx){const s=S[i*3],rr=S[i*3+1],h0=S[i*3+2];
+    if(isT[i]){/* the thumb closes over the grip: swings across the palm, then towards the fingers */
+      const e=Math.min(1,(s-tk)/(sm1*.18)+.25),a=K.thA*e,b=K.thB*e;const br=sm1*.19,bn=c0+sm1*.05;let R1=rr-br,N1=h0-bn;const c=Math.cos(a),si=Math.sin(a);const R2=R1*c-N1*si,N2=R1*si+N1*c;const cb=Math.cos(b),sb=Math.sin(b);const ds=s-tk;
+      put(i,tk+ds*cb,br+R2-ds*sb,bn+N2);rotN(i,q=>[q[0],q[1]*c-q[2]*si,q[1]*si+q[2]*c]);continue}
+    if(s<=k1||rr>rmax*1.35&&s<k1*1.25)continue;const f=Math.max(0,Math.min(1,(rr-rmin)/(rmax-rmin)));const ff=f*f*(3-2*f);const tot=K.pin+(K.idx-K.pin)*ff;
+    const R=Math.max(K.R,Lf/tot),ph=Math.min(tot,(s-k1)/R),over=Math.max(0,(s-k1)-ph*R),h=h0-cl(s);const c=Math.cos(ph),si=Math.sin(ph);
+    put(i,k1+R*si-h*si+over*c,rr*(1-.06*Math.min(1,ph)),c0+R*(1-c)+h*c+over*si);rotN(i,q=>[q[0]*c-q[2]*si,q[1],q[0]*si+q[2]*c])}
+  Pa.needsUpdate=true;Na.needsUpdate=true;
+  const Ci=new THREE.Matrix4().copy(B).invert();const C=H.clone().addScaledVector(u,k1+(K.cs||0)).addScaledVector(nn,c0+K.R*(K.cn==null?1:K.cn)).addScaledVector(r,K.r0);const D=r.clone().multiplyScalar(Math.cos(K.tilt)).addScaledVector(u,Math.sin(K.tilt)).normalize();
+  const X=C.clone().add(D),Y=C.clone().add(u);C.applyMatrix4(Ci);X.applyMatrix4(Ci);Y.applyMatrix4(Ci);
+  return{bone:sk.bones[bi],c:C,d:X.sub(C).normalize(),u:Y.sub(C).normalize()}}
+
+{const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){try{let has=key==='maelle';if(key==='kaen'||key==='kaen_lb')g.traverse(o=>{if(o.userData.katana)has=true});
+    if(has){let sm=null;T.traverse(o=>{if(!sm&&o.isSkinnedMesh)sm=o});T.userData.grip=gsGrip(sm,key)}}catch(x){console.warn('grip',x)}return _pl.apply(this,arguments)}}
+/* where the grip is right now, in the world: point, direction of the wand or blade, direction of the fingers */
+const GRW={c:new THREE.Vector3(),d:new THREE.Vector3(),u:new THREE.Vector3()};
+function gripWorld(e){const G=e&&e.T&&e.T.userData.grip;if(!G)return null;const m=G.bone.matrixWorld;GRW.c.copy(G.c).applyMatrix4(m);GRW.d.copy(G.d).transformDirection(m);GRW.u.copy(G.u).transformDirection(m);return GRW}
+
+/* ---------- the wand ---------- */
+let WAND_TX=null;function wandTex(){if(WAND_TX)return WAND_TX;const c=document.createElement('canvas');c.width=64;c.height=512;const x=c.getContext('2d');x.fillStyle='#8a8480';x.fillRect(0,0,64,512);
+  for(let i=0;i<260;i++){const a=Math.random();x.strokeStyle=`rgba(${a<.5?'30,20,16':'190,170,150'},${.05+Math.random()*.16})`;x.lineWidth=.5+Math.random()*1.4;const y0=Math.random()*512,xx=Math.random()*64;x.beginPath();x.moveTo(xx,y0);x.bezierCurveTo(xx+rand(-4,4),y0+40,xx+rand(-4,4),y0+90,xx+rand(-6,6),y0+rand(90,190));x.stroke()}
+  WAND_TX=new THREE.CanvasTexture(c);WAND_TX.wrapS=WAND_TX.wrapT=THREE.RepeatWrapping;WAND_TX.encoding=THREE.sRGBEncoding;return WAND_TX}
+wandBuild=function(len){const g=new THREE.Group(),q=len/.42;const NS=20,NT=96,pos=[],uv=[],ix=[];
+  const R=t=>{const y=t*.42;if(y<.012)return .0082*Math.sqrt(Math.max(.02,y/.012));if(y<.115)return .0088+.0011*Math.sin((y-.012)/.103*Math.PI);if(y<.135)return lerp(.0088,.0070,(y-.115)/.02);const k=(y-.135)/.285;return lerp(.0070,.0019,Math.pow(k,.82))*(1+.05*Math.sin(k*19)*(1-k))};
+  const bend=t=>.0042*Math.sin(t*Math.PI*1.15)*t;/* a wand cut from a branch: never quite straight */
+  for(let i=0;i<=NT;i++){const t=i/NT,y=t*.42,grip=y>.014&&y<.117?Math.min(1,Math.min(y-.014,.117-y)/.008):0;for(let j=0;j<=NS;j++){const a=j/NS*TAU;const r=R(t)*(1+grip*.15*Math.cos(3*(a-y*62)));pos.push((Math.cos(a)*r+bend(t))*q,y*q,Math.sin(a)*r*q);uv.push(j/NS*2,t*2)}}
+  for(let i=0;i<NT;i++)for(let j=0;j<NS;j++){const a=i*(NS+1)+j,b=a+NS+1;ix.push(a,b,a+1,b,b+1,a+1)}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();
+  const wood=std({color:0x7a4a34,map:wandTex(),roughness:.36,metalness:.05,emissive:0x140904}),gold=std({color:0xe6b95e,metalness:.9,roughness:.24,emissive:0x35210a});g.add(new THREE.Mesh(geo,wood));
+  for(const[y,r,w]of[[.0135,.0093,.0014],[.1175,.0092,.0016],[.1235,.0086,.0009],[.134,.0074,.001]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r*q,w*q,8,26),gold);t.rotation.x=Math.PI/2;t.position.set(bend(y/.42)*q,y*q,0);g.add(t)}
+  /* gold thread laid in the three grooves of the twist */
+  for(let n=0;n<3;n++){const pts=[];for(let i=0;i<=46;i++){const y=.016+i/46*.099,a=y*62+(n+.5)*TAU/3,r=R(y/.42)*.9;pts.push(new THREE.Vector3((Math.cos(a)*r+bend(y/.42))*q,y*q,Math.sin(a)*r*q))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),70,.00075*q,5,false),gold))}
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.0086*q,18,12),gold);cap.scale.y=.62;cap.position.y=.001*q;g.add(cap);
+  const tipY=.42*q,tx=bend(1)*q;const em=new THREE.Mesh(new THREE.SphereGeometry(.0019*q,10,8),new THREE.MeshStandardMaterial({color:0xffe9c4,emissive:0xffc46a,emissiveIntensity:1.2,roughness:.3}));em.position.set(tx,tipY,0);g.add(em);
+  const gl=glowSprite(0xffd9a0,.16*q,0);gl.position.set(tx,tipY,0);g.add(gl);g.userData={tipY,crystal:em,tipGlow:gl,gripY:.066*q,wand3:1};return g};
+function wandSeat(e,nw,orb){const G=gripWorld(e);if(!G||!nw||!nw.parent)return false;const w=nw.parent;w.updateMatrixWorld(true);
+  WGRIP.q.setFromUnitVectors(WGRIP.Y,G.d);w.getWorldQuaternion(WGRIP.q2);nw.quaternion.copy(WGRIP.q2.invert().multiply(WGRIP.q));const ws=(w.getWorldScale(new THREE.Vector3()).x||1)*nw.scale.y;
+  const b=G.c.clone().addScaledVector(G.d,-(nw.userData.gripY||nw.userData.tipY*.16)*ws);nw.position.copy(w.worldToLocal(b));
+  if(orb){nw.updateMatrixWorld(true);const t=new THREE.Vector3(0,nw.userData.tipY,0);nw.localToWorld(t);orb.position.copy(w.worldToLocal(t))}return true}
+{const _wg=wandGrip;wandGrip=function(e,nw,orb){if(e&&!e.pending&&wandSeat(e,nw,orb))return;return _wg.apply(this,arguments)}}
+/* the mirror Maëlle and the cutscene Maëlles hold theirs the same way; the tip lights up only when she casts */
+{let k=0;const _mt=muTick;muTick=function(dt){_mt(dt);try{for(const e of GS.list){if(e.key!=='maelle'||e.g===W.g||!e.g.parent||!e.g.userData.wandV2)continue;if(e._nw===undefined||!e._nw&&Math.random()<.02){e._nw=null;e.T.traverse(o=>{if(o.userData&&o.userData.wand3)e._nw=o})}
+      if(e._nw){let orb=null;for(const c of e._nw.parent.children)if(c.isMesh&&c!==e._nw&&c.material&&c.material.isMeshBasicMaterial)orb=c;wandSeat(e,e._nw,orb)}}
+    const w=W&&W.orb&&W.orb.parent,nw=w&&w.userData.v2;if(nw&&nw.userData.tipGlow){const on=P.castAnim>0||(typeof CHG!=='undefined'&&CHG)||P.lbT>0?1:0;k+=((on?1:0)-k)*Math.min(1,dt*(on?16:4));nw.userData.tipGlow.material.opacity=k*.85;nw.userData.crystal.material.emissiveIntensity=.5+k*3.5;if(nw.userData.wand3)W.orb.visible=false}}catch(x){}}}
+
+/* ---------- the katana ---------- */
+let KAT_TX=null;function katTex(){if(KAT_TX)return KAT_TX;const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.fillStyle='#e8dcc0';x.fillRect(0,0,128,256);
+  for(let y=-32;y<288;y+=32)for(const s of[0,64]){x.fillStyle='#1c1626';x.beginPath();x.moveTo(s,y);x.lineTo(s+32,y+16);x.lineTo(s+64,y);x.lineTo(s+64,y+11);x.lineTo(s+32,y+27);x.lineTo(s,y+11);x.closePath();x.fill();x.beginPath();x.moveTo(s,y+32);x.lineTo(s+32,y+16);x.lineTo(s+64,y+32);x.lineTo(s+64,y+21);x.lineTo(s+32,y+5);x.lineTo(s,y+21);x.closePath();x.fill()}
+  x.strokeStyle='rgba(120,90,170,.35)';x.lineWidth=1;for(let i=0;i<300;i++){const a=Math.random()*128,b=Math.random()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+4,b+2);x.stroke()}KAT_TX=new THREE.CanvasTexture(c);KAT_TX.encoding=THREE.sRGBEncoding;KAT_TX.wrapS=KAT_TX.wrapT=THREE.RepeatWrapping;return KAT_TX}
+/* blade along -x from x=0, cutting edge towards -y, tip curving to +y; vertex colours carry the bright temper line of the edge */
+function katBlade(L){const N=64,pos=[],col=[];const W0=.030,W1=.022,T0=.0068;for(let i=0;i<=N;i++){const t=i/N,cv=.062*t*t*L,w=lerp(W0,W1,t),k=Math.max(0,(t-.93)/.07),sp=w*.5,ed=-w*.5+w*Math.pow(k,1.6),rg=w*.12+(sp-w*.12)*Math.pow(k,2),th=T0*(1-.35*t)*(1-Math.pow(k,3));
+    const x=-t*L;for(const[y,z,b]of[[ed,0,1.5],[lerp(ed,rg,.42),th*.36,1.22],[rg,th*.5,.8],[sp,th*.36,.72],[sp,-th*.36,.72],[rg,-th*.5,.8],[lerp(ed,rg,.42),-th*.36,1.22]]){pos.push(x,y+cv,z);const h=b>1.1&&b<1.3?b+.12*Math.sin(t*70)+.07*Math.sin(t*173):b;col.push(h,h,h)}}
+    const V=i=>new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]);const p=[],c=[],n=[];/* smooth along the blade, crisp across the ridge */
+  for(let j=0;j<7;j++){const fn=[];for(let i=0;i<N;i++){const a=i*7+j,b=i*7+(j+1)%7;fn.push(V(b).sub(V(a)).cross(V(a+7).sub(V(a))).negate().normalize())}const rn=i=>{const v=new THREE.Vector3();for(let q=i-2;q<=i+1;q++)if(fn[q]&&(i<N*.9||q===i-1||q===i))v.add(fn[q]);return v.lengthSq()>0?v.normalize():fn[Math.min(i,N-1)]};
+    for(let i=0;i<N;i++){const a=i*7+j,b=i*7+(j+1)%7,r0=rn(i),r1=rn(i+1);for(const[v,r]of[[a,r0],[a+7,r1],[b,r0],[b,r0],[a+7,r1],[b+7,r1]]){p.push(pos[v*3],pos[v*3+1],pos[v*3+2]);c.push(col[v*3],col[v*3+1],col[v*3+2]);n.push(r.x,r.y,r.z)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return g}
+/* the light on the cutting edge: a thin ribbon that fades into the blade and into the air */
+function katGlow(L){const N=64,p=[],c=[],ix=[];for(let i=0;i<=N;i++){const t=i/N,k=Math.max(0,(t-.93)/.07),w=lerp(.030,.022,t),y=-w*.5+w*Math.pow(k,1.6)+.062*t*t*L,f=Math.min(1,t*14);[[-.009,0],[0,1],[.007,0]].forEach(([o,v])=>{p.push(-t*L,y+o,0);c.push(v*f,v*f,v*f)});}
+  for(let i=0;i<N;i++)for(const j of[0,1]){const a=i*3+j;ix.push(a,a+3,a+1,a+1,a+3,a+4)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);return g}
+function katFinish(m){const K=m&&m.K;if(!K||K.kat3)return;let bl=null;m.g.traverse(o=>{if(!bl&&o.isMesh&&o.material===K.bladeM)bl=o});if(!bl||!bl.parent)return;const kat=bl.parent;K.kat3=kat;kat.userData.katana=1;
+  const L=.98,geo=katBlade(L);const keepC=o=>{o.userData.gsKeep=true;o.traverse(z=>z.userData.gsKeep=true);kat.add(o);return o};
+  for(const c of kat.children.slice()){if(!c.isMesh)continue;if(c===bl){c.geometry=geo;c.position.set(-.128,0,0);c.renderOrder=2}/* drawn last, without depth: the soft glows no longer cut the blade into bands */else if(c.material===K.edge.material){c.geometry=katGlow(L);c.position.set(-.128,0,0);c.scale.set(1,1,1);c.material.vertexColors=true;c.material.side=THREE.DoubleSide;c.material.needsUpdate=true}else kat.remove(c)}
+  K.bladeM.vertexColors=true;K.bladeM.color.setHex(0xcfd0e2);K.bladeM.roughness=.16;K.bladeM.metalness=.92;K.bladeM.side=THREE.FrontSide;K.bladeM.depthWrite=false;K.bladeM.needsUpdate=true;K.edge.material.opacity=.3;
+  const gold=std({color:0xd9ab52,metalness:.92,roughness:.26,emissive:0x2a1a04}),blk=std({color:0x17131e,metalness:.75,roughness:.35}),wrap=std({map:katTex(),roughness:.82,metalness:0});wrap.map.repeat.set(2,3.2);
+  /* handle: an oval, wrapped; guard: a lobed iron plate rimmed with gold; collar and end cap in gold */
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(.0142,.0155,.236,22,1),wrap);h.rotation.z=Math.PI/2;h.scale.z=.82;keepC(h);
+  const shp=new THREE.Shape();for(let i=0;i<=64;i++){const a=i/64*TAU,r=.040*(1+.055*Math.cos(4*a));i?shp.lineTo(Math.cos(a)*r,Math.sin(a)*r*.92):shp.moveTo(r,0)}const gd=new THREE.Mesh(new THREE.ExtrudeGeometry(shp,{depth:.005,bevelEnabled:true,bevelSize:.0016,bevelThickness:.0014,bevelSegments:2}),blk);gd.rotation.y=Math.PI/2;gd.position.x=-.1225;keepC(gd);
+  const pts=[];for(let i=0;i<64;i++){const a=i/64*TAU,r=.0415*(1+.055*Math.cos(4*a));pts.push(new THREE.Vector3(0,Math.sin(a)*r*.92,Math.cos(a)*r))}const rim=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),96,.0024,7,true),gold);rim.position.x=-.12;keepC(rim);
+  const hab=new THREE.Mesh(new THREE.BoxGeometry(.024,.034,.0105),gold);hab.position.x=-.134;keepC(hab);for(const[x,r]of[[-.114,.0162],[.118,.0168]]){const f=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.012,22),gold);f.rotation.z=Math.PI/2;f.scale.z=.84;f.position.x=x;keepC(f)}
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.0165,18,12),gold);cap.scale.set(.5,1,.84);cap.position.x=.123;keepC(cap);
+  K.glows.forEach((g,i)=>g.position.set(-.3-i*.2,.05*Math.pow((.17+i*.2)/L,2)*L,0))}
+{const _bi=buildIllusion;buildIllusion=function(){const m=_bi.apply(this,arguments);try{katFinish(m)}catch(x){console.warn('katana',x)}return m};if(ETYPES.illusion)ETYPES.illusion.build=buildIllusion}
+/* the katana sits in his fist: handle through the fingers, edge away from the knuckles */
+const KTQ={X:new THREE.Vector3(),Y:new THREE.Vector3(),Z:new THREE.Vector3(),m:new THREE.Matrix4(),q:new THREE.Quaternion(),q2:new THREE.Quaternion()};
+function katSeat(e){if(e._kat===undefined){e._kat=null;e.T.traverse(o=>{if(o.userData&&o.userData.katana)e._kat=o})}const k=e._kat;if(!k||!k.parent)return;const G=gripWorld(e);if(!G)return;
+  KTQ.X.copy(G.d).negate();KTQ.Y.copy(G.u).negate();KTQ.Y.addScaledVector(KTQ.X,-KTQ.Y.dot(KTQ.X)).normalize();KTQ.Z.crossVectors(KTQ.X,KTQ.Y);KTQ.m.makeBasis(KTQ.X,KTQ.Y,KTQ.Z);KTQ.q.setFromRotationMatrix(KTQ.m);
+  k.parent.updateMatrixWorld(true);k.parent.getWorldQuaternion(KTQ.q2);k.quaternion.copy(KTQ.q2.invert().multiply(KTQ.q));k.position.copy(k.parent.worldToLocal(G.c.clone()))}
+{const _mt=muTick;muTick=function(dt){_mt(dt);for(const e of GS.list)if((e.key==='kaen'||e.key==='kaen_lb')&&e.T&&e.g.parent)try{katSeat(e)}catch(x){}}}
+
+/* ---------- light on the cast: a thin rim of moonlight from above and behind, textures kept sharp at an angle ---------- */
+function gsRim(m,k){const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
+{float fr=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.);float up=.35+.65*clamp(normalize(normal).y*.6+.5,0.,1.);gl_FragColor.rgb+=vec3(.62,.7,1.)*pow(fr,3.6)*up*${(k||.3).toFixed(3)}*(.35+diffuseColor.rgb*.9);}`)};
+  m.customProgramCacheKey=function(){return(pk?pk.call(this):'')+'|rim'+k};m.needsUpdate=true}
+{const _pl=gsPostLoad;gsPostLoad=function(g,T,key,U){const r=_pl.apply(this,arguments);try{const an=renderer.capabilities.getMaxAnisotropy();T.traverse(o=>{if(!o.isMesh||!o.material)return;const m=o.material;if(m.map){m.map.anisotropy=Math.min(16,an);m.map.needsUpdate=true}if(m.isMeshStandardMaterial)gsRim(m,.3)})}catch(x){console.warn('rim',x)}return r}}
+
+/* ---------- title screen: she holds her wand up in front of her ---------- */
+const MWQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.1,0,0));
+{const _mp=menuPreview;menuPreview=function(dt,now){const r=_mp.apply(this,arguments);try{const e=W.g.userData.gs;if(e&&e.key==='maelle'&&e.pose&&!e.pending){e.pose.off.RightForeArm=MWQ;e._mw=1;const w=W.orb&&W.orb.parent;if(w){w.visible=true;const nw=w.userData.v2;if(nw){wandGrip(e,nw,W.orb);if(nw.userData.wand3){W.orb.visible=false;nw.userData.tipGlow.material.opacity=.55+.2*Math.sin(now*.0022);nw.userData.crystal.material.emissiveIntensity=2.6}}}}}catch(x){}return r}}
+{const _mt=muTick;muTick=function(dt){const r=_mt.apply(this,arguments);try{const e=W.g.userData.gs;if(e&&e._mw&&e.pose&&started){e._mw=0;if(e.pose.off.RightForeArm===MWQ)delete e.pose.off.RightForeArm}}catch(x){}return r}}
 /* ================= loading that waits for the game to really be ready =================
    1. It knows what is still downloading: every texture / model / file going through three.js loaders or fetch is counted.
    2. It only lifts when the picture is smooth: behind the screen the game keeps drawing (frozen in time, so shaders compile

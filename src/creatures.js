@@ -114,7 +114,7 @@ function buildKitsune2(){const a=makeCHActor('f',{skin:0xfff4f0,skinLift:[1.45,1
   const para=new THREE.Group();const shaft=new THREE.Mesh(G.cyl,std({color:0x2a1010,roughness:.4}));shaft.scale.set(.012,.95,.012);shaft.position.y=.2;para.add(shaft);
   const canopy=new THREE.Mesh(lathe([[.001,.17],[.24,.13],[.54,.05],[.78,-.07]],28),MAT.parasol);canopy.position.y=.62;para.add(canopy);
   for(let k=0;k<12;k++){const r=new THREE.Mesh(G.cyl,std({color:0x3a0808}));const ang=k*TAU/12;r.scale.set(.006,.8,.006);r.position.set(Math.sin(ang)*.39,.67,Math.cos(ang)*.39);r.rotation.set(Math.cos(ang)*1.35,0,-Math.sin(ang)*1.35);para.add(r)}
-  para.scale.setScalar(1.78);para.position.set(.62,1.95,.1);para.rotation.z=-.22;a.body.add(para);
+  para.scale.setScalar(1.78);para.position.set(.62,2.02,.06);para.rotation.order='XZY';para.rotation.z=-.2;para.rotation.x=-.24;/* spins on its own shaft, leaning back: it never sweeps in front of her face */a.body.add(para);
   // five white tails
   const tails=[];for(let k=0;k<5;k++){const pv=new THREE.Group();const t=new THREE.Mesh(G.tail,MAT.whiteFur);t.scale.setScalar(.25);t.rotation.x=-1.1;pv.add(t);
     if(FUR_N.value)furShells(t,{map:TX.whitefur.map,len:.18,rep:6,droop:.4,shells:Math.min(5,FUR_N.value),rim:0xa0b0ff});

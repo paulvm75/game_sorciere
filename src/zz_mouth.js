@@ -35,7 +35,7 @@ gsMouthCal=function(T){if(T.userData.mcal!==undefined)return T.userData.mcal;T.u
   const rgb=h=>{if(!h||!P)return null;const px=Math.min(P.w-1,Math.max(0,Math.round(h.u*P.w))),py=Math.min(P.h-1,Math.max(0,Math.round((P.flip?1-h.v:h.v)*P.h)));const o=(py*P.w+px)*4;return[P.d[o]/255,P.d[o+1]/255,P.d[o+2]/255]};
   const acc=[0,0,0];let an=0;for(const[dx,dy]of[[-.016,.011],[.016,.011],[-.022,0],[.022,0],[0,-.016],[-.012,-.013],[.012,-.013],[-.008,.012],[.008,.012]]){const c=rgb(hit(hp.x+dx,my+dy));if(c&&c[0]+c[1]+c[2]>.6){acc[0]+=c[0];acc[1]+=c[1];acc[2]+=c[2];an++}}
   const skinC=an?new THREE.Color(acc[0]/an,acc[1]/an,acc[2]/an):new THREE.Color(.9,.7,.6);
-  return T.userData.mcal={mc:new THREE.Vector3(hp.x,my,mz),H,half,hi,sm,my0,best,skin,skinC}};
+  return T.userData.mcal={mc:new THREE.Vector3(hp.x,my,mz),H,half,hi,sm,my0,best,skin,skinC,rgbAt:(dx,dy)=>rgb(hit(hp.x+dx,my+dy))}};
 /* the face itself: the painted mouth is covered with skin and a clean anime mouth is drawn on the surface; it opens with the voice, the lower lip and chin follow */
 gsMouthInject=function(m,U){const prev=m.onBeforeCompile,pk=m.customProgramCacheKey;
   m.onBeforeCompile=function(sh,r){if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);for(const k of['uMouth','uMC','uMOn','uMSkin','uMW','uMEr','uMCurve','uMHt','uMJaw','uMNar','uMSlim'])sh.uniforms[k]=U[k];
