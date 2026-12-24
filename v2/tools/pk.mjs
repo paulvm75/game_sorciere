@@ -1,6 +1,6 @@
 import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder,MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import {resample,prune,dedup,meshopt,textureCompress,weld,simplify,dequantize} from '@gltf-transform/functions';import sharp from 'sharp';import fs from 'fs';
 await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
-const cfg={maelle:{tex:2048},kid:{tex:1024},gran:{tex:1024},hakuko:{tex:2048},demon:{tex:1024}};
+const cfg={maelle:{tex:2048},kid:{tex:1024},gran:{tex:1024},hakuko:{tex:2048},demon:{tex:1024},kaen:{tex:2048},kaenlb:{tex:2048},morwen:{tex:2048},giant:{tex:2048},bilel:{tex:1024}};
 for(const k of (process.argv[2]||'maelle,kid,gran,hakuko,demon').split(',')){const J=JSON.parse(fs.readFileSync(k+'.json'));const d=await io.readBinary(new Uint8Array(fs.readFileSync('out/'+k+'.glb')));const r=d.getRoot();await d.transform(dequantize());
  for(const a of r.listAnimations())a.dispose();const buf=r.listBuffers()[0];const nd={};for(const n of r.listNodes())nd[n.getName()]=n;
  if(J.geo){const pr=r.listMeshes()[0].listPrimitives()[0];const P=pr.getAttribute('POSITION'),N=pr.getAttribute('NORMAL');if(P.getCount()*3!==J.geo.p.length)throw 'count';P.setArray(new Float32Array(J.geo.p));N&&N.setArray(new Float32Array(J.geo.n))}

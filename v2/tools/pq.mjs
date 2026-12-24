@@ -1,0 +1,6 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptEncoder} from 'meshoptimizer';import {prune,dedup,weld,meshopt,textureCompress} from '@gltf-transform/functions';import sharp from 'sharp';import fs from 'fs';await MeshoptEncoder.ready;
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
+for(const n of process.argv.slice(2)){const d=await io.readBinary(new Uint8Array(fs.readFileSync('/home/claude/art/m/'+n+'_r.glb')));const r=d.getRoot();
+ await d.transform(prune({keepLeaves:true}),dedup(),weld());for(const m of r.listMaterials()){for(const[t,s,q]of[[m.getBaseColorTexture(),2048,88],[m.getNormalTexture(),1024,88],[m.getMetallicRoughnessTexture(),1024,80]])if(t){t.setImage(new Uint8Array(await sharp(t.getImage()).resize(s,s).webp({quality:q}).toBuffer())).setMimeType('image/webp')}}
+ const {EXTTextureWebP}=await import('@gltf-transform/extensions');d.createExtension(EXTTextureWebP).setRequired(true);
+ await d.transform(meshopt({encoder:MeshoptEncoder,level:'medium',quantizePosition:14,quantizeNormal:10,quantizeTexcoord:12}));const b=await io.writeBinary(d);fs.writeFileSync('/home/claude/game_sorciere/v2/a/'+n+'.glb',b);console.log(n,(b.length/1e6).toFixed(2),r.listSkins().map(s=>s.listJoints().length))}

@@ -15,14 +15,15 @@ export const hemi=new THREE.HemisphereLight(0x6f92d8,0x3a2c22,.75),rim=new THREE
 staticLights.push(moon,...fx);
 /* a short flash or a carried glow: picks a free light */
 const LQ=[];export function glow(pos,hex,power,dur,range){const o={pos:pos.clone?pos:V(),hex,power,dur,t:0,range:range||18};LQ.push(o);return o}
-export function groundY(x,z){if(z<-8.5&&!(x>30&&x<66)||z>5.05)return .17;if(Math.abs(z+1.75)<6.75&&z>-8.5)return .02+.09*(1-((z+1.75)/6.75)**2);return .02}
+/* another ground under her feet: the frozen river, the roofs, the catacombs. Everything that asks where the floor is goes through here */
+export function groundY(x,z){if(W.zone)return W.zone.y(x,z);if(z<-8.5&&!(x>30&&x<66)||z>5.05)return .17;if(Math.abs(z+1.75)<6.75&&z>-8.5)return .02+.09*(1-((z+1.75)/6.75)**2);return .02}
 /* where you can walk: the quay strip and the square, minus the solid things */
 export const BX={x0:-61.5,x1:63.2};
-export function solve(p,r=.42){p.x=Math.max(BX.x0,Math.min(BX.x1,p.x));p.z=Math.min(p.z,8.35);const sq=p.x>30.4&&p.x<65.6;if(p.z<-12.55){if(p.z<-13.2&&(p.x>28&&p.x<68))p.x=Math.max(30.7,Math.min(65.3,p.x));if(!(p.x>30.3&&p.x<65.7))p.z=-12.55}if(sq)p.z=Math.max(p.z,-27.4);
+export function solve(p,r=.42){if(W.zone)return W.zone.solve(p,r);p.x=Math.max(BX.x0,Math.min(BX.x1,p.x));p.z=Math.min(p.z,8.35);const sq=p.x>30.4&&p.x<65.6;if(p.z<-12.55){if(p.z<-13.2&&(p.x>28&&p.x<68))p.x=Math.max(30.7,Math.min(65.3,p.x));if(!(p.x>30.3&&p.x<65.7))p.z=-12.55}if(sq)p.z=Math.max(p.z,-27.4);
   for(const c of W.col){const dx=p.x-c.x,dz=p.z-c.z,R=c.r+r,d=dx*dx+dz*dz;if(d<R*R&&d>1e-6){const q=Math.sqrt(d);p.x=c.x+dx/q*R;p.z=c.z+dz/q*R}}return p}
 export const inSquare=(x,z)=>x>30&&x<66&&z<-8;
 /* camera kept out of the walls */
-export function camClamp(c,t){const f=t.x>30&&t.x<66&&(t.z<-9||c.z<-12)?-26.6:-12.2;if(c.z<f)c.z=f;if(f<-20){c.x=Math.max(31,Math.min(65,c.x))}c.y=Math.max(c.y,groundY(c.x,c.z)+.35);/* over the river wall, never through it */if(c.z>8.2){c.z=Math.min(c.z,11.4);c.y=Math.max(c.y,1.75)}return c}
+export function camClamp(c,t){if(W.zone)return W.zone.cam(c,t);const f=t.x>30&&t.x<66&&(t.z<-9||c.z<-12)?-26.6:-12.2;if(c.z<f)c.z=f;if(f<-20){c.x=Math.max(31,Math.min(65,c.x))}c.y=Math.max(c.y,groundY(c.x,c.z)+.35);/* over the river wall, never through it */if(c.z>8.2){c.z=Math.min(c.z,11.4);c.y=Math.max(c.y,1.75)}return c}
 export const DATA={};
 function lay(){const LA=[],LB=[];for(let k=0;k<11;k++)LA.push([-90+18*k,-9.35,.18]);for(let k=0;k<10;k++)LB.push([-81+18*k,6,.18]);return[...LA,...LB,[36,-25.6,.02],[60,-25.6,.02]]}
 export async function buildWorld(prog){
@@ -46,7 +47,7 @@ export async function buildWorld(prog){
 export const riverU={boil:uniform(0),col:uniform(new THREE.Color(.012,.030,.042)),glowC:uniform(new THREE.Color(.10,1.0,.55))};
 function skyCol(d){/* the same sky for the dome, the river and the far reflections */
   const h=saturate(d.y.mul(1.5));const base=mix(skyU.lo,skyU.hi,pow(h,.55));const mo=max(dot(d,skyU.md),0);return base.add(skyU.mc.mul(pow(mo,14).mul(.10).add(pow(mo,90).mul(.22))))}
-export const skyU={lo:uniform(new THREE.Color(.075,.150,.245)),hi:uniform(new THREE.Color(.010,.022,.055)),mc:uniform(new THREE.Color(.75,.88,1.15)),md:uniform(moonDir.clone()),cloud:uniform(1),stars:uniform(1),magic:uniform(0),magicC:uniform(new THREE.Color(.45,.12,1))};
+export const skyU={lo:uniform(new THREE.Color(.075,.150,.245)),hi:uniform(new THREE.Color(.010,.022,.055)),mc:uniform(new THREE.Color(.75,.88,1.15)),md:uniform(moonDir.clone()),cloud:uniform(1),stars:uniform(1),dawn:uniform(0),magic:uniform(0),magicC:uniform(new THREE.Color(.45,.12,1))};
 const pano=(d,lod)=>{const u=atan(d.z,d.x).div(TAU).add(.5);const t=texture(tex('skyline.webp',true,true),vec2(fract(u.add(.12)),saturate(asin(clampN(d.y)).div(.785).add(.60))));return t};const clampN=x=>x.clamp(-1,1);
 function river(){const g=new THREE.PlaneGeometry(420,160,1,1);g.rotateX(-Math.PI/2);const m=new THREE.MeshBasicNodeMaterial();const NT=noiseTex();const P=positionWorld.xz;
   const w1=texture(NT,P.mul(vec2(.020,.045)).add(vec2(time.mul(.010),time.mul(.006)))).rg.sub(.5),w2=texture(NT,P.mul(vec2(.07,.16)).add(vec2(time.mul(-.021),time.mul(.013)))).rg.sub(.5);const bz=texture(NT,P.mul(.09).add(vec2(time.mul(.05),time.mul(-.12)))).r;
@@ -65,10 +66,10 @@ function sky(){const g=new THREE.SphereGeometry(600,48,32);const m=new THREE.Mes
   const mo=dot(d,skyU.md);const disc=smoothstep(.99905,.99925,mo);const nm=texture(NT,d.xy.mul(7)).r;const moonC=vec3(1.0,.97,.88).mul(nm.mul(.5).add(.72)).mul(3.0);
   const sp=d.mul(210);const cell=floor(sp);const h=fract(sin(dot(cell,vec3(12.9898,78.233,37.719))).mul(43758.5453));const tw=sin(time.mul(h.mul(3).add(1)).add(h.mul(99))).mul(.35).add(.65);const star=step(.9972,h).mul(smoothstep(.5,.0,length(fract(sp).sub(.5)))).mul(tw).mul(1.6);
   let c=skyCol(d).add(vec3(.8,.9,1).mul(star).mul(skyU.stars).mul(float(1).sub(cl)).mul(smoothstep(.05,.3,d.y)));c=c.add(moonC.mul(disc));
-  const lit=pow(saturate(mo.mul(.5).add(.5)),6);const edge=saturate(texture(NT,cuv.mul(.16).add(vec2(time.mul(.0016),0)).add(skyU.md.xz.mul(.02))).r.sub(c1).mul(-7).add(.5));const cc=mix(vec3(.018,.030,.062),vec3(.17,.25,.40),lit.mul(.85).add(edge.mul(.32)));c=mix(c,cc,cl.mul(.86));
+  const lit=pow(saturate(mo.mul(.5).add(.5)),6);const edge=saturate(texture(NT,cuv.mul(.16).add(vec2(time.mul(.0016),0)).add(skyU.md.xz.mul(.02))).r.sub(c1).mul(-7).add(.5));const cc=mix(vec3(.018,.030,.062),vec3(.17,.25,.40),lit.mul(.85).add(edge.mul(.32))).mul(float(1).sub(skyU.dawn.mul(.6))).add(mix(vec3(1.15,.50,.30),vec3(.42,.36,.46),saturate(d.y.mul(1.8))).mul(skyU.dawn).mul(edge.mul(.45).add(.55)));c=mix(c,cc,cl.mul(.86));
   /* the night of the Crown: the clouds turn */
   const an=atan(d.z,d.x),sw=texture(NT,vec2(an.div(TAU).mul(3).add(d.y.mul(1.6)).add(time.mul(.02)),d.y.mul(1.3).sub(time.mul(.03)))).r;c=c.add(skyU.magicC.mul(smoothstep(.45,.85,sw)).mul(skyU.magic).mul(saturate(d.y.mul(2.4))).mul(.55));
-  const pn=pano(d);const line=smoothstep(.215,.165,d.y);c=mix(c,pn.rgb.mul(.86).add(skyU.magicC.mul(skyU.magic).mul(.03)),line);
+  const pn=pano(d);const line=smoothstep(.215,.165,d.y);c=mix(c,pn.rgb.mul(float(.86).sub(skyU.dawn.mul(.42))).add(skyU.magicC.mul(skyU.magic).mul(.03)).add(mix(vec3(1.10,.56,.28),vec3(1.05,.60,.40),saturate(d.y.mul(5))).mul(skyU.dawn).mul(smoothstep(-.12,.16,d.y).mul(.75).add(.22))),line);
   m.colorNode=c;const o=new THREE.Mesh(g,m);o.renderOrder=-10;o.frustumCulled=false;W.sky=o;scene.add(o)}
 /* ---------- the other bank: a painted row of houses, its lamps, its wall ---------- */
 function farBank(){const Hh=25,Wd=187;const m=new THREE.MeshBasicNodeMaterial({transparent:true,alphaTest:.3});const t=texture(tex('farbank.webp',true,true),vec2(uv().x.mul(2.0),uv().y));m.colorNode=t.rgb.mul(L.win.mul(.35).add(.65)).mul(1.1);m.opacityNode=t.a;const o=new THREE.Mesh(new THREE.PlaneGeometry(Wd*2,Hh),m);o.rotation.y=Math.PI;o.position.set(0,Hh/2-1.2,98);W.quay.add(o);
@@ -78,11 +79,11 @@ function farBank(){const Hh=25,Wd=187;const m=new THREE.MeshBasicNodeMaterial({t
   /* clumps of trees along it */
   const tm=new THREE.MeshBasicNodeMaterial({transparent:true,alphaTest:.35});const tt=texture(tex('leaves_d.webp',true,true,true),uv());tm.colorNode=tt.rgb.mul(vec3(.045,.065,.075)).add(vec3(.10,.055,.018).mul(smoothstep(.6,.1,uv().y)));tm.opacityNode=tt.a;const ti=new THREE.InstancedMesh(new THREE.PlaneGeometry(9,8),tm,40);for(let i=0;i<40;i++){M.makeRotationY(Math.PI);M.setPosition(-190+i*9.7+rand(-2,2),5.2+rand(-.6,.8),85+rand(0,3));ti.setMatrixAt(i,M)}ti.frustumCulled=false;W.quay.add(ti)}
 /* ---------- every frame: the nearest lamps light the people and the mist, the moon follows ---------- */
-const _v=V();function worldTick(dt){const p=W.focus||camera.position;moon.target.position.copy(p);moon.target.position.y=Math.max(0,p.y-1);const tx=60/2048;moon.target.position.x=Math.round(moon.target.position.x/tx)*tx;moon.target.position.z=Math.round(moon.target.position.z/tx)*tx;moon.position.copy(moon.target.position).addScaledVector(moonDir,60);
+const _v=V();function worldTick(dt){const p=W.focus||camera.position;moon.target.position.copy(p);moon.target.position.y=p.y-1;const tx=60/2048;moon.target.position.x=Math.round(moon.target.position.x/tx)*tx;moon.target.position.z=Math.round(moon.target.position.z/tx)*tx;moon.position.copy(moon.target.position).addScaledVector(moonDir,60);
   camP.value.copy(camera.position);clearP.value.copy(p);if(W.focus)clearP.value.y+=1.2;rim.target.position.copy(p);rim.position.copy(p).add(_v.copy(camera.position).sub(p).setY(0).normalize().multiplyScalar(-6).setY(5));W.sky.position.copy(camera.position);
-  if(!W.inside){const n=W.lamps.map(l=>[l,l.distanceToSquared(p)]).sort((a,b)=>a[1]-b[1]);charL.forEach((l,i)=>{l.position.copy(n[i][0]);const e=Math.min(1,(n[3][1]-n[i][1])/60);l.color.setRGB(1,.60,.28);l.intensity=26*e*L.lamp.value});
-    const c=camera.position,f=camera.getWorldDirection(_v);const m=W.lamps.map(l=>{const dx=l.x-c.x,dz=l.z-c.z,dy=l.y-c.y,d=Math.sqrt(dx*dx+dy*dy+dz*dz),fr=(dx*f.x+dy*f.y+dz*f.z)/d;return[l,d*(fr>.1?1:3)]}).sort((a,b)=>a[1]-b[1]);
-    const ex=(W.fogX||[]).slice(0,3);for(let i=0;i<FOGL;i++){const v=fogLamp.array[i],k=fogLampC.array[i];if(i<ex.length){v.set(ex[i].p.x,ex[i].p.y,ex[i].p.z,ex[i].k);k.set(ex[i].c)}else{const q=m[i-ex.length];const e=clamp01((m[FOGL-ex.length][1]-q[1])/12);v.set(q[0].x,q[0].y,q[0].z,e*L.lamp.value);k.setRGB(1,.56,.24)}}}else for(let i=0;i<FOGL;i++){const e=(W.fogX||[])[i];fogLamp.array[i].w=0;if(e){fogLamp.array[i].set(e.p.x,e.p.y,e.p.z,e.k);fogLampC.array[i].set(e.c)}}
+  const LP=W.lampSet||W.lamps,LC=W.lampC||[1,.60,.28];if(!W.inside&&LP.length){const n=LP.map(l=>[l,l.distanceToSquared(p)]).sort((a,b)=>a[1]-b[1]);charL.forEach((l,i)=>{if(!n[i]){l.intensity=0;return}l.position.copy(n[i][0]);const e=n[3]?Math.min(1,(n[3][1]-n[i][1])/60):1;l.color.setRGB(...LC);l.intensity=(W.lampP||26)*e*L.lamp.value});
+    const c=camera.position,f=camera.getWorldDirection(_v);const m=LP.map(l=>{const dx=l.x-c.x,dz=l.z-c.z,dy=l.y-c.y,d=Math.sqrt(dx*dx+dy*dy+dz*dz),fr=(dx*f.x+dy*f.y+dz*f.z)/d;return[l,d*(fr>.1?1:3)]}).sort((a,b)=>a[1]-b[1]);
+    const ex=(W.fogX||[]).slice(0,3);for(let i=0;i<FOGL;i++){const v=fogLamp.array[i],k=fogLampC.array[i];if(i<ex.length){v.set(ex[i].p.x,ex[i].p.y,ex[i].p.z,ex[i].k);k.set(ex[i].c)}else{const q=m[i-ex.length];if(!q){v.w=0;continue}const mx=m[FOGL-ex.length];const e=mx?clamp01((mx[1]-q[1])/12):1;v.set(q[0].x,q[0].y,q[0].z,e*L.lamp.value);k.setRGB(LC[0],LC[1]*.93,LC[2]*.86)}}}else for(let i=0;i<FOGL;i++){const e=(W.fogX||[])[i];fogLamp.array[i].w=0;if(e){fogLamp.array[i].set(e.p.x,e.p.y,e.p.z,e.k);fogLampC.array[i].set(e.c)}}
   for(let i=LQ.length-1;i>=0;i--){const o=LQ[i];if(o.dur){o.t+=dt;if(o.t>=o.dur){LQ.splice(i,1);continue}}else if(o.off)LQ.splice(i,1)}
   const S=LQ.map(o=>({o,k:o.power*(o.dur?(1-o.t/o.dur)**1.6:1)})).sort((a,b)=>b.k-a.k);fx.forEach((l,i)=>{const s=S[i];if(!s){l.intensity=0;l.position.y=-99;return}l.position.copy(s.o.pos);l.color.set(s.o.hex);l.intensity=s.k;l.distance=s.o.range})}
 /* ---------- the illusion prison: a wall of violet light at each end of the quay ---------- */
