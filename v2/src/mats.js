@@ -29,7 +29,7 @@ export function stat(o){const m=new THREE.MeshStandardNodeMaterial();m.name=o.na
   if(!o.inside)em=em.add(L.eatC.mul(smoothstep(1.6,0,L.eat.z.sub(eatD()))).mul(L.eat.w));STAT.add(m);
   m.emissiveNode=o.emit?em.add(o.emit):em;m.lightsNode=staticLN();if(o.side)m.side=o.side;if(o.extra)o.extra(m,{col,AO,lit,dir});return m}
 /* cobbles and pavements after the rain: puddles in the low spots, the street upside down in them */
-let RF=null;export function groundMats(lmTex,K){const lmuv=vec2(positionWorld.x.add(94).div(187),positionWorld.z.negate().add(15).div(44));const lm=texture(lmTex,lmuv);
+let RF=null;export function groundMats(lmTex,K){const lmuv=vec2(positionWorld.x.sub(round(positionWorld.x.div(180)).mul(180)).add(94).div(187),positionWorld.z.negate().add(15).div(44));const lm=texture(lmTex,lmuv).level(0);
   if(!RF){RF=reflector({resolutionScale:.5,generateMipmaps:true,bounces:false});RF.target.rotateX(-Math.PI/2);RF.target.position.y=.06;const b=RF.reflector,gv=b.getVirtualCamera.bind(b);b.getVirtualCamera=c=>{const v=gv(c);v.layers.mask=c.layers.mask;v.layers.disable(5);return v}/* the wet ground never looks at itself */}
   const mk=(map,nrm,tint,sc,relief,q={})=>{const P=positionWorld.xz.mul(sc);const uvn=vec2(P.x,P.y.negate());const big=texture(noiseTex(),positionWorld.xz.mul(.021)).r,fine=texture(noiseTex(),positionWorld.xz.mul(.11)).g;const pud=smoothstep(.50,.66,big.add(fine.mul(.22)).sub(.05)).mul(L.wet);
     return stat({name:map,map,nrm,tint,uv:uvn,lm:q.own?undefined:lm,K:q.K||K,dir:q.dir,nosnow:1,rough:.6,relief,extra:(m,{col,AO,lit,dir})=>{const p=packed(tex(nrm,false),uvn);const h=p.ao;const water=saturate(pud.mul(1.5).sub(h.sub(.55).mul(1.1)));const damp=max(water,L.wet.mul(.45));

@@ -22,11 +22,12 @@ export function wallAt(R){if(cur){cur.drop();old.push(cur);cur=null}if(R){cur=cu
 /* she has just leaned on it */
 export function lean(x,z,R){const K=(R&&KIND[R.k])||KIND.mist;const t=G.t;const y=(R&&R.y)??groundY(x,z);if(Math.random()<.5)puff({t:K===KIND.fire?T.FLAME:T.PUFF,p:V(x+rand(-.5,.5),y+rand(.3,1.7),z+rand(-.5,.5)),v:V(0,.8,0),s0:.6,s1:1.1,l:.5,c:K.p[0],c2:K.p[1],a:.8,f0:rand(0,20),f1:62,fi:.1});
   if(t-hitT>2.4){hitT=t;sfx(K===KIND.fire?'hkfire':K===KIND.frost?'g_frost':'osmoke',{v:.35,p:V(x,y+1,z)});sparks(V(x,y+1.1,z),12,{c:K.p[0],c2:K.p[1],v:4,s:.035,g:2});UI.note(R&&R.why||K.why,2.6)}}
-onTick((dt,r)=>{const A=P.A;const R=P.arena;if((cur?cur.R:null)!==R){wallAt(R);}
+onTick((dt,r)=>{const A=P.A;const R=P.arena;if((cur?cur.R:null)!==R){wallAt(R);if(cur&&R.mv)cur.b0={x:R.x,z:R.z,rx:R.rx,rz:R.rz}}
+  if(cur&&cur.b0){const b=cur.b0,o=cur.o;o.scale.set(R.rx/b.rx,1,R.rz/b.rz);o.position.set(R.x-b.x*o.scale.x,0,R.z-b.z*o.scale.z)}
   /* said once, and not over a title */if(R&&!told.has(R)&&P.on&&!UI.busy()){told.add(R);if(R.say!==0)UI.note(R.why||(KIND[R.k]||KIND.mist).why,3.8)}
   if(A)for(const c of cur?[cur,...old]:old){c.g=damp(c.g,c.to*(P.on||Wall.force||!c.to?1:.0),c.to?2.6:3.5,r);c.un.g.value=c.g;c.un.up.value=damp(c.un.up.value,Wall.force?.9:0,1.6,r);c.un.p.value.copy(A.pos);c.un.cd.value=Math.min(14,camera.position.distanceTo(A.pos));c.o.visible=c.g>.01}
   for(let i=old.length-1;i>=0;i--)if(old[i].g<.015){old[i].kill();old.splice(i,1)}
   if(cur&&cur.K===KIND.fire&&cur.g>.3&&A&&Math.random()<dt*16){const p=cur.o.geometry.attributes.position,i=(Math.random()*p.count/2|0)*2;embers(V(p.getX(i),p.getY(i)+.2,p.getZ(i)),1,{r:.6,h:1})}
   /* the ends of the open street, only when she walks up to them */
-  const z=W.zone?W.zone.n:W.inside?'in':'q';if(z!==ek){ek=z;if(edge){edge.kill();edge=null}const why='The Crown has closed Paris here. There is nothing beyond';if(z==='q')edge=curtain({k:'mist',lines:[[[BX.x0-.4,-12.4],[BX.x0-.4,8.6]],[[BX.x1+.4,-12.4],[BX.x1+.4,8.6]]]},0);else if(z==='ice')edge=curtain({k:'frost',x:ICE.x,z:ICE.z,r:ICE.r},0);if(edge)edge.why=why}
-  if(edge&&A){edge.g=damp(edge.g,P.on&&!R&&!P.fly?1:0,3,r);edge.un.g.value=edge.g;edge.un.p.value.copy(A.pos);edge.un.cd.value=Math.min(14,camera.position.distanceTo(A.pos));edge.o.visible=edge.g>.01;if(P.on&&!R&&ek==='q'&&P.mode==='fight'&&(A.pos.x<BX.x0+.06||A.pos.x>BX.x1-.06))lean(A.pos.x,A.pos.z,{k:'mist',why:edge.why})}});
+  const z=W.zone?W.zone.n:W.inside?'in':'q';if(z!==ek){ek=z;if(edge){edge.kill();edge=null}const why='The Crown has closed Paris here. There is nothing beyond';if(z==='ice')edge=curtain({k:'frost',x:ICE.x,z:ICE.z,r:ICE.r},0);if(edge)edge.why=why}
+  if(edge&&A){edge.g=damp(edge.g,P.on&&!R&&!P.fly?1:0,3,r);edge.un.g.value=edge.g;edge.un.p.value.copy(A.pos);edge.un.cd.value=Math.min(14,camera.position.distanceTo(A.pos));edge.o.visible=edge.g>.01;}});

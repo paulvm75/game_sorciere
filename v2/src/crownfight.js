@@ -1,7 +1,7 @@
 /* The first fight: a child, one small light, and the thing that came through the window. It cannot bear the lamps. */
 import {THREE,V,G,U,TAU,rand,lerp,damp,clamp01,ease,scene,camera,onTick,after,slowmo,flash,tween} from './core.js';
 import {W,groundY,glow} from './world.js';import {L} from './mats.js';import {puff,T,kill,boom,sparks,embers,smoke,ribbon,orb,mark} from './vfx.js';
-import {P,hurt,shoot,startPlay,stopPlay} from './play.js';import {I,took,clearHits} from './input.js';import * as UI from './ui.js';import {sfx,voice} from './audio.js';import {C,shot,close,two} from './cam.js';import {ST,until,pause,cutscene} from './cut.js';import {thorn} from './thorns.js';import {X,K,at} from './story.js';
+import {P,hurt,shoot,startPlay,stopPlay} from './play.js';import {I,took,clearHits} from './input.js';import * as UI from './ui.js';import {sfx,voice} from './audio.js';import {C,shot,close,two} from './cam.js';import {ST,until,pause,cutscene,live} from './cut.js';import {thorn} from './thorns.js';import {X,K,at} from './story.js';
 const dxz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);export const STREET={x:0,z:-2.9,rx:11.2,rz:9.2,k:'mist',why:'Its shadow closes the street. There is no way out but the light'};
 const DARK=.03;
 /* the three lamps around her */
@@ -11,7 +11,7 @@ class Lamp{constructor(p){this.p=p.clone();this.lit=0;this.k=0}
   remove(){kill(this.w);if(this.l)this.l.off=1;if(this.q)this.q.forEach(kill)}}
 export function lampsOf(){const l=W.lamps.filter(p=>Math.abs(p.x)<11&&p.z>-12&&p.z<7).map(p=>new Lamp(p));X.lm={l,remove(){l.forEach(q=>q.remove())}};return l}
 /* ---------- it blows them out, and somebody remembers what she is for ---------- */
-export async function snuff(kid,S,l){await cutscene(async s=>{kid.faceTo(S.pos);kid.loop('Idle_Loop',{fade:.3});kid.lookP=()=>S.eye();S.shape='king';s.go(1.4,k=>{S.s=lerp(1.75,2.05,ease(k))});s.shot(k=>({pos:V(kid.pos.x+lerp(1.5,1.2,k),kid.pos.y+.85,kid.pos.z+lerp(2.6,2.2,k)),look:at(S.pos,2.5),fov:50}),{dur:5});await s.say('The Crown','Such a small light. Let us put it out.','np_c1',S,{lp:4200,wet:.6,gap:.1});
+export async function snuff(kid,S,l){await live(async s=>{kid.lookP=()=>S.eye();S.shape='king';s.go(1.4,k=>{S.s=lerp(1.75,2.05,ease(k))});s.shot(k=>({pos:V(kid.pos.x+lerp(1.5,1.2,k),kid.pos.y+.85,kid.pos.z+lerp(2.6,2.2,k)),look:at(S.pos,2.5),fov:50}),{dur:5});await s.say('The Crown','Such a small light. Let us put it out.','np_c1',S,{lp:4200,wet:.6,gap:.1});
     S.shape='maw';sfx('snuff',{v:1});sfx('osmoke',{v:.6});G.shake=.6;s.shot(k=>({pos:V(lerp(9.5,8.2,k),lerp(2.6,3.4,k),lerp(4.5,3.8,k)),look:V(lerp(-1,-2.5,k),2.4,-4),fov:58}),{dur:2.6});l.forEach((q,i)=>s.at(.15+i*.34,()=>{smoke(q.p,8,.8,{c:0x2a2438,c2:0x040308,a:.7,out:2.4});G.shake=Math.max(G.shake,.4)}));const a=L.lamp.value,b=U.exposure.value;await s.go(1.35,k=>{L.lamp.value=lerp(a,DARK,k)});await s.wait(.7);
     S.shape='wraith';s.shot(close(kid,{d:1.05,s:.34,y:.02}),{fov:38});kid.lookP=()=>l[0].p;await s.say('Grandma','The lamps, little one. It cannot bear the lamps.','np_g1',null,{thought:1,wet:1.2,gap:.2})});L.lamp.value=DARK;kid.lookP=null}
 /* ---------- the fight ---------- */
