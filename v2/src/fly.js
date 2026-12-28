@@ -1,6 +1,6 @@
 /* The broom. It comes when it is called, and it is the one from the film: worn red wood, a cord, a sheaf of gold straw. */
 import {THREE,V,G,TAU,rand,lerp,damp,clamp01,lerpAng,ease,scene,camera,onTick,after,tween,noiseTex} from './core.js';
-import {W,load,groundY,solve,glow} from './world.js';import {I,took} from './input.js';import {C} from './cam.js';import {thinU} from './mats.js';import {R as AR} from './attic.js';import {sfx,voice} from './audio.js';import * as UI from './ui.js';
+import {W,load,groundY,solve,glow} from './world.js';import {I,took} from './input.js';import {C} from './cam.js';import {thinU} from './mats.js';import {sfx,voice} from './audio.js';import * as UI from './ui.js';
 import {puff,T,sparks,embers,ribbon,orb,smoke,sph} from './vfx.js';import {P,E,shoot,hurt,confine} from './play.js';
 import {attribute,uv,vec3,float,mix,smoothstep,abs,min,max,fract,floor,length,vec2,texture,positionWorld,mod,step} from 'three/tsl';
 const a=V(),b=V(),c=V(),d=V(),e1=V(),e2=V(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),F=V(),U_=V(),R=V();
@@ -10,7 +10,7 @@ let BG=null;export async function broomMesh(){if(!BG)BG=load('a/broom.glb');cons
 let B=null,cape=null,w=0,wR=1,bank=0,pit=0,st=0,air=0,shotT=0,trail=null,vo=-99,bob=0,tired=0,spl=0;
 export const FLY={get mesh(){return B}};
 export async function initFly(){B=new THREE.Group();B.add(await broomMesh());B.visible=false;scene.add(B);cape=mkCape();
-  /* in the attic it waits against the wall, and it is not quite asleep */const s=new THREE.Group();s.add(await broomMesh());const p=AR(1.98,1.22,.46);s.position.copy(p);s.rotation.set(-Math.PI/2,0,0);s.rotateX(.05);s.rotateY(.10);s.visible=false;scene.add(s);let z=0;onTick(dt=>{s.visible=!!W.inside;if(!s.visible)return;z-=dt;if(z<=0){z=rand(1.6,4.5);for(let i=0;i<7;i++)after(i*.03,()=>{if(!W.inside)return;const q=V(p.x+rand(-.05,.05),p.y+rand(-.9,1.1),p.z+rand(-.05,.05));puff({t:T.SPARK,p:q,v:sph(1.6),s0:.018,l:rand(.12,.3),c:0xd8ecff,c2:0x3a7cff,i:4,st:8,fi:.01})})}})}
+}
 export const canFly=()=>P.on&&P.alive&&P.mode==='fight'&&!W.inside&&!P.noFly&&!P.root&&!(W.zone&&W.zone.n==='cata')&&!!B&&P.fe>.22&&P.A&&P.A.key==='maelle';
 /* ---------- a cape of burgundy cloth, white at the hem, silver moons ---------- */
 function mkCape(){const NX=9,NY=15,n=NX*NY,g=new THREE.BufferGeometry(),ps=new Float32Array(n*3),uvs=new Float32Array(n*2),ix=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){uvs[(j*NX+i)*2]=i/(NX-1);uvs[(j*NX+i)*2+1]=j/(NY-1);if(i<NX-1&&j<NY-1){const k=j*NX+i;ix.push(k,k+NX,k+1,k+1,k+NX,k+NX+1)}}g.setAttribute('position',new THREE.BufferAttribute(ps,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('uv',new THREE.BufferAttribute(uvs,2));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));g.setIndex(ix);
