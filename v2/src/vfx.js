@@ -43,7 +43,8 @@ const _z=V();function tick(dt){const c=camera.position,f=camera.getWorldDirectio
     A.p[j]=q.x;A.p[j+1]=q.y;A.p[j+2]=q.z;A.p[j+3]=q.r;A.s[j]=s*q.ar;A.s[j+1]=s;A.s[j+2]=q.t;A.s[j+3]=q.loop?(q.ph+G.t*q.loop)%64:lerp(q.f0,q.f1,e);if(q.t===T.ARC)A.s[j+3]=lerp(q.f0,q.f1,e);
     A.c[j]=q.c.r*q.i;A.c[j+1]=q.c.g*q.i;A.c[j+2]=q.c.b*q.i;A.c[j+3]=al;A.d[j]=q.c2.r*q.i;A.d[j+1]=q.c2.g*q.i;A.d[j+2]=q.c2.b*q.i;A.d[j+3]=0;A.v[j]=q.st?q.vx:0;A.v[j+1]=q.st?q.vy:0;A.v[j+2]=q.st?q.vz:0;A.v[j+3]=q.st}
   geo.instanceCount=n;mesh.visible=n>0;for(const k in at){at[k].clearUpdateRanges();at[k].addUpdateRange(0,Math.max(4,n*4));at[k].needsUpdate=true}}
-/* the world has moved under everything that floats in it */export function shiftFx(dx){for(const q of L)q.x+=dx;for(const d of DC)d.x+=dx;for(const r of RB)r.shift(dx)}
+const SHL=[];export const onShift=f=>{SHL.push(f);return()=>{const i=SHL.indexOf(f);if(i>=0)SHL.splice(i,1)}};
+/* the world has moved under everything that floats in it */export function shiftFx(dx){for(const f of SHL)f(dx);for(const q of L)q.x+=dx;for(const d of DC)d.x+=dx;for(const r of RB)r.shift(dx)}
 const sph=(s=1)=>{const a=rand(0,TAU),z=rand(-1,1),r=Math.sqrt(1-z*z);return V(Math.cos(a)*r*s,z*s,Math.sin(a)*r*s)};
 export{sph};
 export function sparks(p,n,o={}){for(let i=0;i<n;i++){const d=sph();if(o.up)d.y=Math.abs(d.y)*o.up;if(o.dir)d.multiplyScalar(o.sp??.5).add(o.dir).normalize();const v=d.multiplyScalar(rand(.25,1)*(o.v||8));puff({t:T.SPARK,p,v,s0:(o.s||.05)*rand(.6,1.5),s1:.01,l:rand(.35,1)*(o.l||.8),c:o.c||0xffd9a0,c2:o.c2||0xff5a10,i:o.i||5,g:o.g??9,dr:o.dr??1.6,st:o.st||6,bounce:o.bounce??1,fi:.01,fo:.4})}}

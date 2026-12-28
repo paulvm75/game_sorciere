@@ -1,7 +1,7 @@
 /* The prison has no walls: walk far enough and the same street comes back. 540 metres of quay, bent into a ring, with things to find in it.
    u is a place on the ring. x is where it stands now: the world slides under her so that x stays small and the scenes always play on the same stones. */
 import {THREE,V,G,TAU,rand,lerp,damp,clamp01,scene,camera,onTick,after,tween,ease,flash,noiseTex} from './core.js';
-import {W,BL,groundY,glow} from './world.js';import {puff,T,sparks,embers,smoke,shiftFx,kill,orb} from './vfx.js';import {P,E,setMax} from './play.js';import {ACTORS} from './actors.js';import {C} from './cam.js';import {sfx,voice} from './audio.js';import * as UI from './ui.js';import {Foe} from './foes.js';import {rockMesh} from './thorns.js';
+import {W,BL,groundY,glow} from './world.js';import {puff,T,sparks,embers,smoke,shiftFx,kill,orb} from './vfx.js';import {P,E,setMax} from './play.js';import {ACTORS} from './actors.js';import {C} from './cam.js';import {sfx,voice,AUD} from './audio.js';import * as UI from './ui.js';import {Foe} from './foes.js';import {rockMesh} from './thorns.js';
 import {texture,vec2,vec3,float,mix,smoothstep,positionLocal,positionWorld,time,sin,abs,uv,normalLocal} from 'three/tsl';
 export const RING=540;W.off=0;export const Land={on:0};const camX=()=>P.A?P.A.pos.x:0;
 export const loc=u=>{let d=(u-W.off)%RING;if(d>RING/2)d-=RING;if(d<-RING/2)d+=RING;return d};export const uOf=x=>x+W.off;
@@ -49,4 +49,4 @@ let chk=0;onTick((dt,r)=>{if(!P.A)return;if(W.zone||W.inside){for(const s of LT)
     chk-=r;if(chk<=0){chk=.5;place();for(const s of LT){const on=!(lbits()>>s.i&1)&&!P.arena&&Math.abs(loc(s.u)-M.pos.x)<78;if(on&&!s.f){s.f=new Shard(s);place()}else if(!on&&s.f)s.f.remove()}}}
   /* the violet walls keep their distance: nobody ever reaches them */if(W.prison&&W.prison.visible){const[a,b]=W.prison.children;if(P.on){a.position.x=Math.min(a.position.x,M.pos.x-118);b.position.x=Math.max(b.position.x,M.pos.x+118)}}});
 /* once around, and she knows */
-let went=0,lastX=null;onTick(()=>{if(!Land.on||!P.on||W.zone){lastX=null;return}const u=uOf(P.A.pos.x);if(lastX!=null&&Math.abs(u-lastX)<20)went+=u-lastX;lastX=u;if(Math.abs(went)>RING&&!Land.told){Land.told=1;went=0;UI.sub('Maëlle','Wait. I\'ve already walked down this street.');voice('nr_loop',P.A);after(3.2,()=>UI.sub());after(3.4,()=>UI.note('Hakuko was right. The street comes back: nobody leaves this prison on foot',4.5))}});
+let went=0,lastX=null;onTick(()=>{if(!Land.on||!P.on||W.zone){lastX=null;return}const u=uOf(P.A.pos.x);if(lastX!=null&&Math.abs(u-lastX)<20)went+=u-lastX;lastX=u;if(Math.abs(went)>RING&&!Land.told&&performance.now()>AUD.lineT){Land.told=1;went=0;UI.sub('Maëlle','Wait. I\'ve already walked down this street.');voice('nr_loop',P.A);after(3.2,()=>UI.sub());after(3.4,()=>UI.note('Hakuko was right. The street comes back: nobody leaves this prison on foot',4.5))}});

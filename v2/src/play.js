@@ -28,7 +28,7 @@ export function warmth(p,n=7,m=3){for(let i=0;i<m;i++){const g=puff({t:T.GLOW,p,
 function spare(){P.last=null;P.hp=P.max*.4;P.inv=2.4;P.stop=Math.max(P.stop,2.2);P.tk=0;UI.spare(false);UI.call('Not yet');UI.note('Grandma\'s watch gave you one more minute. Only once in each fight',3.4);sfx('oclockstop',{v:.9});sfx('rewind',{v:.5});flash(0xffe2b0,.55,.7);G.shake=.6;const p=V(P.A.pos.x,P.A.pos.y+1,P.A.pos.z);puff({t:T.RING,p,s0:.6,s1:16,l:.7,c:0xffd890,i:1.8,fi:.01});embers(P.A.pos,26,{r:.8,h:1.8,c:0xffc060});cold(.35);tween(.9,k=>P.A.un.aura.value.setRGB(1.4*(1-k),.8*(1-k),.25*(1-k)));return true}
 const cold=(s=.5)=>tween(s,k=>{U.sat.value=lerp(MOODN.sat,.42,k);U.shadowTint.value.setRGB(lerp(MOODN.shadow[0],.80,k),1,lerp(MOODN.shadow[2],1.32,k))},null,true);
 /* ---------- the spells ---------- */
-export const CD={s1:.30,s2:1.5,s3:.75,s4:5,s5:3.4,blink:.95};
+export const CD={s1:.30,s2:1.5,s3:.75,s4:5,s5:5.5,blink:.95};
 export function cast(k,anim,ts,w){const A=P.A;A.casting=1;clearTimeout(P.ct);P.ct=setTimeout(()=>A.casting=0,420);A.play(anim,{layer:'up',once:true,ts,fade:.06,cut:.7});if(P.sp<.4&&!P.fly)A.play(anim,{layer:'lo',once:true,ts,fade:.1,cut:.6});P.faceT=.55;P.aim=target();const p=aimPt(P.aim);P.face=Math.atan2(p.x-A.pos.x,p.z-A.pos.z);UI.spellGo(k);P.cd[k]=CD[k];P.calm=0;return P.aim}
 export function tip(){return P.A.wand?P.A.wand.tip():P.A.hand('Right')}
 /* a thing that flies: pos, vel, homing, callbacks */

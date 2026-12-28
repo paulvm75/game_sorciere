@@ -3,8 +3,8 @@ import {THREE,V,G,TAU,rand,lerp,clamp01,scene,after,slowmo,onTick,damp} from './
 import {W,groundY,glow} from './world.js';import {I} from './input.js';import {C} from './cam.js';import {sfx} from './audio.js';import * as UI from './ui.js';
 import {puff,T,boom,smoke,sparks,embers,ribbon,orb,lance,mark,sph} from './vfx.js';import {P,E,cast,tip,aimPt,shoot,area,cloud,CD} from './play.js';import {thornsHeld} from './thorns.js';
 export const CH={k:null,t:0,lv:0};
-export const COST={s1:[0,0,0],s2:[22,32,46],s3:[9,20,34],s4:[18,28,42],s5:[18,28,42]};const T1=.55,T2=1.25;
-const LOOK={s1:[0xb98cff,0xffffff,0x9a60ff],s2:[0xff9a3c,0xffe6b0,0xff5a10],s3:[0x9fdcff,0xffffff,0x60b0ff],s4:[0x9be84a,0xf0ffc0,0x60c020],s5:[0xffb050,0xfff0d0,0xc07020]};
+export const COST={s1:[0,0,0],s2:[22,32,46],s3:[9,20,34],s4:[18,28,42],s5:[22,32,46]};const T1=.55,T2=1.25;
+const LOOK={s1:[0xb98cff,0xffffff,0x9a60ff],s2:[0xff9a3c,0xffe6b0,0xff5a10],s3:[0x9fdcff,0xffffff,0x60b0ff],s4:[0x9be84a,0xf0ffc0,0x60c020],s5:[0xa8e4ff,0xffffff,0x4aa8f0]};
 let L=null,snd=null,D=V(),q=V();
 export function start(k){if(CH.k)return;CH.k=k;CH.t=0;CH.lv=0;UI.charge(k,0,0)}
 export function stop(){if(!CH.k)return;CH.k=null;CH.t=0;CH.lv=0;if(L){L.off=1;L=null}if(snd){snd.stop&&snd.stop(.15);snd=null}UI.charge(null);C.chz=1;P.chK=1;if(P.A)P.A.casting=0}
