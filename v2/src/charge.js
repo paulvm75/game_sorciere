@@ -1,10 +1,10 @@
 /* Held spells. A tap casts; a held key gathers the night at the tip of the wand, twice, and lets it go all at once. */
 import {THREE,V,G,TAU,rand,lerp,clamp01,scene,after,slowmo,onTick,damp} from './core.js';
 import {W,groundY,glow} from './world.js';import {I} from './input.js';import {C} from './cam.js';import {sfx} from './audio.js';import * as UI from './ui.js';
-import {puff,T,boom,smoke,sparks,embers,ribbon,orb,lance,mark,sph} from './vfx.js';import {P,E,cast,tip,aimPt,shoot,area,cloud,CD} from './play.js';
+import {puff,T,boom,smoke,sparks,embers,ribbon,orb,lance,mark,sph} from './vfx.js';import {P,E,cast,tip,aimPt,shoot,area,cloud,CD} from './play.js';import {thornsHeld} from './thorns.js';
 export const CH={k:null,t:0,lv:0};
-export const COST={s1:[0,0,0],s2:[22,32,46],s3:[9,20,34],s4:[18,28,42]};const T1=.55,T2=1.25;
-const LOOK={s1:[0xb98cff,0xffffff,0x9a60ff],s2:[0xff9a3c,0xffe6b0,0xff5a10],s3:[0x9fdcff,0xffffff,0x60b0ff],s4:[0x9be84a,0xf0ffc0,0x60c020]};
+export const COST={s1:[0,0,0],s2:[22,32,46],s3:[9,20,34],s4:[18,28,42],s5:[18,28,42]};const T1=.55,T2=1.25;
+const LOOK={s1:[0xb98cff,0xffffff,0x9a60ff],s2:[0xff9a3c,0xffe6b0,0xff5a10],s3:[0x9fdcff,0xffffff,0x60b0ff],s4:[0x9be84a,0xf0ffc0,0x60c020],s5:[0xffb050,0xfff0d0,0xc07020]};
 let L=null,snd=null,D=V(),q=V();
 export function start(k){if(CH.k)return;CH.k=k;CH.t=0;CH.lv=0;UI.charge(k,0,0)}
 export function stop(){if(!CH.k)return;CH.k=null;CH.t=0;CH.lv=0;if(L){L.off=1;L=null}if(snd){snd.stop&&snd.stop(.15);snd=null}UI.charge(null);C.chz=1;P.chK=1;if(P.A)P.A.casting=0}
@@ -23,7 +23,7 @@ export function tick(dt){const k=CH.k;if(!k)return null;const c=LOOK[k];CH.t+=dt
   UI.charge(k,clamp01(t/T2),CH.lv);return null}
 /* ---------- what comes out ---------- */
 function kick(lv,c,p){G.shake=Math.max(G.shake,.28+.2*lv);C.kick=3+3*lv;glow(p,c,26*lv,.25,14);puff({t:T.GLOW,p,s0:1.6+lv,s1:.3,l:.2,c,c2:0xffffff,i:3,fi:.01});P.kx=-Math.sin(P.face)*1.6*lv;P.kz=-Math.cos(P.face)*1.6*lv}
-export const loose={
+export const loose={s5:lv=>thornsHeld(lv),
   /* a comet that goes through everything in its way */
   s1(lv){const e=cast('s1','Spell_Simple_Shoot',1.8);P.cd.s1=.35;sfx('g_bolt',{v:.6,rate:lv>1?.6:.8});sfx('g_void',{v:.35*lv,rate:1.3});after(.08,()=>{const p=tip(),to=aimPt(e),big=lv>1,sp=big?30:32;const v=to.clone().sub(p).setLength(sp);kick(lv,0xa070ff,p);const c=P.gold?[0xffb040,0xffe8b0,0xff7a10]:[0xa06cff,0xffffff,0x5a20e0];const o=orb(P.gold?0xffd080:0xd0b0ff,P.gold?0xff6a10:0x5a18e0,big?.34:.2);const l=glow(p.clone(),c[0],big?34:18,0,16);const rbs=[0,1,2].map(i=>ribbon(()=>{const a=s.t*(16+i)+i/3*TAU,r=big?.42:.24;return V(s.pos.x+Math.cos(a)*r*Math.cos(s.yw),s.pos.y+Math.sin(a)*r,s.pos.z-Math.cos(a)*r*Math.sin(s.yw))},{c:c[1],c2:c[2],w:big?.34:.2,life:.32,i:2.6}));
     const hit=(h,x)=>{h.hit((big?rand(70,80):rand(33,38))*(P.gold?1.35:1),'arc',x.pos);const q=x.pos.clone();sparks(q,big?26:14,{c:c[1],c2:c[2],v:9,s:.045,l:.5});puff({t:T.GLOW,p:q,s0:big?3.6:2.2,s1:.5,l:.24,c:c[0],c2:0xffffff,i:3,fi:.01});puff({t:T.RING,p:q,s0:.3,s1:big?4.4:2.6,l:.28,c:c[0],i:1.8,fi:.01});sfx('hitarc',{v:.7,p:q,rate:.8});slowmo(.3,big?.10:.05);if(big)G.shake=Math.max(G.shake,.55)};

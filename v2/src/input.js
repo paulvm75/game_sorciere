@@ -4,9 +4,9 @@ const LS=localStorage;
 export const I={mx:0,my:0,lx:0,ly:0,sprint:0,hit:{},down:{},touch:matchMedia('(pointer:coarse)').matches||/[?&]touch/.test(location.search),locked:false,on:false,sens:+(LS.sorc2sens||1),
   scheme:LS.sorc2sch||'wasd'/* which hands she is played with: wasd, arrows, mouse, pad */,lookT:-99/* when the eye was last turned by hand */,arrows:LS.sorc2arr||'move',auto:LS.sorc2auto!=='0'};
 /* both hands can reach everything: digits and letters on the left for those who walk with the arrows, J K L and friends for those who walk with W A S D */
-const MAP={Digit1:'s1',Numpad1:'s1',KeyJ:'s1',Digit2:'s2',Numpad2:'s2',KeyK:'s2',Digit3:'s3',Numpad3:'s3',KeyE:'s3',KeyL:'s3',Digit4:'s4',Numpad4:'s4',KeyC:'s4',Semicolon:'s4',KeyQ:'vial',KeyH:'vial',KeyU:'vial',KeyF:'blink',KeyI:'blink',Numpad0:'blink',Space:'jump',KeyR:'ult',KeyO:'ult',ShiftLeft:'sprint',ShiftRight:'sprint',Enter:'ok',NumpadEnter:'ok',Escape:'esc',KeyP:'esc',Tab:'lock',KeyT:'lock',KeyB:'broom',KeyY:'broom',KeyX:'sink',KeyN:'sink',KeyV:'center'};
-export const KEYS={wasd:{s1:'KeyJ',s2:'KeyK',s3:'KeyL',s4:'Semicolon',vial:'KeyU',blink:'KeyI',ult:'KeyO',broom:'KeyB',jump:'Space',lock:'Tab',sink:'KeyX',sprint:'ShiftLeft'},arrows:{s1:'Digit1',s2:'Digit2',s3:'Digit3',s4:'Digit4',vial:'KeyQ',blink:'KeyF',ult:'KeyR',broom:'KeyB',jump:'Space',lock:'Tab',sink:'KeyX',sprint:'ShiftLeft'}};
-KEYS.mouse={...KEYS.arrows,s1:'LMB',s2:'RMB',s3:'KeyE'};KEYS.pad={s1:'RT',s2:'LT',s3:'Y',s4:'↓',vial:'↑',blink:'B',ult:'LB',broom:'→',jump:'A',lock:'R3',sink:'←',sprint:'L3'};
+const MAP={Digit1:'s1',Numpad1:'s1',KeyJ:'s1',Digit2:'s2',Numpad2:'s2',KeyK:'s2',Digit3:'s3',Numpad3:'s3',KeyE:'s3',KeyL:'s3',Digit4:'s4',Numpad4:'s4',KeyC:'s4',Semicolon:'s4',Digit5:'s5',Numpad5:'s5',KeyG:'s5',KeyM:'s5',KeyQ:'vial',KeyH:'vial',KeyU:'vial',KeyF:'blink',KeyI:'blink',Numpad0:'blink',Space:'jump',KeyR:'ult',KeyO:'ult',ShiftLeft:'sprint',ShiftRight:'sprint',Enter:'ok',NumpadEnter:'ok',Escape:'esc',KeyP:'esc',Tab:'lock',KeyT:'lock',KeyB:'broom',KeyY:'broom',KeyX:'sink',KeyN:'sink',KeyV:'center'};
+export const KEYS={wasd:{s1:'KeyJ',s2:'KeyK',s3:'KeyL',s4:'Semicolon',s5:'KeyG',vial:'KeyU',blink:'KeyI',ult:'KeyO',broom:'KeyB',jump:'Space',lock:'Tab',sink:'KeyX',sprint:'ShiftLeft'},arrows:{s1:'Digit1',s2:'Digit2',s3:'Digit3',s4:'Digit4',s5:'Digit5',vial:'KeyQ',blink:'KeyF',ult:'KeyR',broom:'KeyB',jump:'Space',lock:'Tab',sink:'KeyX',sprint:'ShiftLeft'}};
+KEYS.mouse={...KEYS.arrows,s1:'LMB',s2:'RMB',s3:'KeyE',s5:'KeyG'};KEYS.pad={s1:'RT',s2:'LT',s3:'Y',s4:'↓',s5:'RB',vial:'↑',blink:'B',ult:'LB',broom:'→',jump:'A',lock:'R3',sink:'←',sprint:'L3'};
 /* what is printed on that key, on this keyboard */
 const LM={};try{const s=JSON.parse(LS.sorc2keys||'{}');Object.assign(LM,s)}catch(e){}
 try{navigator.keyboard&&navigator.keyboard.getLayoutMap&&navigator.keyboard.getLayoutMap().then(m=>{for(const[c,v]of m)LM[c]=v;I.onKeys&&I.onKeys()}).catch(()=>{})}catch(e){}
@@ -27,7 +27,7 @@ addEventListener('mouseup',e=>{release(e.button===0?'s1':e.button===2?'s2':'s3')
 document.addEventListener('pointerlockchange',()=>{const was=I.locked;I.locked=document.pointerLockElement===cv();if(was&&!I.locked&&I.on&&I.onUnlock)I.onUnlock()});
 addEventListener('mousemove',e=>{if(I.locked){I.lx+=e.movementX*.0023*I.sens;I.ly+=e.movementY*.0020*I.sens}else if(I.on&&!I.touch&&(e.buttons&1)){I.lx+=e.movementX*.004;I.ly+=e.movementY*.0035}});
 export const wheel={d:0};addEventListener('wheel',e=>{wheel.d+=Math.sign(e.deltaY)},{passive:true});
-const PB={0:'jump',1:'blink',2:'s2',3:'s3',4:'ult',5:'s1',7:'s1',6:'s2',10:'sprint',11:'lock',9:'esc',12:'vial',13:'s4',14:'sink',15:'broom'},PS={};
+const PB={0:'jump',1:'blink',2:'s2',3:'s3',4:'ult',5:'s5',7:'s1',6:'s2',10:'sprint',11:'lock',9:'esc',12:'vial',13:'s4',14:'sink',15:'broom'},PS={};
 let tm=null;export function touchMove(x,y,run){tm=x==null?null:{x,y,run}}
 export function poll(){const ar=I.arrows==='move';let x=(K.KeyD||ar&&K.ArrowRight?1:0)-(K.KeyA||ar&&K.ArrowLeft?1:0),y=(K.KeyW||ar&&K.ArrowUp?1:0)-(K.KeyS||ar&&K.ArrowDown?1:0);I.sprint=I.down.sprint?1:0;
   if(!ar&&I.on){const d=Math.min(.05,G.dtR||.016);I.lx+=((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*2.3*d*I.sens;I.ly+=((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*1.4*d*I.sens}else if(!ar){y+=(K.ArrowUp?1:0)-(K.ArrowDown?1:0);x+=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0)}

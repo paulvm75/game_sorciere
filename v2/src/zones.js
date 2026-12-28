@@ -37,7 +37,7 @@ export function buildIce(){if(ice)return ice;const g=new THREE.PlaneGeometry(420
 export const iceHit=(p,r,k=1)=>{iceU.hit.value.set(p.x,p.z,r,k);tween(3.2,q=>iceU.hit.value.w=k*(1-q))};
 /* ---------- the roofs of the quay ---------- */
 const STACK=[-54,-40,-28,-17,-6,6,18];const roofY=z=>{const d=-z;return d<19?lerp(20.36,21.70,clamp01((d-14.05)/4.95)):lerp(21.70,20.40,clamp01((d-19)/4.8))};
-export const ROOF={x:-1,z:-18.9,rx:20.5,rz:4.5};
+export const ROOF={x:-1,z:-18.9,rx:20.5,rz:4.5,k:'mist',why:'The roofs end here. The cat will not let you go further'};
 /* ---------- the bone cellar ---------- */
 export const CATA={x:600,z:0,R:16.0};let cata=null;
 async function buildCata(){const[g,K,J]=await Promise.all([load('a/cata.glb'),fetch('a/cata.json').then(r=>r.json()),fetch('a/cata_l.json').then(r=>r.json())]);const kk={a:K.a,b:K.b};const D=normalize(vec3(CATA.x,5.5,CATA.z).sub(positionWorld));const o=p=>({inside:0,nosnow:1,K:kk,dir:D,...p});

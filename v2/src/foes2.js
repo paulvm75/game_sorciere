@@ -1,7 +1,7 @@
 /* Act I, the guardians: the Nine-Tails, the winter, the cat, the thing under the street, the queen, and the man who drew them all. */
 import {THREE,V,G,U,TAU,rand,lerp,damp,clamp01,lerpAng,ease,scene,camera,onTick,after,slowmo,flash,tween,noiseTex} from './core.js';import {positionLocal,texture,uniform,vec2,vec3,float,mix,smoothstep,saturate,pow,normalize,uv,positionWorld,cameraPosition,time,abs,length} from 'three/tsl';
 import {W,groundY,glow} from './world.js';import {make,creature,tails,katana} from './actors.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {puff,T,boom,smoke,sparks,embers,ribbon,orb,mark,sph,kill} from './vfx.js';
-import {P,E,hurt,gain,shoot,eDt,clearShots} from './play.js';import {sfx,voice} from './audio.js';import * as UI from './ui.js';import {Foe,DIFF,comet,demon,flameShot} from './foes.js';import {I} from './input.js';import {iceHit} from './zones.js';import {L} from './mats.js';
+import {P,E,hurt,gain,shoot,eDt,clearShots,warmth} from './play.js';import {sfx,voice} from './audio.js';import * as UI from './ui.js';import {Foe,DIFF,comet,demon,flameShot} from './foes.js';import {I} from './input.js';import {iceHit} from './zones.js';import {L} from './mats.js';
 const a=V(),b=V();export const dxz=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);const pp=()=>P.A.pos;const near=(p,r)=>dxz(p,pp())<r;
 /* ---------- things they all use ---------- */
 export function hitAt(p,r,d,o={}){if(near(p,r)&&pp().y-groundY(pp().x,pp().z)<(o.h??2.2))return hurt(d*DIFF.k,p,o);return false}
@@ -32,8 +32,8 @@ export class Boss extends Foe{constructor(A,o){super(A,{boss:1,st:'wait',ph:1,n:
   rest(){}rise(){}
   done(c){this.f=null;this.striking=false;this.st='think';this.calm&&this.calm();this.cd=(c??rand(.8,1.4))*(this.ph>1?.65:1)/Math.sqrt(DIFF.k)}
   halt(){this.f=null;this.striking=false;this.calm&&this.calm()}
-  hurt(d,kind){this.poise+=d;UI.bossHp(this.hp/this.max);if(this.ph===1&&this.hp<this.max*(this.at??.5)){this.phase();return}if(this.poise>this.need&&!(this.broken>0)&&!this.ghost&&!this.noBreak){this.breakIt()}}
-  breakIt(){this.halt();this.st='broken';this.broken=4;UI.call('It falters');sfx('g_shatter',{v:.5,p:this.pos});sfx('g_combo',{v:.4});if(this.hurtV)this.say(this.hurtV[Math.random()*this.hurtV.length|0],3);slowmo(.25,.5);G.shake=.7;this.fall&&this.fall()}
+  hurt(d,kind){this.poise+=d*(kind==='stone'?1.8:1);UI.bossHp(this.hp/this.max);if(this.ph===1&&this.hp<this.max*(this.at??.5)){this.phase();return}if(this.poise>this.need&&!(this.broken>0)&&!this.ghost&&!this.noBreak){this.breakIt()}}
+  breakIt(){this.halt();this.st='broken';this.broken=4;warmth(V(this.pos.x,this.pos.y+1.4,this.pos.z),14,5);UI.call('It falters');sfx('g_shatter',{v:.5,p:this.pos});sfx('g_combo',{v:.4});if(this.hurtV)this.say(this.hurtV[Math.random()*this.hurtV.length|0],3);slowmo(.25,.5);G.shake=.7;this.fall&&this.fall()}
   phase(){this.halt();this.ph=2;this.immune=1;this.st='wait';this.thaw();this.broken=0;this.poise=0;this.ghost=0;this.floor();this.onPhase&&this.onPhase()}
   freeze(){if(this.ghost||this.noFreeze)return;this.halt();super.freeze();this.st='think';this.cd=.4}
   free(){this.halt()}
@@ -121,7 +121,7 @@ class Small extends Foe{constructor(A,o){super(A,o);this.st='in';this.cd=rand(.4
   free(){if(this.tok){this.tok=0;TOK2=Math.max(0,TOK2-1)}this.striking=false;const p=this.A.p;p.lunge=p.bite=p.crouch=p.rear=p.toss=0}
   freeze(){this.free();this.st='go';super.freeze()}
   hurt(d,kind,from){this.poise+=d;if(from){b.copy(this.pos).sub(from).setY(0).normalize();this.kx=b.x;this.kz=b.z;this.kb=kind==='fire'?1:.4}if(this.frz>0)return;if(this.poise>26){this.poise=0;this.free();this.st='hurt';this.w=.4;this.A.p.toss=1;after(.25,()=>this.A.p.toss=0)}}
-  die(from){if(!this.alive)return;this.alive=false;const po=this.pois>0;this.free();this.thaw();const A=this.A;A.ts=1;A.p.down=1;A.sp=0;sfx(this.n==='pig'?'g_kill':'squelch',{v:.5,p:this.pos});gain(.05);P.kills++;after(.35,()=>{tween(.8,k=>{A.un.dis.value=k;if(Math.random()<.5)embers(this.pos,1,{r:.4,h:.6})},()=>this.remove())});this.onDie&&this.onDie(this,po)}}
+  die(from){if(!this.alive)return;this.alive=false;const po=this.pois>0;this.free();this.thaw();const A=this.A;A.ts=1;A.p.down=1;A.sp=0;sfx(this.n==='pig'?'g_kill':'squelch',{v:.5,p:this.pos});gain(.05);P.kills++;warmth(V(this.pos.x,this.pos.y+.6,this.pos.z),6,2);after(.35,()=>{tween(.8,k=>{A.un.dis.value=k;if(Math.random()<.5)embers(this.pos,1,{r:.4,h:.6})},()=>this.remove())});this.onDie&&this.onDie(this,po)}}
 /* =====================  MORWEN  ===================== */
 /* the abyss itself: black water that climbs out of the stones, red where it eats them */
 let TD=null;export function tide(){if(TD)return TD;const g=new THREE.CircleGeometry(26,72);g.rotateX(-Math.PI/2);const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});const p=positionWorld.xz,NT=noiseTex();const n1=texture(NT,p.mul(.060).add(vec2(time.mul(.020),time.mul(-.013)))).r,n2=texture(NT,p.mul(.17).sub(vec2(time.mul(.031),time.mul(.018)))).g;const v=abs(n1.sub(n2));const vein=smoothstep(.040,.0,v);const Vv=normalize(cameraPosition.sub(positionWorld));const fr=pow(float(1).sub(saturate(Vv.y)),3);const o=uniform(0);const r=length(uv().sub(.5)).mul(2);
