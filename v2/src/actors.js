@@ -71,7 +71,7 @@ export class Actor{
   dir(v=V()){return v.set(Math.sin(this.face),0,Math.cos(this.face))}
   right(v=V()){return v.set(-Math.cos(this.face),0,Math.sin(this.face))}
   faceTo(p,k=1){this.face=lerpAng(this.face,Math.atan2(p.x-this.pos.x,p.z-this.pos.z),k)}
-  show(b){this.g.visible=b;if(!b&&this.fires)for(const q of this.fires)q.a=0;return this}
+  show(b){this.g.visible=b;if(!b)bare(this);return this}
   tick(dt){if(!this.g.visible&&!this.always)return;this.t+=dt;this.g.rotation.y=this.face;/* the mixer skips tracks that did not change, so last frame's turn is taken off by hand */if(this.pv){for(const[b,q]of this.pv)b.quaternion.copy(q);this.pv=null}if(this.sv)for(const[b,q]of this.sv)b.quaternion.copy(q);this.mix.update(dt*this.ts);if(this.stiff){const K=this.legK??1;this.pv=this.pv||new Map();for(const[b,q,k]of this.stiff){this.pv.set(b,b.quaternion.clone());b.quaternion.slerp(q,k*K)}}
     if(this.un.blink){/* everyone blinks */this.bt=(this.bt??rand(.5,4))-dt;if(this.bt<0){this.bt=Math.random()<.18?.28:rand(2.2,5.6);this.bk=.17}this.bk=Math.max(0,(this.bk||0)-dt);const q=this.shut!=null?this.shut:this.bk>0?Math.sin(Math.min(1,(.17-this.bk)/.17)*Math.PI):0;this.un.blink.value=Math.min(1,q*1.15)}this.un.hit.value=Math.max(0,this.un.hit.value-dt*5);
     if(this.lookP){const h=this.bones.Head,n=this.bones.neck;if(h){h.updateWorldMatrix(true,false);_a.setFromMatrixPosition(h.matrixWorld);_b.copy(this.lookP.isVector3?this.lookP:this.lookP()).sub(_a);let y=Math.atan2(_b.x,_b.z)-this.face;y=Math.atan2(Math.sin(y),Math.cos(y));const p=Math.atan2(_b.y,Math.hypot(_b.x,_b.z));this.ly=damp(this.ly||0,Math.max(-1,Math.min(1,y))*(Math.abs(y)<2.2?1:0),5,dt);this.lp=damp(this.lp||0,Math.max(/* the brim would hide her eyes */this.key==='maelle'?.0:-.5,Math.min(.5,p+(this.key==='maelle'?.06:0))),5,dt)}}else{this.ly=damp(this.ly||0,0,5,dt);this.lp=damp(this.lp||0,0,5,dt)}
@@ -80,7 +80,9 @@ export class Actor{
   remove(){scene.remove(this.g);const i=ACTORS.indexOf(this);if(i>=0)ACTORS.splice(i,1);this.gone=1}}
 const _a=V(),_b=V(),_u=V(),_q=new THREE.Quaternion(),_r=new THREE.Quaternion(),_r2=new THREE.Quaternion();
 export async function make(key){return new Actor(await loadChar(key),key)}
-G.late.push(dt=>{for(const a of ACTORS.slice())try{a.tick(dt)}catch(e){if(!a._e){a._e=1;console.error('actor',a.key,e)}}});
+/* what somebody wears or carries leaves the stage with them */
+const bare=a=>{if(a.tailG)a.tailG.visible=false;if(a.wand)a.wand.g.visible=false;if(a.fires)for(const q of a.fires)q.a=0};
+G.late.push(dt=>{for(const a of ACTORS.slice())try{if(!a.g.visible)bare(a);a.tick(dt)}catch(e){if(!a._e){a._e=1;console.error('actor',a.key,e)}}});
 /* ---------- Maëlle's wand: ebony, a twisted grip threaded with gold ---------- */
 export function wand(A){const g=new THREE.Group(),NS=16,NT=80,pos=[],ix=[],uvs=[];const R=t=>{const y=t*.42;if(y<.012)return .0082*Math.sqrt(Math.max(.02,y/.012));if(y<.115)return .0088+.0011*Math.sin((y-.012)/.103*Math.PI);if(y<.135)return lerp(.0088,.0070,(y-.115)/.02);const k=(y-.135)/.285;return lerp(.0070,.0019,Math.pow(k,.82))*(1+.05*Math.sin(k*19)*(1-k))};const bend=t=>.0042*Math.sin(t*Math.PI*1.15)*t;
   for(let i=0;i<=NT;i++){const t=i/NT,y=t*.42,gr=y>.014&&y<.117?Math.min(1,Math.min(y-.014,.117-y)/.008):0;for(let j=0;j<=NS;j++){const a=j/NS*TAU,r=R(t)*(1+gr*.15*Math.cos(3*(a-y*62)));pos.push(Math.cos(a)*r+bend(t),y-.066,Math.sin(a)*r);uvs.push(j/NS,t*3)}}for(let i=0;i<NT;i++)for(let j=0;j<NS;j++){const a=i*(NS+1)+j,b=a+NS+1;ix.push(a,b,a+1,b,b+1,a+1)}
@@ -115,7 +117,7 @@ export class Creature{constructor(g,key,o={}){this.key=key;this.g=new THREE.Grou
   head(v=V()){return this.bone('head',v)}hand(){return this.bone('fl3')}chest(v=V()){return this.bone('chest',v)}
   dir(v=V()){return v.set(Math.sin(this.face),0,Math.cos(this.face))}right(v=V()){return v.set(-Math.cos(this.face),0,Math.sin(this.face))}
   faceTo(p,k=1){this.face=lerpAng(this.face,Math.atan2(p.x-this.pos.x,p.z-this.pos.z),k)}
-  show(b){this.g.visible=b;return this}
+  show(b){this.g.visible=b;if(!b)bare(this);return this}
   /* r(name,x,y,z): turn, eased towards the target so that poses always melt into each other */
   r(n,x=0,y=0,z=0,l=12){const b=this.bones[n];if(!b)return;const q=this.rot[n]||(this.rot[n]=[0,0,0]);const k=1-Math.exp(-l*(this._dt||.016));q[0]+=(x-q[0])*k;q[1]+=(y-q[1])*k;q[2]+=(z-q[2])*k;_r.setFromEuler(_e.set(q[0],q[1],q[2],'YXZ'));b.quaternion.copy(b.r0).multiply(b.q0i).multiply(_r).multiply(b.q0)}
   tick(dt){if(!this.g.visible&&!this.always)return;dt*=this.ts;this._dt=dt;this.t+=dt;this.g.rotation.y=this.face;this.un.hit.value=Math.max(0,this.un.hit.value-dt*4);if(dt>0)this.pose&&this.pose(dt);this.onTick&&this.onTick(dt)}
