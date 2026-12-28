@@ -18,6 +18,7 @@ export class Foe{constructor(A,o){Object.assign(this,{A,pos:A.pos,r:.5,h:1.8,hp:
   steam(k=1){const p=V(this.pos.x,this.pos.y+1,this.pos.z);this.thaw();smoke(p,14*k|0,1.2,{c:0xe8f0ff,c2:0x8090a8,a:.7,out:4,up:1.6,l:1.2});puff({t:T.RING,p,s0:.5,s1:8,l:.4,c:0xe0f0ff,i:1.4,fi:.01});sfx('g_shatter',{v:.6,p});sfx('g_hiss',{v:.5,p});UI.call('Steam burst');G.shake=Math.max(G.shake,.6);slowmo(.25,.12);for(const e of E.slice())if(e!==this&&e.alive&&dxz(e.pos,p)<4.2)e.hit(26*k,'steam',p)}
   remove(){this.gone=1;this.off();const i=E.indexOf(this);if(i>=0)E.splice(i,1);if(this.el)this.el.remove();this.A.remove()}}
 /* ---------- the demon: burning cracks, long claws. It tells you before it strikes ---------- */
+const wantsDuel=b=>G.duel&&G.duel[0](b),duel=b=>G.duel[1](b);/* the struggle of two spells lives in clash.js */import {pose} from './pose.js';
 let TOK=0;
 export async function demon(p,o={}){const A=await make('demon');A.pos.copy(p);A.pos.y=groundY(p.x,p.z);const D=new Demon(A,{hp:o.big?230:o.imp?40:88,max:o.big?230:o.imp?40:88,r:o.big?.75:o.imp?.4:.5,h:o.big?2.4:o.imp?1.2:1.85,big:o.big,imp:o.imp,spd:o.imp?1.5:1,thr:o.thr});if(o.big)A.model.scale.multiplyScalar(1.3);if(o.imp){A.model.scale.multiplyScalar(.64);A.un.rimC.value.setRGB(1.4,.5,.2)}A.play('Zombie_Idle_Loop',{fade:0});A.un.dis.value=1;A.un.disC.value.setRGB(3,.9,.2);
   smoke(A.pos,12,1.1,{c:0x3a2c5c,c2:0x050309,a:.85,h:1.6,r:.7,out:1.2,up:1.2});embers(A.pos,14,{r:.7,h:1.8});glow(V(p.x,A.pos.y+1,p.z),0xff6a20,30,.9,10);sfx('g_hiss',{v:.5,p});sfx('garg',{v:.35,p,rate:o.big?.7:1});mark('scorch',p,1.3,6);tween(.9,k=>{A.un.dis.value=1-k},()=>{if(!D.hold)D.st='walk'});if(P.A)A.faceTo(P.A.pos);return D}
@@ -44,13 +45,14 @@ export const clearFoes=()=>{for(const e of E.slice())e.free&&e.free(),e.remove()
 export const ARENA={x:48,z:-9.5,rx:16.8,rz:17.2,k:'fire',why:'Hakuko has closed the square with fire. Nobody leaves until the fight is over'};
 export const CAGE={x:48,z:-17.4,rx:10.4,rz:8.4,k:'fire',why:'She has drawn the fire closer. Fight inside it'};
 export const inA=p=>{p.x=Math.max(CUR.x-CUR.rx+.6,Math.min(CUR.x+CUR.rx-.6,p.x));p.z=Math.max(CUR.z-CUR.rz+.6,Math.min(CUR.z+CUR.rz-.6,p.z));solve(p,.5);return p};
-export class Fox extends Foe{constructor(A){super(A,{boss:1,hp:2400,max:2400,r:.55,h:1.95,st:'wait',ph:1});this.n=0;this.vt=0}
+export class Fox extends Foe{constructor(A){super(A,{boss:1,hp:2400,max:2400,r:.55,h:1.95,st:'wait',ph:1});this.n=0;this.vt=0;this.duels=[.74,.24]}
+  beam(){const A=this.A;let on=0;return{c:[0xffa040,0xe02a06,0xffe8b0],sx:'hkfire',his:()=>A.hand('Right').lerp(A.hand('Left'),.4).addScaledVector(A.dir(V()),.25),foe:()=>{if(!on){on=1;A.free();A.play('Idle_Loop',{force:true,fade:.1});pose(A,'push',{t:.25})}},rest:()=>{A.free();A.loop('Idle_Loop',{fade:.3})}}}
   start(){this.st='think';this.cd=.8}
   say(k){if(G.t-this.vt<7)return;this.vt=G.t;voice(k,this.A,{noduck:1})}
   think(dt){const A=this.A,q=P.A.pos,d=dxz(this.pos,q);if(this.st==='wait')return;if(!P.alive){A.loop('Idle_FoldArms_Loop',{fade:.5});return}
     if(this.broken>0){this.broken-=dt;if(this.broken<=0){this.broken=0;this.poise=0;A.free();A.loop('Idle_Loop',{fade:.4});A.un.aura.value.setRGB(0,0,0);this.st='think';this.cd=.4;this.hop()}return}
     if(this.st==='think'){A.faceTo(q,1-Math.exp(-7*dt));this.cd-=dt;/* she prowls at mid distance, half turned */const s=this.sd||(this.sd=1);if(Math.random()<dt*.4)this.sd=-s;const nx=Math.sin(A.face),nz=Math.cos(A.face);const w=d<5?-1:d>9?1:0;const sp=2.1;b.set(-nz*s+nx*w,0,nx*s+nz*w).normalize();this.pos.addScaledVector(b,sp*dt);inA(this.pos);this.pos.y=groundY(this.pos.x,this.pos.z);A.loop('Walk_Formal_Loop',{fade:.3,ts:1.5});
-      if(this.cd<=0){const L=this.ph===1?['volley','claw','slam','volley','claw','rain']:['mirage','claw','rain','slam','volley','claw','slam'];let n=L[this.n++%L.length];if(d>11&&n==='claw')n='slam';this[n]()}return}
+      if(this.cd<=0){if(wantsDuel(this)){duel(this);return}const L=this.ph===1?['volley','claw','slam','volley','claw','rain']:['mirage','claw','rain','slam','volley','claw','slam'];let n=L[this.n++%L.length];if(d>11&&n==='claw')n='slam';this[n]()}return}
     if(this.f){this.w+=dt;this.f(dt)}}
   done(c){this.f=null;this.striking=false;this.st='think';this.cd=(c??rand(.9,1.5))*(this.ph===2?.7:1)/Math.sqrt(DIFF.k);this.A.free();this.A.casting=0}
   set(n){this.st=n;this.w=0}
@@ -75,7 +77,7 @@ export class Fox extends Foe{constructor(A){super(A,{boss:1,hp:2400,max:2400,r:.
   free(){this.stop()}
   die(){if(!this.alive)return;this.alive=false;this.stop();this.thaw();this.hp=0;UI.bossHp(0);this.A.ts=1;this.pos.y=groundY(this.pos.x,this.pos.z);this.onDie&&this.onDie()}
   tickBar(){UI.bossHp(this.hp/this.max)}}
-class Mirage extends Foe{think(dt){this.A.faceTo(P.A.pos,1-Math.exp(-8*dt))}hit(){this.pop();gain(.05)}pop(){if(!this.alive)return;this.alive=false;this.own.puffAt(this.pos);sfx('hkpop',{v:.4,p:this.pos});this.remove()}free(){}}
+class Mirage extends Foe{die(){this.pop()}think(dt){this.A.faceTo(P.A.pos,1-Math.exp(-8*dt))}hit(){this.pop();gain(.05)}pop(){if(!this.alive)return;this.alive=false;this.own.puffAt(this.pos);sfx('hkpop',{v:.4,p:this.pos});this.remove()}free(){}}
 export function flameShot(p,sp,dmg){const o=orb(0xffc870,0xff4a10,.2);const v=V(P.A.pos.x,P.A.pos.y+1,P.A.pos.z).sub(p).setLength(sp);const S=shoot({foe:1,pos:p.clone(),vel:v,sp,to:P.A,home:.9,dmg,r:.55,life:3,upd:()=>{o.position.copy(S.pos);puff({t:T.FLAME,p:S.pos,v:V(0,.4,0),s0:.6,s1:.2,l:.26,c:0xffb050,c2:0xe02a06,f0:rand(0,30),f1:62,fi:.05})},end:()=>{scene.remove(o);boom(S.pos.clone(),.4,{shake:.1});sfx('hitfire',{v:.3,p:S.pos})},kill(){scene.remove(o)}})}
 /* fire out of the sky */
 export function comet(p,s=1,dmg=0,t=1.0){mark('danger',p,1.75*s,t);const e=V(p.x,groundY(p.x,p.z),p.z),f=V(p.x+7,e.y+20,p.z+6);const o=orb(0xffc060,0xff3a08,.42*s);const rb=ribbon(()=>o.position,{c:0xffc060,c2:0xd02000,w:1.1*s,life:.35,i:2});o.position.copy(f);const st=.45;after(st*t,()=>sfx('g_meteor',{v:.25,p:e,rate:1.4}));tween(t,k=>{const q=clamp01((k-st)/(1-st));o.position.lerpVectors(f,e,q*q*.6+q*.4);o.visible=q>0;if(q>0)puff({t:T.FLAME,p:o.position,v:V(1,1,1),s0:1.1*s,s1:.3,l:.3,c:0xffa040,c2:0xe02a06,f0:rand(0,30),f1:62})},()=>{scene.remove(o);rb.stop();boom(V(e.x,e.y+.4,e.z),.85*s,{shake:.25});mark('scorch',e,1.7*s,7);sfx('hitfire',{v:.5,p:e});if(dmg&&dxz(e,P.A.pos)<1.85*s&&P.A.pos.y<1.6)hurt(dmg,e)})}
