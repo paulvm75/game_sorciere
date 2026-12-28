@@ -7,6 +7,7 @@ const ICON={s1:'<path d="M8 40C16 30 22 27 40 8 33 24 31 30 22 38 17 42 12 42 8 
 const svg=(i)=>`<svg viewBox="0 0 48 48">${ICON[i]}</svg>`;
 export function initUi(){
   document.head.insertAdjacentHTML('beforeend',`<style>
+@media(min-width:760px) and (max-height:860px){#menu .in{zoom:.86}}@media(min-width:760px) and (max-height:640px){#menu .in{zoom:.68}}
 @font-face{font-family:Forum;src:url(a/forum.woff2);font-display:block}@font-face{font-family:AS;src:url(a/as4.woff2);font-weight:400;font-display:block}@font-face{font-family:AS;src:url(a/as7.woff2);font-weight:700}@font-face{font-family:AS;src:url(a/as4i.woff2);font-style:italic}
 :root{--bone:#f1e7d3;--dim:#b9b2a6;--brass:#d8a85a;--ember:#ff7b31;--ink:#090d18;--ice:#9fd4ff;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#05070d;color:var(--bone);font:400 17px/1.4 AS,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
