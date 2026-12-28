@@ -10,7 +10,7 @@ export const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),TAU=Math.PI*2,clamp01=x=>
 export const lerpAng=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k};
 export const Q=new URLSearchParams(location.search);
 export const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.08,900);
-export const G={t:0,dt:0,slow:1,slowT:0,shake:0,paused:false,q:2,ticks:[],mode:'menu',ready:false};
+export const G={t:0,dt:0,slow:1,slowT:0,shake:0,paused:false,q:2,ticks:[],late:[]/* bodies, once everyone has moved */,mode:'menu',ready:false};
 export const onTick=f=>{G.ticks.push(f);return()=>{const i=G.ticks.indexOf(f);if(i>=0)G.ticks.splice(i,1)}};
 /* ---------- waits that follow the game clock (they stop with the pause and stretch with slow motion) ---------- */
 const TM=[];export function after(s,f){const o={t:s,f};TM.push(o);return o}export const cancel=o=>{const i=TM.indexOf(o);if(i>=0)TM.splice(i,1)};
@@ -65,7 +65,7 @@ function buildPipe(){
 /* ---------- frame ---------- */
 let last=0;export function step(real){const dtR=Math.min(real,.05);if(G.slowT>0){G.slowT-=dtR;if(G.slowT<=0)G.slow=1}
   const dt=G.paused?0:dtR*G.slow;G.dt=dt;G.dtR=dtR;G.t+=dt;if(!G.paused)for(let i=TM.length-1;i>=0;i--){const o=TM[i];if(!o)continue;o.t-=dt;if(o.t<=0){TM.splice(TM.indexOf(o),1);try{o.f()}catch(e){console.error('after',e)}}}
-  for(const f of G.ticks.slice())try{f(dt,dtR)}catch(e){if(!f._e){f._e=1;console.error('tick',e)}}}
+  for(const f of G.ticks.slice())try{f(dt,dtR)}catch(e){if(!f._e){f._e=1;console.error('tick',e)}}for(const f of G.late)f(dt,dtR)}
 export function render(){pipe.render()}
 export function start(){last=performance.now();renderer.setAnimationLoop(()=>{const n=performance.now();const d=(n-last)/1000;last=n;if(G.manual)return;step(d);render();adapt(d)})}
 /* resolution follows the machine: it drops a notch when frames are late, and climbs back when there is room */

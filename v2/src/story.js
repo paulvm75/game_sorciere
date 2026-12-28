@@ -5,7 +5,7 @@ import {make,wand,tails,foxfire,Smoke} from './actors.js';import {puff,T,kill,bo
 import {P,E,setPlayer,startPlay,stopPlay,heal,clearShots} from './play.js';import {demon,clearFoes,Fox,ARENA,fireRing,comet} from './foes.js';
 import {I,took,clearHits} from './input.js';import * as UI from './ui.js';import {sfx,voice,music,pre,musicEl,VOL} from './audio.js';import {C,shot,close,over,two,freeCam} from './cam.js';
 import {ST,until,pause,cutscene} from './cut.js';import {zone,mood,weather} from './zones.js';import {setEat,eatOn} from './mats.js';import {clearSmall} from './foes2.js';
-export const CAST={};export const K=n=>I.touch?({s1:'the bolt',s2:'the flame',s3:'the ice',blink:'the swirl',ult:'the watch'})[n]:({s1:'<kbd>Left click</kbd>',s2:'<kbd>Right click</kbd>',s3:'<kbd>3</kbd>',blink:'<kbd>F</kbd>',ult:'<kbd>R</kbd>'})[n];
+export const CAST={};export const K=n=>I.touch?({s1:'the bolt',s2:'the flame',s3:'the ice',blink:'the swirl',ult:'the watch'})[n]:`<kbd>${UI.keyOfK(n)}</kbd>`;
 export const F=k=>k*k*(3-2*k);export const at=(p,y=0)=>V(p.x,p.y+y,p.z);export const save=c=>{localStorage.sorc2cp=c};
 /* ---------- the light: a small living spark that follows its owner ---------- */
 class Light{constructor(p){this.pos=p.clone();this.to=null;this.s=1;this.t=0;this.g=puff({t:T.GLOW,p,s0:.5,l:9,keep:1,c:0xffb054,c2:0xffffff,i:2.2,bias:.3});this.l=glow(this.pos,0xffb060,1.5,0,7);this.rb=ribbon(()=>this.pos,{c:0xffe0a0,c2:0xff8a20,w:.035,life:.4,i:1.6});this.off=onTick(dt=>{this.t+=dt;if(this.to){const q=this.to(this.t);const k=1-Math.exp(-(this.k||7)*dt);this.pos.lerp(q,k)}const f=this.s*(.92+.08*Math.sin(this.t*9));this.g.x=this.pos.x;this.g.y=this.pos.y;this.g.z=this.pos.z;this.g.s0=this.g.s1=.5*f;this.l.power=1.5*this.s*(this.pw||1);if(Math.random()<dt*16*this.s)puff({t:T.GLOW,p:this.pos,v:sph(.25),s0:.035,s1:.005,l:rand(.5,1.1),c:0xffc060,c2:0xffffff,i:5,g:.12})})}
@@ -35,7 +35,7 @@ async function attic1(kid,gr,tk){
     s.shot(close(gr,{d:1.15,s:.34,y:.0}),{fov:36});await s.say('Grandma','Maëlle. Come here, little one. I have something for you.','op_g1',gr);gr.loop('Idle_Loop',{fade:.4});
     s.shot(over(gr,kid,{d:.8,s:.45,y:.10,ly:.0}),{fov:40});await s.wait(1.5)},{keep:0});
   if(ST.tok!==tk)return;if(!AT.vis)AT.on(true);W.focus=kid.pos;gr.lookP=()=>kid.head(V());UI.black(false,.7);kid.lookP=null;C.hy=.80;C.want=2.1;C.min=1.3;C.max=2.8;C.sh=.22;C.dist=1.6;
-  startPlay({mode:'kid',yaw:Math.atan2(gr.pos.x-kid.pos.x,gr.pos.z-kid.pos.z),pitch:.10});UI.objective('Go to Grandma');UI.hint(I.touch?'Push the left side to walk':'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk, mouse to look');
+  startPlay({mode:'kid',yaw:Math.atan2(gr.pos.x-kid.pos.x,gr.pos.z-kid.pos.z),pitch:.10});UI.objective('Go to Grandma');UI.hint(I.touch?'Push the left side to walk':UI.kbMove()+' or arrows to walk');
   await until(()=>{UI.way(at(gr.pos,1.72),'');return kid.pos.distanceTo(gr.pos)<1.25});
   UI.way();UI.hint();UI.objective();stopPlay();
   await cutscene(async s=>{kid.loop('Idle_Loop',{fade:.3});kid.pos.copy(R(.18,0,3.95));kid.faceTo(gr.pos);gr.faceTo(kid.pos);kid.lookP=()=>X.li?X.li.pos:gr.head(V());gr.lookP=()=>X.li&&s._g?X.li.pos:kid.head(V());lull&&lull.stop(3);
