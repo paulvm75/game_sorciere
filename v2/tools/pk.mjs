@@ -2,6 +2,7 @@ import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-
 await MeshoptDecoder.ready;await MeshoptEncoder.ready;await MeshoptSimplifier.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder});
 const cfg={maelle:{tex:2048},kid:{tex:1024},gran:{tex:1024},hakuko:{tex:2048},demon:{tex:1024},kaen:{tex:2048},kaenlb:{tex:2048},morwen:{tex:2048},giant:{tex:2048},bilel:{tex:1024}};
 for(const k of (process.argv[2]||'maelle,kid,gran,hakuko,demon').split(',')){const J=JSON.parse(fs.readFileSync(k+'.json'));const d=await io.readBinary(new Uint8Array(fs.readFileSync('out/'+k+'.glb')));const r=d.getRoot();await d.transform(dequantize());
+ /*texfix*/if(process.env['TEX_'+k])for(const m of r.listMaterials()){m.getBaseColorTexture().setImage(new Uint8Array(fs.readFileSync(process.env['TEX_'+k]))).setMimeType('image/png');m.setEmissiveTexture(null)}
  for(const a of r.listAnimations())a.dispose();const buf=r.listBuffers()[0];const nd={};for(const n of r.listNodes())nd[n.getName()]=n;
  if(J.geo){const pr=r.listMeshes()[0].listPrimitives()[0];const P=pr.getAttribute('POSITION'),N=pr.getAttribute('NORMAL');if(P.getCount()*3!==J.geo.p.length)throw 'count';P.setArray(new Float32Array(J.geo.p));N&&N.setArray(new Float32Array(J.geo.n))}
  for(const cn in J.clips){const c=J.clips[cn];const an=d.createAnimation(cn);const t=d.createAccessor().setType('SCALAR').setArray(new Float32Array(Array.from({length:c.n},(_,i)=>i/(c.n-1)*c.d))).setBuffer(buf);

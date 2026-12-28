@@ -33,7 +33,7 @@ function look(src,key,un){const m=new THREE.MeshPhysicalNodeMaterial({side:THREE
   m.colorNode=col;m.roughnessNode=rough;m.iridescence=0;
   /* light passing through skin and thin cloth, a cool edge from behind, the warm fill of the street */
   const back=saturate(dot(normalWorld,un.md).mul(.5).add(.5));em=em.add(col.mul(vec3(.055,.065,.095).add(skin.mul(vec3(.075,.05,.04)))).mul(un.fill)).add(un.rimC.mul(fr).mul(back.mul(.8).add(.25)).mul(col.mul(.7).add(.22)));
-  em=em.add(vec3(1.0,.72,.45).mul(un.hit).mul(fr.mul(1.6).add(.45)));em=em.add(un.aura.mul(fr).mul(1.6));
+  em=em.add(vec3(1.0,.72,.45).mul(un.hit).mul(fr.mul(1.9).add(.20)));em=em.add(un.aura.mul(fr).mul(1.6));
   /* burning away */
   const n=texture(noiseTex(),vec2(positionLocal.x.add(positionLocal.z),positionLocal.y).mul(1.3)).r.mul(.7).add(texture(noiseTex(),vec2(positionLocal.x.sub(positionLocal.z),positionLocal.y).mul(3.7)).g.mul(.3));const cut=n.sub(un.dis.mul(1.05).sub(.02));m.maskNode=cut.greaterThan(0);em=em.add(un.disC.mul(smoothstep(.09,0,cut)).mul(step(.001,un.dis)).mul(5));
   if(un.jaw)jaw(m,un,(a)=>{m.colorNode=mix(m.colorNode,a.col,a.k);em=mix(em,a.col.mul(.15),a.k)},col);

@@ -1,6 +1,6 @@
 /* The other places: the frozen Seine, the zinc roofs, the bone cellar, and the two ends of the world. And the weather. */
 import {THREE,V,G,U,TAU,rand,lerp,clamp01,scene,camera,onTick,noiseTex,tween,ease} from './core.js';
-import {W,load,moon,hemi,rim,skyU,riverU,charL} from './world.js';import {L,tex,stat,groundMats,staticLN,STAT,setEat,lampGlass} from './mats.js';import {puff,T,kill} from './vfx.js';
+import {W,load,moon,hemi,rim,skyU,riverU,charL} from './world.js';import {L,tex,stat,groundMats,staticLN,STAT,setEat,lampGlass} from './mats.js';import {puff,T,kill} from './vfx.js';import {buildCity,enterCity,leaveCity} from './sky.js';
 import {texture,uniform,vec2,vec3,vec4,float,mix,smoothstep,saturate,max,min,pow,dot,normalize,uv,positionWorld,cameraPosition,reflect,time,sin,cos,fract,floor,abs,exp,length,atan,asin,normalMap,normalWorld,instanceIndex,positionGeometry,Fn,cameraViewMatrix,cameraProjectionMatrix,hash,varying,step,positionLocal,round} from 'three/tsl';
 /* ---------- moods: sky, mist, lamps, moon, all sliding from one night to the next ---------- */
 const col=(r,g,b)=>new THREE.Color(r,g,b);
@@ -8,6 +8,7 @@ const M0={lo:[.075,.150,.245],hi:[.010,.022,.055],mc:[.75,.88,1.15],magic:0,magi
 export const MOOD={night:{},ember:{lo:[.34,.085,.030],hi:[.050,.010,.016],mc:[1.2,.45,.22],magic:.55,magicC:[1.0,.16,.03],fogC:[.075,.020,.010],fog:.016,skyC:[.26,.105,.085],moonC:[1,.42,.25],moon:.7,hemiC:[.55,.18,.12],shadow:[1.08,.96,.98],high:[1.10,.99,.86],stars:.2},
   winter:{lo:[.20,.30,.44],hi:[.035,.070,.135],mc:[.95,1.05,1.2],fogC:[.055,.095,.160],fog:.024,skyC:[.21,.29,.44],snow:1,wet:.25,moon:1.0,moonC:[.52,.70,1],hemi:1.0,hemiC:[.30,.44,.75],sat:.98,shadow:[.88,.99,1.14],high:[1.0,1.0,1.02],stars:.25,cloud:1.2},
   roof:{lo:[.060,.150,.230],hi:[.008,.024,.055],fog:.006,moon:1.35,moonC:[.42,.62,1],skyC:[.13,.22,.40],hemi:.95,stars:1.6,cloud:.8},
+  sky:{lampFog:0,lo:[.085,.150,.240],hi:[.012,.026,.062],fog:.0,moon:1.1,moonC:[.42,.60,1],skyC:[.14,.21,.36],hemi:.95,stars:1.5,cloud:.75},
   cata:{fogC:[.018,.012,.008],fog:.010,moon:0,hemi:.34,hemiC:[.42,.24,.12],sat:1.10,shadow:[1.0,.99,1.0],high:[1.08,1,.88],lampFog:.8,lamp:1.45,wet:1},
   blood:{lo:[.36,.018,.030],hi:[.030,.002,.010],mc:[1.3,.18,.16],magic:.9,magicC:[.9,.02,.06],fogC:[.060,.004,.010],fog:.012,skyC:[.30,.055,.085],moonC:[1,.20,.22],moon:.95,hemiC:[.55,.10,.16],shadow:[1.06,.94,1.02],high:[1.10,.98,.92],stars:.5},
   violet:{lo:[.16,.070,.36],hi:[.020,.008,.060],mc:[.9,.6,1.5],magic:.75,magicC:[.42,.10,1],fogC:[.030,.012,.075],fog:.012,skyC:[.17,.10,.36],moonC:[.62,.42,1],moon:.9,hemiC:[.34,.20,.75],shadow:[.98,.95,1.14],high:[1.04,.99,1.0],stars:1.2},
@@ -47,10 +48,10 @@ async function buildCata(){const[g,K,J]=await Promise.all([load('a/cata.glb'),fe
 let mir=null;export const mirU={y:58};function buildMirror(){if(mir)return;mir=new THREE.Group();for(const c of W.quay.children){if(c===W.river)continue;const k=c.clone();mir.add(k)}mir.scale.y=-1;mir.position.y=mirU.y;mir.traverse(o=>{if(o.layers.mask!==32)o.layers.set(6);o.castShadow=false});mir.visible=false;scene.add(mir);camera.layers.enable(6)}
 export const mirror=()=>mir;
 /* ---------- going there ---------- */
-export async function prepZone(n){if(n==='cata'&&!cata)await buildCata();if(n==='ice')buildIce();if(n==='mirror')buildMirror()}
-export function zone(n){W.zone=null;W.lampSet=null;W.lampC=null;W.lampP=0;W.quay.visible=true;W.sky.visible=true;if(ice)ice.visible=false;W.river.visible=true;if(cata){cata.g.visible=false;cata.fl.splice(0).forEach(kill)}if(mir)mir.visible=false;
+export async function prepZone(n,pr){if(n==='sky')await buildCity(pr);if(n==='cata'&&!cata)await buildCata();if(n==='ice')buildIce();if(n==='mirror')buildMirror()}
+export function zone(n){leaveCity();W.zone=null;W.lampSet=null;W.lampC=null;W.lampP=0;W.quay.visible=true;W.sky.visible=true;if(ice)ice.visible=false;W.river.visible=true;if(cata){cata.g.visible=false;cata.fl.splice(0).forEach(kill)}if(mir)mir.visible=false;
   if(n==='ice'){buildIce().visible=true;W.river.visible=false;W.zone={n,y:()=>ICE.y,solve(p,r=.4){const dx=p.x-ICE.x,dz=p.z-ICE.z,d=Math.hypot(dx,dz),R=ICE.r-r;if(d>R){p.x=ICE.x+dx/d*R;p.z=ICE.z+dz/d*R}return p},cam(c){c.y=Math.max(c.y,ICE.y+.35);c.z=Math.max(c.z,10.6);return c}}}
   if(n==='roof'){W.zone={n,y:(x,z)=>roofY(z),solve(p,r=.4){p.x=Math.max(ROOF.x-ROOF.rx,Math.min(ROOF.x+ROOF.rx,p.x));p.z=Math.max(ROOF.z-ROOF.rz,Math.min(ROOF.z+ROOF.rz,p.z));for(const s of STACK){const hx=.85+r,z0=-17.95-r,z1=-14.85+r;if(Math.abs(p.x-s)<hx&&p.z>z0&&p.z<z1){const a=[p.x-(s-hx),(s+hx)-p.x,p.z-z0,z1-p.z],i=a.indexOf(Math.min(...a));if(i===0)p.x=s-hx;else if(i===1)p.x=s+hx;else if(i===2)p.z=z0;else p.z=z1}}return p},cam(c){c.y=Math.max(c.y,c.z<-13.6?roofY(c.z)+.4:21);for(const s of STACK)if(Math.abs(c.x-s)<1.15&&c.z>-18.3&&c.z<-14.5)c.y=Math.max(c.y,24.1);return c}}}
   if(n==='cata'){cata.g.visible=true;W.quay.visible=false;W.sky.visible=false;W.lampSet=cata.lamps;W.lampC=[1,.52,.20];W.lampP=30;for(const c of cata.can)cata.fl.push(puff({t:T.FLAME,p:V(c.x,c.y+.045,c.z),s0:.15,ar:.6,l:9,keep:1,loop:rand(18,28),c:0xff8a2c,c2:0xc02804,i:.6,r:0}));W.zone={n,y:()=>.0,solve(p,r=.42){const dx=p.x-CATA.x,dz=p.z-CATA.z,d=Math.hypot(dx,dz),R=CATA.R-r;if(d>R){p.x=CATA.x+dx/d*R;p.z=CATA.z+dz/d*R}for(const c of cata.col){const ex=p.x-c.x,ez=p.z-c.z,q=Math.hypot(ex,ez),Q=c.r+r;if(q<Q&&q>1e-3){p.x=c.x+ex/q*Q;p.z=c.z+ez/q*Q}}return p},cam(c){const dx=c.x-CATA.x,dz=c.z-CATA.z,d=Math.hypot(dx,dz);if(d>15.9){c.x=CATA.x+dx/d*15.9;c.z=CATA.z+dz/d*15.9}for(const o of cata.col){const ex=c.x-o.x,ez=c.z-o.z,q=Math.hypot(ex,ez),Q=1.35;if(q<Q&&q>1e-3){c.x=o.x+ex/q*Q;c.z=o.z+ez/q*Q}}c.y=Math.max(.3,Math.min(6,c.y));return c}}}
-  if(n==='mirror'){buildMirror();mir.visible=true}}
+  if(n==='mirror'){buildMirror();mir.visible=true}if(n==='sky')enterCity()}
 export const cataL=()=>cata;
