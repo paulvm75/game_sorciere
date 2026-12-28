@@ -50,7 +50,7 @@ let was=0,back=null;onTick((dt,r)=>{if(C.off)return;const T=G.t;
   else return;
   camera.lookAt(C.look);
   if(G.shake>.002){const k=G.shake*G.shake*(G.shakeK??1)*.055;camera.position.x+=n1(4,T*21)*k;camera.position.y+=n1(5,T*23)*k;camera.rotation.z+=n1(0,T*19)*k*.25;G.shake=Math.max(0,G.shake-r*1.55)}});
-function setFov(f){/* on a tall screen the frame widens so faces stay in it */const w=camera.aspect<1.2?Math.min(1.75,1.2/camera.aspect):1;const v=Math.min(95,f*(1+(w-1)*.75));if(Math.abs(camera.fov-v)>.02){camera.fov=v;camera.updateProjectionMatrix()}}
+function setFov(f){/* on a tall screen the frame widens so faces stay in it */const w=camera.aspect<1.2?Math.min(1.75,1.2/camera.aspect):1;const v=Math.min(95,f*(1+(w-1)*.75))*(1-(U.punch||0));if(Math.abs(camera.fov-v)>.02){camera.fov=v;camera.updateProjectionMatrix()}}
 /* ---------- nobody at the mouse: the eye looks after itself ---------- */
 const P_=()=>I.on&&I.auto;const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));const lt=V();
 function selfCam(A,r){const idle=G.t-I.lookT;const L=C.lock;C.lz=damp(C.lz||1,1,3,r);

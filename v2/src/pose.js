@@ -23,6 +23,13 @@ export const POSE={
   skid:{hip:.66,hz:-.10,lean:.66,L:[-.30,.46],Rf:[.34,-.40],hR:[.62,.86,-.16],hL:[-.24,.08,.66],blade:[.55,.42,-.72],bow:-.10},
   /* both feet planted, everything thrown forward into the arms */
   push:{hip:.86,hz:.04,lean:.30,L:[-.16,.42],Rf:[.20,-.50],hR:[.10,1.36,.70],hL:[-.06,1.30,.66],bow:-.06},
+  /* the end of a cut that began behind his back: the whole body has followed the blade across */
+  cut:{hip:.80,hz:.10,lean:.40,L:[-.18,.62],Rf:[.22,-.52],hR:[-.30,1.02,.62],hL:[-.52,.86,.30],blade:[-.86,.06,.50],bow:-.10,yaw:-.45},
+  /* in the way: arms wide, chest first */
+  shield:{hip:.955,hz:.05,lean:-.06,L:[-.22,.20],Rf:[.22,-.18],hR:[.82,1.26,.16],hL:[-.82,1.26,.16],bow:-.10},
+  /* folded round the wound */
+  gut:{hip:.90,hz:-.06,lean:.52,L:[-.16,.22],Rf:[.18,-.16],hR:[.02,1.05,.20],hL:[-.05,.98,.21],bow:.30},
+  gutk:{hip:.58,hz:-.04,lean:.50,L:[-.17,.42],kneeR:[.16,-.12],hR:[.02,.72,.25],hL:[-.06,.66,.26],bow:.22},
   /* arms open, chest to the sky */
   open:{hip:.985,hz:0,lean:-.22,L:[-.13,.05],Rf:[.14,-.06],hR:[.74,1.20,.02],hL:[-.74,1.20,.02],bow:-.42}};
 /* a pose as plain numbers, so that one can turn into another: the back knee is a foot far behind with the joint pushed down */

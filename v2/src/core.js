@@ -18,7 +18,8 @@ export const wait=s=>new Promise(r=>after(s,r));
 export function slowmo(k,s){G.slow=k;G.slowT=s}
 /* ---------- picture settings, all live ---------- */
 export const U={exposure:uniform(.92),bloom:uniform(.55),fog:uniform(.012),fogCol:uniform(new THREE.Color(0x16263f)),fogH:uniform(.12),lampFog:uniform(1),sat:uniform(1.12),contrast:uniform(1.06),lift:uniform(new THREE.Color(0,0,0)),
-  shadowTint:uniform(new THREE.Color(.90,1.0,1.12)),highTint:uniform(new THREE.Color(1.07,1.0,.92)),vig:uniform(.55),grain:uniform(.028),ca:uniform(.0),flash:uniform(new THREE.Color(0,0,0)),flashA:uniform(0),sepia:uniform(0),blur:uniform(0),hurt:uniform(0),focus:uniform(8),aperture:uniform(0),purple:uniform(0),black:uniform(0),ao:uniform(1)};
+  shadowTint:uniform(new THREE.Color(.90,1.0,1.12)),highTint:uniform(new THREE.Color(1.07,1.0,.92)),vig:uniform(.55),grain:uniform(.028),ca:uniform(.0),flash:uniform(new THREE.Color(0,0,0)),flashA:uniform(0),sepia:uniform(0),blur:uniform(0),hurt:uniform(0),focus:uniform(8),aperture:uniform(0),purple:uniform(0),black:uniform(0),ao:uniform(1),
+  /* the drawn frame: ink on paper, its negative, and the lines that run to where the blow lands */ink:uniform(0),inkA:uniform(new THREE.Color(0,0,0)),inkB:uniform(new THREE.Color(1,1,1)),inkT:uniform(.3),neg:uniform(0),negC:uniform(new THREE.Color(1,1,1)),kin:uniform(0),kinC:uniform(new THREE.Vector2(.5,.5)),kinS:uniform(0),kinR:uniform(.2),kinCol:uniform(new THREE.Color(1,1,1))};
 /* the lamps that glow in the mist: xyz + strength, colour */
 export const FOGL=8,fogLamp=uniformArray(Array.from({length:FOGL},()=>new THREE.Vector4(0,-999,0,0)),'vec4'),fogLampC=uniformArray(Array.from({length:FOGL},()=>new THREE.Color(1,.6,.3)),'color');
 export let renderer,pipe,scenePass,isGPU=false;
@@ -60,6 +61,10 @@ function buildPipe(){
     const p=screenUV.sub(.5);const r=dot(p,p);v.mulAssign(float(1).sub(r.mul(U.vig).mul(1.5)));v.assign(mix(v,v.mul(vec3(1.0,.28,.26)).add(vec3(.10,0,.01)),saturate(r.mul(3.2).sub(.25)).mul(U.hurt)));
     v.assign(mix(v,v.mul(vec3(.86,.72,1.18)).add(vec3(.02,0,.04)),U.purple));
     const g=fract(sin(dot(screenUV.mul(screenSize).floor().add(fract(tslTime).mul(61.7)),vec2(12.9898,78.233))).mul(43758.5453)).sub(.5);v.addAssign(g.mul(U.grain).mul(float(1).sub(l.mul(.6))));
+    const l2=dot(v,vec3(.2126,.7152,.0722)).toVar();v.assign(mix(v,mix(U.inkA,U.inkB,smoothstep(U.inkT.sub(.05),U.inkT.add(.05),l2)),U.ink));
+    v.assign(mix(v,vec3(1).sub(pow(saturate(l2.mul(1.5)),.72)).mul(.62).add(vec3(1).sub(saturate(v.mul(1.7))).mul(.38)).mul(U.negC),U.neg));
+    const lines=Fn(([N,o])=>{const q=screenUV.sub(U.kinC).mul(vec2(screenSize.x.div(screenSize.y),1));const a=atan(q.y,q.x).div(6.2831853).add(.5).mul(N),i=floor(a);const h=fract(sin(i.mul(12.9898).add(U.kinS.mul(3.71)).add(o)).mul(43758.5453)),h2=fract(h.mul(91.7).add(.13));const w=smoothstep(h.mul(.45).add(U.kinR),h.mul(.45).add(U.kinR).add(.75),length(q)).mul(h2.mul(.42).add(.06));return smoothstep(w,w.mul(.55),abs(fract(a).sub(.5))).mul(smoothstep(0,.02,w))});
+    v.assign(mix(v,U.kinCol,max(lines(float(110),float(0)),lines(float(46),float(7))).mul(U.kin)));
     v.assign(mix(v,U.flash,U.flashA));return vec4(v.mul(float(1).sub(U.black)),1)});
   const dbg=Q.get("dbg");const out=dbg==="1"?col:dbg==="2"?c:dbg==="3"?o:tone(o);pipe.outputNode=G.q>=2?out:fxaa(out);pipe.needsUpdate=true}
 /* ---------- frame ---------- */
@@ -71,6 +76,12 @@ export function start(){last=performance.now();renderer.setAnimationLoop(()=>{co
 /* resolution follows the machine: it drops a notch when frames are late, and climbs back when there is room */
 let acc=0,cnt=0;function adapt(d){if(G.paused||document.hidden||Q.has('noadapt'))return;acc+=d;cnt++;if(acc<1.6)return;const fps=cnt/acc;acc=cnt=0;G.fps=fps;const base=Math.min(devicePixelRatio||1,[1,1,1.5,2][G.q]);let s=G.scale;if(fps<44)s=Math.max(.5,s-.1);else if(fps>57)s=Math.min(G.q?1:.75,s+.05);if(Math.abs(s-G.scale)>.02){G.scale=s;renderer.setPixelRatio(base*s);resize()}}
 export function flash(hex,a=.8,s=.4){U.flash.value.set(hex);U.flashA.value=a;const o={k:0};const off=onTick((dt,r)=>{o.k+=r/s;U.flashA.value=a*Math.max(0,1-o.k)**2;if(o.k>=1)off()})}
-const TW=new Set();export const clearClock=()=>{TM.length=0;for(const o of TW)o();TW.clear();G.slow=1;G.slowT=0};
+/* the frame a blow lands on, as somebody would draw it: a breath of negative light, then lines, then the world again. At most two changes, never a flicker.
+   p where (world), neg / ink how long each frame is held, lines how strong, lt how long they take to go, c their colour, a b the two inks */
+let impOff=null;const _ip=V();export function impact(p,o={}){impOff&&impOff();const soft=+(localStorage.sorc2fl??1)===0;const N=soft?0:o.neg??.10,K=soft?0:o.ink??0,Ln=(o.lines??.75)*(soft?.6:1),lt=o.lt??.42;let t=0,sd=0;const col=new THREE.Color(o.c??0xffffff);U.negC.value.set(o.nc??0xffffff);U.inkA.value.set(o.a??0x000000);U.inkB.value.set(o.b??0xffffff);U.inkT.value=o.th??.26;U.kinR.value=o.r??.16;U.kinS.value=rand(0,99);
+  const off=onTick((dt,r)=>{if(p){_ip.copy(p.isVector3?p:p()).project(camera);if(_ip.z<1)U.kinC.value.set(Math.max(.1,Math.min(.9,_ip.x*.5+.5)),Math.max(.1,Math.min(.9,.5-_ip.y*.5)))}else U.kinC.value.set(.5,.5);
+    const inN=t<N,inK=!inN&&t<N+K;U.neg.value=inN?1:0;U.ink.value=inK?1:0;const e=Math.max(0,(t-N-K)/lt);U.kin.value=Math.max(0,1-e)**1.4*(inN?.9:inK?1:Ln);/* on paper the lines are ink */U.kinCol.value.copy(inN?_k0:inK?U.inkA.value:col);sd+=r;if(sd>.05){sd=0;U.kinS.value=rand(0,99)}U.punch=(o.punch??.12)*Math.max(0,1-t/(N+K+lt*.8))**2;t+=r;if(e>=1)impOff()});
+  impOff=()=>{off();impOff=null;U.neg.value=U.ink.value=U.kin.value=0;U.punch=0}}const _k0=new THREE.Color(.02,.01,.05);export const noImpact=()=>impOff&&impOff();
+const TW=new Set();export const clearClock=()=>{noImpact();TM.length=0;for(const o of TW)o();TW.clear();G.slow=1;G.slowT=0};
 export function tween(s,f,done,realTime){let k=0;const off0=onTick((dt,r)=>{k=Math.min(1,k+(realTime?r:dt)/s);f(k);if(k>=1){off();done&&done()}});const off=()=>{off0();TW.delete(off)};TW.add(off);return off}
 export const tweenP=(s,f,rt)=>new Promise(r=>tween(s,f,r,rt));
