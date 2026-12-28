@@ -10,9 +10,9 @@ function limb(A,n0,n1,n2,t,pole,k){const s=wp(A.bones[n0]),e=wp(A.bones[n1]),h=w
 /* lengths are told in legs: 1 is the distance from hip to ankle. x to her right, z ahead */
 export const POSE={
   /* one knee down, both hands heavy on the hilt */
-  sword:{hip:.60,hz:-.05,lean:.34,L:[-.15,.40],kneeR:[.16,-.12],hR:[.045,.92,.45],hL:[-.045,.86,.44],bow:.42,plant:[0,1.0,.52]},
+  sword:{hip:.60,hz:-.05,lean:.34,L:[-.15,.40],kneeR:[.16,-.12],hR:[.045,.92,.45],hL:[-.045,.86,.44],bow:.16,plant:[0,1.0,.52]},
   /* one knee down, one fist on the stones, the other hand on the wound */
-  broken:{hip:.58,hz:-.04,lean:.62,L:[-.17,.42],kneeR:[.16,-.12],hR:[.30,.07,.60],hL:[-.02,.74,.40],bow:.55},
+  broken:{hip:.58,hz:-.04,lean:.62,L:[-.17,.42],kneeR:[.16,-.12],hR:[.30,.07,.60],hL:[-.02,.74,.40],bow:.30},
   /* bent over somebody */
   mourn:{hip:.58,hz:-.02,lean:.52,L:[-.16,.40],kneeR:[.15,-.10],hR:[.18,.40,.70],hL:[-.12,.42,.70],bow:.55},
   /* something small and precious held against the heart */
