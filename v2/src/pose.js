@@ -30,6 +30,12 @@ export const POSE={
   /* folded round the wound */
   gut:{hip:.90,hz:-.06,lean:.52,L:[-.16,.22],Rf:[.18,-.16],hR:[.02,1.05,.20],hL:[-.05,.98,.21],bow:.30},
   gutk:{hip:.58,hz:-.04,lean:.50,L:[-.17,.42],kneeR:[.16,-.12],hR:[.02,.72,.25],hL:[-.06,.66,.26],bow:.22},
+  /* a book held open in front of the heart */
+  read:{hip:.985,hz:0,lean:.03,L:[-.13,.05],Rf:[.14,-.05],hR:[.13,1.22,.42],hL:[-.13,1.22,.42],bow:.42},
+  /* something small held out to somebody */
+  give:{hip:.98,hz:.02,lean:.10,L:[-.12,.10],Rf:[.14,-.10],hR:[.10,1.36,.62],hL:[-.22,.98,.10],bow:.06},
+  /* a gargoyle on its ledge */
+  perch:{hip:.46,hz:-.10,lean:.62,L:[-.34,.26],Rf:[.34,.22],hR:[.20,.10,.52],hL:[-.20,.10,.52],bow:-.20},
   /* arms open, chest to the sky */
   open:{hip:.985,hz:0,lean:-.22,L:[-.13,.05],Rf:[.14,-.06],hR:[.74,1.20,.02],hL:[-.74,1.20,.02],bow:-.42}};
 /* a pose as plain numbers, so that one can turn into another: the back knee is a foot far behind with the joint pushed down */
