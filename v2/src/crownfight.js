@@ -2,13 +2,13 @@
 import {THREE,V,G,U,TAU,rand,lerp,damp,clamp01,ease,scene,camera,onTick,after,slowmo,flash,tween} from './core.js';
 import {W,groundY,glow} from './world.js';import {L} from './mats.js';import {puff,T,kill,boom,sparks,embers,smoke,ribbon,orb,mark} from './vfx.js';
 import {P,hurt,shoot,startPlay,stopPlay} from './play.js';import {I,took,clearHits} from './input.js';import * as UI from './ui.js';import {sfx,voice,music} from './audio.js';import {C,shot,close,two} from './cam.js';import {ST,until,pause,cutscene,live} from './cut.js';import {thorn} from './thorns.js';import {X,K,at,save} from './story.js';import {clash} from './clash.js';import {moveKeys} from './input.js';
-const dxz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);export const STREET={x:0,z:-1.9,rx:11.2,rz:8.0,k:'mist',why:'Its shadow closes the street. There is no way out but the light'};
+const dxz=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);export const STREET={x:0,z:-2.3,rx:19,rz:9.4,k:'mist',why:'Its shadow closes the street. There is no way out but the light'};
 /* ---------- the fight ---------- */
 export async function crownFight(kid,S,tk,quick){const gone=()=>ST.tok!==tk;const li=X.li;let hp=100,cd=1.2,st='roam',w=0,f=null,stun=0,n=0,away=null,rec=0,t=0,said={},down=0,orb_=1,done=0,dash=0,slips=0,ok_=0,hot=0/* how far the light in her hands has grown */,free=quick?1:0,calm=0,hitN=0,big=0,walked=0;const m2=()=>hp<45;
   P.arena=STREET;P.max=100;P.hp=100;P.alive=true;P.inv=1;P.soft=.85;P.kx=P.kz=0;S.shape='wraith';S.k=6.5;const E_near=()=>st!=='roam'&&w>.3;
   /* a child does not die here: somebody always helps her up */
   const up=()=>{down++;P.soft=down>1?.5:.75;P.hp=70;P.inv=3;UI.healed();slowmo(.3,1.0);flash(0xffe2b0,.55,.8);UI.sub('Grandma','Get up, my darling. I am right here.',1);voice('np_g2',null,{wet:1.1});after(2.6,()=>!gone()&&UI.sub());embers(kid.pos,30,{r:.8,h:1.4,c:0xffc060});puff({t:T.RING,p:at(kid.pos,.6),s0:.4,s1:9,l:.6,c:0xffd890,i:1.6,fi:.01});halt();stun=1.6;hot=0;S.shape='hurt';const a=S.pos.clone(),d=V(S.pos.x-kid.pos.x,0,S.pos.z-kid.pos.z).normalize();tween(.7,k=>{S.pos.copy(a).addScaledVector(d,3.2*ease(k));clampS()});return true};P.last=up;
-  const clampS=()=>{S.pos.x=Math.max(-9.4,Math.min(9.4,S.pos.x));S.pos.z=Math.max(-8.8,Math.min(4.4,S.pos.z));S.pos.y=.1};
+  const clampS=()=>{S.pos.x=Math.max(-17,Math.min(17,S.pos.x));S.pos.z=Math.max(-10.4,Math.min(5.4,S.pos.z));S.pos.y=.1};
   const halt=()=>{f=null;st='roam';w=0;S.k=6.5};const end=(c,sh='wraith')=>{f=null;st='roam';cd=c;S.shape=sh;S.k=6.5};
   const bar=()=>UI.bossHp(Math.max(0,(hp-10)/90));
   const wound=(d,p,min=10)=>{if(done)return;hp=Math.max(min,hp-d);bar();S.un.hit.value=1.2;S.un.burn.value=lerp(0,.75,1-(hp-10)/90);UI.dmg(p.clone().add(V(0,.4,0)),Math.round(d*8),d>4?'big':'');sfx('oeblast',{v:.45,p});if(hp<=10&&free)done=1};

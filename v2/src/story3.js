@@ -111,7 +111,7 @@ async function maw(tk,M,said,say){const B=seaU.boil.value;music('mus_b_crown',{v
   P.hang=0;if(X.hv){X.hv.remove();delete X.hv}fc();delete X.fc;Cr.remove();delete X.Cr;N.hold=0;seaU.boil.value.w=0;tween(5,k=>seaU.beam.value.w=1.4-.7*k);if(gone(tk))return never();UI.black(false,.4);setPlayer(M);const yw=Math.PI;P.dirA=yw;M.face=yw;P.ground=false;if(M.pos.y<9)M.pos.y=14;startPlay({yaw:yw,pitch:.1});Fly.mount();P.fvz=-16;P.fvx=0;P.vy=0;P.inv=3;UI.objective('Fly north, across the Channel')}
 /* ============================================  X  GREYFANG  ============================================ */
 const C10=['ly19','ly20','ly21','mx06','mx10','mz05','mz06','mz07','mz09','mz14','nx07','g_01','g_02','g_03','g_04','g_05','g_06','g_07','g_08','g_09','sx_bigben_0','sx_cackle_0','sx_clash_0'];
-const AR10=()=>({x:ox+PL.bridge[0],z:PL.bridge[1]+1,y:DECK,rx:12.4,rz:25.5,k:'mist',why:'Its fog closes the bridge until one of you falls'});
+const AR10=()=>({x:ox+PL.bridge[0],z:PL.bridge[1]+1,y:DECK,rx:12.4,rz:42,k:'mist',why:'Its fog closes the bridge until one of you falls'});
 export async function chapter10(cp='',fl){const{M}=CAST;let A;let tk=ST.tok;
   if(fl){save('n10');pre(...C10);UI.card(NAMES[10],{k:'Chapter X',up:1});after(4.4,()=>!gone(tk)&&UI.card())}else tk=await open(10,cp,async()=>{await prepZone('north');return[]},C10);if(gone(tk))return;P.know=3;UI.know(3);prison().visible=false;M.noWand=0;
   if(!W.zone||W.zone.n!=='north'){zone('north')}if(!fl){mood(cp?'london':'albion');env(cp?'london':'albion');weather(null)}north().hold=0;if(!cp)seaU.beam.value.w=.7;if(!X.sea)X.sea=seaSound();if(!X.dr)X.dr=drive({k:2.5,cruise:.2});calmSky();const AR=AR10();

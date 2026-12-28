@@ -42,8 +42,8 @@ class Demon extends Foe{
   die(from){if(!this.alive)return;this.alive=false;this.free();this.thaw();const A=this.A;A.ts=1;A.free();A.play('Death01',{once:true,hold:true,ts:1.7,fade:.08});sfx('g_die',{v:.5,p:this.pos,rate:this.big?.7:1});sfx('g_kill',{v:.35,p:this.pos});if(from){b.copy(this.pos).sub(from).setY(0).normalize();const s=this.pos.clone();tween(.5,k=>{this.pos.x=s.x+b.x*1.6*ease(k);this.pos.z=s.z+b.z*1.6*ease(k);solve(this.pos,.4)})}P.kills++;gain(.10);warmth(V(this.pos.x,this.pos.y+1,this.pos.z),this.big?16:9,this.big?5:3);slowmo(.3,.10);A.un.heat.value=3;after(.55,()=>{tween(1.1,k=>{A.un.dis.value=k;if(Math.random()<.7)embers(V(this.pos.x,this.pos.y+.2,this.pos.z),2,{r:.8,h:.6})},()=>this.remove());smoke(this.pos,8,.8,{c:0x2a2038,a:.6})});this.onDie&&this.onDie(this)}}
 export const clearFoes=()=>{for(const e of E.slice())e.free&&e.free(),e.remove();TOK=0};
 /* ---------- Hakuko ---------- */
-export const ARENA={x:48,z:-9.5,rx:16.8,rz:17.2,k:'fire',why:'Hakuko has closed the square with fire. Nobody leaves until the fight is over'};
-export const CAGE={x:48,z:-17.4,rx:10.4,rz:8.4,k:'fire',why:'She has drawn the fire closer. Fight inside it'};
+export const ARENA={x:48,z:-9.7,rx:29,rz:17.4,k:'fire',why:'Hakuko has closed the square with fire. Nobody leaves until the fight is over'};
+export const CAGE={x:48,z:-16.6,rx:13,rz:10,k:'fire',why:'She has drawn the fire closer. Fight inside it'};
 export const inA=p=>{p.x=Math.max(CUR.x-CUR.rx+.6,Math.min(CUR.x+CUR.rx-.6,p.x));p.z=Math.max(CUR.z-CUR.rz+.6,Math.min(CUR.z+CUR.rz-.6,p.z));solve(p,.5);return p};
 export class Fox extends Foe{constructor(A){super(A,{boss:1,hp:2400,max:2400,r:.55,h:1.95,st:'wait',ph:1});this.n=0;this.vt=0;this.duels=[.74,.24]}
   beam(){const A=this.A;let on=0;return{c:[0xffa040,0xe02a06,0xffe8b0],sx:'hkfire',his:()=>A.hand('Right').lerp(A.hand('Left'),.4).addScaledVector(A.dir(V()),.25),foe:()=>{if(!on){on=1;A.free();A.play('Idle_Loop',{force:true,fade:.1});pose(A,'push',{t:.25})}},rest:()=>{A.free();A.loop('Idle_Loop',{fade:.3})}}}
