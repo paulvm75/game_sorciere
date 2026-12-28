@@ -30,7 +30,7 @@ export class Boss extends Foe{constructor(A,o){super(A,{boss:1,st:'wait',ph:1,n:
     if(this.st==='think'){this.cd-=dt;this.prowl(dt,d);if(this.cd<=0){const S=this.seq(d);const n=S[this.n++%S.length];this.w=0;this.st=n;this[n](d)}return}
     if(this.f){this.w+=dt;this.f(dt)}}
   rest(){}rise(){}
-  done(c){this.f=null;this.striking=false;this.st='think';this.calm&&this.calm();this.cd=(c??rand(.8,1.4))*(this.ph>1?.65:1)/Math.sqrt(DIFF.k)}
+  done(c){this.f=null;this.striking=false;this.st='think';this.calm&&this.calm();this.cd=(c??rand(.62,1.1))*(this.ph>1?.65:1)/Math.sqrt(DIFF.k)}
   halt(){this.f=null;this.striking=false;this.calm&&this.calm()}
   hurt(d,kind){this.poise+=d*(kind==='frost'?1.8:1);UI.bossHp(this.hp/this.max);if(this.ph===1&&this.hp<this.max*(this.at??.5)){this.phase();return}if(this.poise>this.need&&!(this.broken>0)&&!this.ghost&&!this.noBreak){this.breakIt()}}
   breakIt(){this.halt();this.st='broken';this.broken=4;warmth(V(this.pos.x,this.pos.y+1.4,this.pos.z),14,5);UI.call('It falters');sfx('g_shatter',{v:.5,p:this.pos});sfx('g_combo',{v:.4});if(this.hurtV)this.say(this.hurtV[Math.random()*this.hurtV.length|0],3);slowmo(.25,.5);G.shake=.7;this.fall&&this.fall()}

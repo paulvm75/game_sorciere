@@ -1,73 +1,76 @@
-/* The Crown as the night wears it: a hood with nobody inside, two long arms, a cloak that ends in smoke. Built and moved here, no file to load. */
-import {THREE,V,G,TAU,rand,lerp,clamp01,lerpAng,damp,scene,onTick,noiseTex} from './core.js';
-import {texture,uniform,vec2,vec3,float,smoothstep,saturate,pow,dot,normalView,positionViewDirection,positionLocal,time,abs,attribute,mix,sin} from 'three/tsl';
-import {puff,T,kill,sparks,embers} from './vfx.js';import {crownMesh} from './actors.js';
-const NU=60,NV=34;
-/* [height, half width, half depth] from the hem to the neck */
-const BODY=[[0,.92,.84],[.30,.70,.60],[.66,.47,.40],[1.0,.335,.285],[1.22,.375,.285],[1.42,.445,.265],[1.54,.415,.235],[1.64,.25,.19],[1.72,.15,.15]];
-const CAPE=[[1.00,.66,.47],[1.18,.60,.42],[1.38,.525,.345],[1.53,.455,.29],[1.63,.29,.235],[1.70,.19,.19],[1.74,.17,.17]];
-const at=(P,k)=>{const x=k*(P.length-1),i=Math.min(P.length-2,x|0),f=x-i,g=f*f*(3-2*f)*.35+f*.65;const a=P[i],b=P[i+1];return[lerp(a[0],b[0],g),lerp(a[1],b[1],g),lerp(a[2],b[2],g)]};
-/* how it stands: wrists (side, up, forward) left and right, lean, height of the body, how wide the cloak opens, how the hood hangs, curl of the claws */
-const POSE={
-  wraith:{L:[.50,.96,.42],R:[.50,1.06,.50],lean:.14,h:1,w:1,hood:.10,curl:.55,sp:1},
-  king:{L:[.96,1.06,.34],R:[.96,1.10,.34],lean:-.04,h:1.05,w:1.1,hood:.04,curl:.18,sp:1.5},
-  maw:{L:[1.02,2.02,.66],R:[1.02,1.96,.70],lean:.44,h:1.04,w:1.28,hood:.26,curl:.42,sp:1.6},
-  claw:{L:[.62,.92,.62],R:[.60,2.22,.42],lean:.22,h:1,w:1.1,hood:.16,curl:.70,sp:1.5},
-  cast:{L:[.36,1.42,.98],R:[.36,1.46,1.0],lean:.10,h:1,w:1.05,hood:.12,curl:.20,sp:1.6},
-  slam:{L:[.34,.26,1.05],R:[.34,.24,1.08],lean:.72,h:.86,w:1.2,hood:.30,curl:.30,sp:1.5},
-  hurt:{L:[.72,1.62,.20],R:[.66,1.34,.36],lean:-.34,h:.95,w:1.25,hood:-.30,curl:.85,sp:1.2},
-  mass:{L:[.42,.62,.46],R:[.42,.60,.50],lean:.50,h:.62,w:1.22,hood:.34,curl:.6,sp:1}};
-const KEYS=['lean','h','w','hood','curl','sp'];
-const grid=(nu,nv,wrap)=>{const ix=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;ix.push(a,a+1,b,b,a+1,b+1)}return ix};
-const geo=(nu,nv,copies=1)=>{const n=(nu+1)*(nv+1)*copies,g=new THREE.BufferGeometry();const p=new Float32Array(n*3),k=new Float32Array(n*2),ix=[];for(let c=0;c<copies;c++){const o=(nu+1)*(nv+1)*c;for(const i of grid(nu,nv))ix.push(i+o);for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const q=(o+j*(nu+1)+i)*2;k[q]=i/nu;k[q+1]=j/nv}}g.setAttribute('position',new THREE.BufferAttribute(p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('k',new THREE.BufferAttribute(k,2));g.setIndex(ix);g.nu=nu;g.nv=nv;g.cp=copies;return g};
-/* the two edges of a tube share their light */
-const weld=g=>{g.computeVertexNormals();const N=g.attributes.normal,w=g.nu+1;for(let c=0;c<g.cp;c++)for(let j=0;j<=g.nv;j++){const a=c*w*(g.nv+1)+j*w,b=a+g.nu;const x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}g.attributes.position.needsUpdate=N.needsUpdate=true};
-const a=V(),b=V(),c=V(),d=V(),e=V(),s=V(),n=V(),u=V(),w=V(),q=V(),up=V(0,1,0);
-function clothMat(un,o={}){const m=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide});const k=attribute('k','vec2'),NT=noiseTex();const P=positionLocal;
-  const fr=pow(float(1).sub(saturate(abs(dot(normalView,positionViewDirection)))),2.6);
-  const n1=texture(NT,vec2(k.x.mul(2),k.y.mul(1.4).add(time.mul(.035)))).r,n2=texture(NT,vec2(k.x.mul(5),k.y.mul(2.2).add(time.mul(.09)))).g;const weave=texture(NT,vec2(k.x.mul(9),k.y.mul(9))).r;
-  m.colorNode=mix(vec3(.012,.011,.018),vec3(.036,.031,.050),weave.mul(.7).add(fr.mul(.3)));m.roughnessNode=float(.93);
-  /* the hem is eaten by the air; what is left of it glows a little */
-  const torn=n1.mul(.62).add(n2.mul(.38));const edge=k.y.mul(o.t||4.2).sub(o.b??.30).add(torn.sub(.5).mul(1.25));const dis=torn.sub(un.dis.mul(1.15).sub(.05));m.maskNode=edge.greaterThan(0).and(dis.greaterThan(0));
-  const rim=smoothstep(.16,0,edge);const cr=abs(texture(NT,vec2(k.x.mul(3),k.y.mul(1.7))).r.sub(texture(NT,vec2(k.x.mul(3).add(.37),k.y.mul(2.1).add(.2))).g));
-  m.emissiveNode=un.eye.mul(fr.mul(.15).add(rim.mul(.42))).add(vec3(3.0,1.05,.18).mul(smoothstep(.026,.0,cr).add(smoothstep(.09,0,cr).mul(.10))).mul(un.burn).mul(sin(time.mul(5).add(k.y.mul(12))).mul(.25).add(.8))).add(vec3(1.5,.72,.26).mul(un.hit).mul(fr.add(.07))).add(vec3(3.5,1.3,.3).mul(smoothstep(.10,0,dis)).mul(un.dis.greaterThan(.01).select(1,0)));return m}
-export class Smoke{constructor(o={}){this.pos=o.pos?o.pos.clone():V();this.s=o.s||1;this.face=0;this.a=0;this.aT=1;this.t=rand(0,20);this.shape=o.shape||'wraith';this.eyeC=new THREE.Color(o.eye||0xc080ff);this.head_=V();
-  const E=this.eyeC;const un=this.un={eye:uniform(new THREE.Color(E.r*.55,E.g*.55,E.b*.55)),dis:uniform(1),burn:uniform(0),hit:uniform(0)};
-  const g=this.g=new THREE.Group();g.rotation.order='YXZ';const M=clothMat(un),M2=clothMat(un,{t:3.0,b:.26}),M3=clothMat(un,{t:5.5,b:.34});
-  const mk=(ge,m)=>{const x=new THREE.Mesh(ge,m);x.castShadow=true;x.frustumCulled=false;g.add(x);return x};
-  this.body=geo(NU,NV);this.cape=geo(NU,14);this.hood=geo(44,20);this.arm=geo(20,16,2);this.hand=geo(6,8,10);this.mats=[M,M2,M3];
-  mk(this.body,M);mk(this.cape,M2);const hm=clothMat(un,{t:0,b:-1});this.mats.push(hm);mk(this.hood,hm);mk(this.arm,M3);
-  const cl=new THREE.MeshStandardNodeMaterial();cl.colorNode=vec3(.030,.024,.034);cl.roughnessNode=float(.22);const fr=pow(float(1).sub(saturate(dot(normalView,positionViewDirection))),2.2);cl.emissiveNode=un.eye.mul(fr.mul(.75).add(attribute('k','vec2').y.pow(3).mul(.55))).add(vec3(2.6,1.3,.5).mul(un.hit).mul(fr));cl.maskNode=un.dis.lessThan(.55);this.mats.push(cl);mk(this.hand,cl);
-  /* the dark where a face should be */
-  const vm=new THREE.MeshBasicNodeMaterial();vm.colorNode=vec3(.0015,.001,.003).add(un.eye.mul(smoothstep(.10,.30,positionLocal.z).mul(.006)));vm.maskNode=un.dis.lessThan(.6);this.mats.push(vm);const vg=new THREE.SphereGeometry(1,20,16);this.void=new THREE.Mesh(vg,vm);this.void.scale.set(.172,.222,.115);this.void.frustumCulled=false;g.add(this.void);scene.add(g);
-  this.crown=o.crown?crownMesh():null;if(this.crown){this.crown.castShadow=true;g.add(this.crown)}
-  this.E=[-1,1].map(k=>({s:k,q:puff({t:T.GLOW,p:this.pos,s0:.1,ar:1.5,l:9,keep:1,c:this.eyeC,c2:0xffffff,i:4,a:0,r:0}),h:puff({t:T.GLOW,p:this.pos,s0:.3,l:9,keep:1,c:this.eyeC,c2:this.eyeC,i:.6,a:0,r:0})}));
-  this.p={};const P=POSE[this.shape];for(const k of KEYS)this.p[k]=P[k];this.p.L=V(...P.L);this.p.R=V(...P.R);this.vx=this.vz=0;this.lp=this.pos.clone();this.talk=0;g.visible=false;this.off=onTick(dt=>this.tick(dt))}
-  local(v){const c=Math.cos(this.face),s=Math.sin(this.face);return V(this.pos.x+(v.x*c+v.z*s)*this.s,this.pos.y+v.y*this.s,this.pos.z+(-v.x*s+v.z*c)*this.s)}
-  eye(){return this.local(V(this.head_.x,this.head_.y,this.head_.z+.1))}head(v=V()){return v.copy(this.eye())}chest(){return this.local(V(0,1.25*this.p.h,.1+this.p.lean*.5))}
-  claw(k){return this.local(k==='L'?this.p.L:V(-this.p.R.x,this.p.R.y,this.p.R.z))}
+/* The Crown has no body. It is smoke that remembers shapes: a column that leans, a storm with arms, a pair of jaws, a hand as tall as a door, a serpent. Two eyes and a crown are all that stays the same. */
+import {THREE,V,G,TAU,rand,lerp,clamp01,lerpAng,damp,scene,onTick} from './core.js';
+import {uniform,vec3,float,saturate,pow,dot,abs,normalView,positionViewDirection,positionGeometry,smoothstep} from 'three/tsl';
+import {puff,T,kill,sparks,embers} from './vfx.js';import {crownMesh} from './actors.js';import {sfx} from './audio.js';
+const S=Math.sin,Cc=Math.cos,PI=Math.PI;
+/* every form: where grain o stands at time t, written into v as x, y, z and w its size. o.k 0..1 along the body, o.a its angle, o.r how deep inside, o.q o.p two more dice */
+const FORM={
+  /* a plume that leans over whoever it follows */
+  wraith(o,t,v){if(o.q<.80){const k=Math.pow(o.k,.82),y=k*2.12;const R=.15+.50*Math.pow(k,1.25)*(1-.42*Math.pow(clamp01((k-.72)/.28),2));const a=o.a+t*(1.7-k*1.1);const sw=.20*(1-k*.45);v.set(S(y*2.3-t*1.7)*sw+Cc(a)*o.r*R,y,S(y*1.9-t*1.3)*sw*.6+S(a)*o.r*R+k*k*.42,lerp(.50,.92,k))}
+    else{/* rags of it trail behind */const j=(o.p*5|0),u=o.k;const an=PI+(j-2)*.42;v.set(S(an+S(t*1.4+j)*.18)*(.25+u*1.35)+S(u*6-t*3.2+j)*.13,1.65-j*.16-u*.85+S(u*5-t*2.6+j*2)*.16,Cc(an)*(.2+u*1.25)+.15,lerp(.58,.16,u))}},
+  /* a storm that has opened its arms */
+  king(o,t,v){if(o.q<.20){const k=o.k,R=.60-.36*S(Math.min(1,k*1.1)*PI*.9);const a=o.a-t*1.4;v.set(Cc(a)*R*(.6+.5*o.r)+S(t*1.2+k*4)*.05,k*1.5,S(a)*R*(.6+.5*o.r),.66)}
+    else if(o.q<.50){const a=o.a+t*.7,p=(o.k-.5)*PI;v.set(Cc(a)*Cc(p)*.72*(.55+.5*o.r),1.82+S(p)*.42+S(t*1.5+o.a)*.04,S(a)*Cc(p)*.58*(.55+.5*o.r)+.05,.86)}
+    else{const j=o.p*6|0,u=o.k,sd=j%2?1:-1,h=j>>1;const L=[1.62,1.42,1.15][h];const w=S(t*1.8+j*1.7);v.set(sd*(.32+u*L*(.92+.10*w)),1.72-h*.36+S(u*PI*.95)*(.72-h*.30)-u*u*(.15+h*.35)+S(u*7-t*3+j)*.07,.10+u*(.55-h*.32)+S(u*5-t*2.2+j)*.10,lerp(.70,.20,u))}},
+  /* jaws */
+  maw(o,t,v){const op=.5+.10*S(t*2.4);if(o.q<.36){const u=(o.k*2-1),a=u*1.42;const in_=.72+.34*o.r;v.set(S(a)*.86*in_,1.98+op*.42+.20*Cc(a)+(1-o.r)*.26+S(o.a)*.12,-.05+Cc(a)*1.02*in_,.80)}
+    else if(o.q<.60){const u=(o.k*2-1),a=u*1.32;const in_=.74+.30*o.r;v.set(S(a)*.74*in_,.86-op*.34-.12*Cc(a)+S(o.a)*.08,.02+Cc(a)*.92*in_,.58)}
+    else if(o.q<.88){const a=o.a+t*.5,p=(o.k-.5)*PI;v.set(Cc(a)*Cc(p)*.80,1.55+S(p)*.92,-.42+S(a)*Cc(p)*.42,1.0)}
+    else{const u=o.k,a=o.a+t*2;v.set(Cc(a)*(.5-u*.2)+S(u*5-t*2)*.1,u*.9,-.55+S(a)*.3-u*.05,.6)}},
+  /* one hand */
+  claw(o,t,v){if(o.q<.18){const k=o.k,a=o.a+t*1.8;v.set(Cc(a)*(.44-.16*k)*o.r+S(k*4-t*2)*.07,k*1.55,S(a)*(.40-.14*k)*o.r-k*.05,.60)}
+    else if(o.q<.38){const a=o.a,p=(o.k-.5)*PI;v.set(Cc(a)*Cc(p)*.56,1.92+S(p)*.40,S(a)*Cc(p)*.24+.04,.60)}
+    else{const f=o.p*5|0,u=o.k,[x,y,z]=finger(f,u,t);const w=(1-u)*.075;v.set(x+Cc(o.a)*w,y+S(o.a)*w,z+S(o.a*2)*w,lerp(.52,.26,u))}},
+  /* an eye of wind */
+  cast(o,t,v){if(o.q<.72){const a=o.a+t*4.2*(1+.3*o.p),R=.84+.10*S(a*3-t*3)+(o.r-.6)*.34;v.set(Cc(a)*R,1.55+S(a)*R*.92,.10+S(a*2+t)*.12+(o.p-.5)*.26,.56)}
+    else{const k=o.k,a=o.a+t*3;v.set(Cc(a)*.30*o.r*(1.4-k),k*.85,S(a)*.30*o.r-.05,.55)}},
+  /* a wave that breaks */
+  slam(o,t,v){const u=o.k,x=(o.p*2-1);const an=u*PI*.98;v.set(x*(1.55-.25*u),.10+S(an)*1.12*(1-.25*x*x)+S(x*6+t*5)*.06,-.75+u*2.25+(1-Cc(an))*.10+(o.r-.5)*.25,lerp(.78,.52,u))},
+  /* blown open */
+  hurt(o,t,v){const p=(o.k-.5)*PI,R=.62+.62*o.r+.18*S(t*9+o.a*3);const a=o.a+t*2.6;v.set(Cc(a)*Cc(p)*R*1.15+S(t*21+o.a*7)*.05,1.25+S(p)*R*.95,S(a)*Cc(p)*R-.25,.50+.2*o.q)},
+  /* a heap that breathes */
+  mass(o,t,v){const a=o.a+t*.8,p=o.k*PI*.5,R=.92*(.55+.5*o.r)*(1+.05*S(t*2));v.set(Cc(a)*Cc(p)*R,S(p)*.92*(.7+.3*o.r)+.06,S(a)*Cc(p)*R,.84)},
+  /* a serpent, all of it moving */
+  drake(o,t,v){if(o.q<.30){const u=(o.k*2-1),up=o.p<.55;const a=u*1.35;v.set(S(a)*.44,(up?1.62:1.02)+(up?.12:-.05)*Cc(a),.95+Cc(a)*.68*(.7+.35*o.r),.50)}
+    else{const u=o.k,R=.42*(1-u*.72)*(.5+.6*o.r),a=o.a+t*2;v.set(S(u*6.2-t*7)*.55*u+Cc(a)*R,1.30+S(u*5-t*6)*.34*u-u*.45+S(a)*R,.95-u*3.7,lerp(.80,.26,u))}}};
+const finger=(f,u,t)=>{const th=f===4,sp=th?-1.25:(f-1.5)*.33;const L=th?1.05:[1.25,1.48,1.42,1.15][f];const c=u*u*(.95+.12*S(t*3+f));const b=[th?-.34:(f-1.5)*.24,th?1.80:2.18,.05];return[b[0]+S(sp)*u*L*.85,b[1]+Cc(sp)*u*L*.80-c*.35,b[2]+c*.95+u*.10]};
+/* eyes: half the distance, height, forward, size. Then the crown: height, forward, tilt */
+const FACE={wraith:[.150,1.80,.86,1,2.13,.44,.16],king:[.185,1.94,.62,1.15,2.34,.10,-.02],maw:[.32,2.46,.80,1.25,2.86,.16,.10],claw:[.13,1.55,.36,.85,1.62,-.34,-.35],cast:[.17,1.56,.30,1.3,2.62,.10,0],slam:[.17,1.02,1.62,1,1.42,1.05,.55],hurt:[.17,1.36,.62,.7,2.02,-.30,-.55],mass:[.16,.86,.80,1,1.16,.18,.22],drake:[.21,1.64,1.42,1.1,1.88,.86,.12]};
+/* teeth and nails, black glass: position, direction, length; null when that form has none */
+const FANG={maw(i,t){const op=.5+.10*S(t*2.4);if(i<11){const u=(i/10*2-1),a=u*1.28;return[S(a)*.70,1.92+op*.42+.12*Cc(a),-.02+Cc(a)*.92,S(a)*.10,-1,.10,(.34+.24*Math.abs(S(i*2.4+.8)))*(1-.25*Math.abs(u))]}if(i<20){const u=((i-11)/8*2-1),a=u*1.18;return[S(a)*.60,.86-op*.34-.10*Cc(a),.04+Cc(a)*.84,S(a)*.12,1,.06,.26+.20*Math.abs(S(i*1.9))]}return null},
+  drake(i,t){if(i<8){const a=(i/7*2-1)*1.15;return[S(a)*.42,1.55,.98+Cc(a)*.66,0,-1,.15,.24+.10*(i%2)]}if(i<14){const a=((i-8)/5*2-1)*1.0;return[S(a)*.38,1.08,.98+Cc(a)*.60,0,1,.1,.18]}return null},
+  claw(i,t){if(i>4)return null;const a=finger(i,.96,t),b=finger(i,.80,t);const d=[a[0]-b[0],a[1]-b[1]-.03,a[2]-b[2]];const l=Math.hypot(...d);return[a[0],a[1],a[2],d[0]/l,d[1]/l,d[2]/l,.46]}};
+const NF=20;let fG=null;const fang=()=>{if(fG)return fG;const g=new THREE.ConeGeometry(.12,1,8,8);g.translate(0,.5,0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setZ(i,p.getZ(i)+y*y*.26-y*.06)}g.computeVertexNormals();return fG=g};
+const a=V(),b=V(),v4=new THREE.Vector4(),Y=V(0,1,0),q_=new THREE.Quaternion(),m_=new THREE.Matrix4(),s_=V();
+export class Smoke{constructor(o={}){this.pos=o.pos?o.pos.clone():V();this.s=o.s||1;this.face=0;this.a=0;this.aT=1;this.t=rand(0,20);this.eyeC=new THREE.Color(o.eye||0xc080ff);this.head_=V();this.talk=0;this.k=6.5;
+  const green=(o.eye||0)===0x7dffb0;this.c1=new THREE.Color(o.c&&green?0x34604f:0x4d417e);this.c0=this.c1.clone();this.c2=new THREE.Color(green?0x020605:0x040309);this.cD=new THREE.Color(green?0x0c1c17:0x140e26);this.cD0=this.cD.clone();this.gl=this.eyeC.clone();
+  this.un={hit:{value:0},burn:{value:0},dis:{value:1},eye:uniform(new THREE.Color(this.eyeC.r*.55,this.eyeC.g*.55,this.eyeC.b*.55))};
+  const n=this.n=Math.round((o.n?Math.max(170,o.n*2.6):210)*(G.q>=2?1:G.q>=1?.8:.6));this.P=[];for(let i=0;i<n;i++){const dk=i%5<2,rr=Math.sqrt(rand(.05,1));const q=puff({t:T.PUFF,p:this.pos,s0:.01,l:9,keep:1,c:dk?this.cD:this.c1,c2:this.c2,a:0,r:rand(0,TAU)});if(!q)break;q.f0=q.f1=rr>.72?rand(30,50):rand(12,32);this.P.push({q,k:(i*.61803)%1,a:rand(0,TAU),r:rr,p:rand(),z:rand(.8,1.28),e:rand(.7,1.5),sp:rand(-1,1)})}this.P.forEach((o,i)=>o.q2=((i*.7548777)%1));
+  /* light caught inside: it shows where the storm is thickest */this.L=Array.from({length:12},(_,i)=>({q:puff({t:T.GLOW,p:this.pos,s0:.1,l:9,keep:1,c:this.gl,c2:this.gl,i:.5,a:0,r:0}),i:(i*11+5)%Math.max(1,this.P.length),t:rand(0,1),f:0}));
+  const fm=this.fm=new THREE.MeshStandardNodeMaterial({roughness:.18});fm.colorNode=vec3(.012,.009,.018);const fr=pow(float(1).sub(saturate(abs(dot(normalView,positionViewDirection)))),2.2);fm.emissiveNode=this.un.eye.mul(fr.mul(.55).add(smoothstep(.6,1,positionGeometry.y).mul(.28)).add(.015));this.F=new THREE.InstancedMesh(fang(),fm,NF);this.F.frustumCulled=false;this.F.castShadow=true;this.fw=0;this.th=puff({t:T.GLOW,p:this.pos,s0:.1,l:9,keep:1,c:this.gl,c2:0xffffff,i:.9,a:0,r:0});this.g=new THREE.Group();this.g.rotation.order='YXZ';this.g.add(this.F);scene.add(this.g);
+  this.crown=o.crown?crownMesh():null;if(this.crown){this.crown.castShadow=true;scene.add(this.crown);this.cp=[...FACE[o.shape||'wraith']]}
+  this.E=[-1,1].map(k=>({s:k,q:puff({t:T.GLOW,p:this.pos,s0:.1,ar:2.3,l:9,keep:1,c:this.eyeC,c2:0xffffff,i:3.4,a:0,r:0}),h:puff({t:T.GLOW,p:this.pos,s0:.3,l:9,keep:1,c:this.eyeC,c2:this.eyeC,i:.7,a:0,r:0})}));this.fa=[...FACE[o.shape||'wraith']];
+  this._sh=this.shape=o.shape||'wraith';this.fs=this._sh;this.m=1;this.off=onTick(dt=>this.tick(dt));}
+  local(v){const c=Cc(this.face),s=S(this.face);return V(this.pos.x+(v.x*c+v.z*s)*this.s,this.pos.y+v.y*this.s,this.pos.z+(-v.x*s+v.z*c)*this.s)}
+  eye(){return this.local(a.set(0,this.fa[1],this.fa[2]))}head(v=V()){return v.copy(this.eye())}chest(){return this.local(a.set(0,Math.min(1.45,this.fa[1]*.8),.12))}
   faceTo(p,k=1){this.face=lerpAng(this.face,Math.atan2(p.x-this.pos.x,p.z-this.pos.z),k)}
-  tick(dt){this.t+=dt;const t=this.t,un=this.un,p=this.p;this.a=damp(this.a,this.aT,2.4,dt);if(this.dead){this.dT=(this.dT||0)+dt/1.3;un.dis.value=Math.min(1,this.dT)}else un.dis.value=damp(un.dis.value,clamp01(1-this.a*1.25),6,dt);un.hit.value=Math.max(0,un.hit.value-dt*4);
-    this.g.visible=un.dis.value<.985;const l=1-Math.exp(-(this.k||6.5)*dt),Q=POSE[this.shape]||POSE.wraith;for(const k of KEYS)p[k]+=(Q[k]-p[k])*l;p.L.lerp(a.set(...Q.L),l);p.R.lerp(a.set(...Q.R),l);
-    /* the cloak hangs behind whoever moves */
-    if(dt>0){const ix=(this.pos.x-this.lp.x)/dt/this.s,iz=(this.pos.z-this.lp.z)/dt/this.s;this.lp.copy(this.pos);const c=Math.cos(this.face),s=Math.sin(this.face);const lx=ix*c-iz*s,lz=ix*s+iz*c;this.vx=damp(this.vx,Math.max(-5,Math.min(5,lx)),5,dt);this.vz=damp(this.vz,Math.max(-7,Math.min(7,lz)),5,dt)}
-    this.g.position.copy(this.pos);this.g.position.y+=Math.sin(t*1.35)*.035*this.s;this.g.rotation.y=this.face;this.g.scale.setScalar(this.s);if(!this.g.visible){for(const o of this.E)o.q.a=o.h.a=0;return}
-    this.shapeIt(t)}
-  bend(v,y){/* leaning forward from the waist up */const k=clamp01((y-.75)/1.1);v.z+=this.p.lean*k*k*1.15;v.y-=Math.abs(this.p.lean)*k*k*.42;return v}
-  shapeIt(t){const p=this.p,H=p.h;const tube=(g,P,nv,am,wd,off)=>{const A=g.attributes.position.array;let o=0;for(let j=0;j<=nv;j++){const k=j/nv,[y0,rx,rz]=at(P,k);const dn=1-k,f=am*Math.pow(dn,1.25)+.010;const sw=dn*dn;for(let i=0;i<=NU;i++){const an=i/NU*TAU,cs=Math.sin(an),cc=Math.cos(an);const fo=1+f*(Math.cos(an*9+Math.sin(t*.8+k*3+off)*.7)+.55*Math.cos(an*16-t*.6+k*4+off)+.4*Math.sin(an*5+t*.45));const ww=lerp(1,wd,dn);let y=y0*H;const v=e.set(cs*rx*fo*ww+Math.sin(t*1.25-k*2.4+off)*.07*sw-this.vx*.075*sw,y+(1-k)*(1-k)*.03*Math.sin(an*3+t),cc*rz*fo*ww+Math.cos(t*1.05-k*2+off)*.05*sw-this.vz*.085*sw);this.bend(v,y0);A[o++]=v.x;A[o++]=v.y;A[o++]=v.z}}weld(g)};
-    tube(this.body,BODY,NV,.115,p.w,0);tube(this.cape,CAPE,14,.075,lerp(1,p.w,.6),2);
-    /* hood: an egg open at the front, its rim rolled inwards, pulled back to a point */
-    const hc=this.bend(b.set(0,1.90*H,.05),1.85);const pit=p.hood+Math.sin(t*.9)*.025+p.lean*.35,cp=Math.cos(pit),sp=Math.sin(pit);const HP=(x,y,z)=>{const y1=y*cp-z*sp,z1=y*sp+z*cp;return e.set(hc.x+x,hc.y+y1,hc.z+z1)};
-    {const g=this.hood,A=g.attributes.position.array,nu=g.nu,nv=g.nv;let o=0;for(let j=0;j<=nv;j++){const k=j/nv;const th=j<2?lerp(.84,.92,j/2):lerp(.92,Math.PI,(j-2)/(nv-2)),in_=j===0?.86:j===1?.95:1;const st=Math.sin(th),ct=Math.cos(th);for(let i=0;i<=nu;i++){const ph=i/nu*TAU,cx=Math.cos(ph),cy=Math.sin(ph);let x=st*cx*.238,y=st*cy*(cy>0?.300:.330),z=ct*.265;/* the brow comes forward, the point falls behind */z+=(cy>0?.060:-.055)*Math.abs(cy)*st*(th<1.7?1:.3);const bk=clamp01((th-1.6)/1.5);z-=bk*bk*.10;y+=bk*st*.05+bk*bk*.035;if(cy<0&&th>1.0){x*=1+(-cy)*.16;z*=1-.12*-cy}const wr=1+.018*Math.sin(ph*7+th*5)*(1-bk);HP(x*in_*wr,y*in_*wr,z);A[o++]=e.x;A[o++]=e.y;A[o++]=e.z}}weld(g)}
-    HP(0,-.005,.035);this.void.position.copy(e);this.void.rotation.x=pit;this.head_.copy(HP(0,.030,.20));
-    if(this.crown){HP(0,.205,-.035);this.crown.position.copy(e);this.crown.rotation.set(pit-.10+.02*Math.sin(t*1.1),.2,.05);this.crown.scale.setScalar(1.02);this.crown.visible=this.un.dis.value<.4}
-    for(const o of this.E){const w=this.local(HP(o.s*.074,.036+(this.talk||0)*.004,.168).clone());const fl=(.86+.14*Math.sin(t*15+o.s*2))*(1+(this.talk||0)*.5);const al=this.dead?0:Math.max(0,this.a-.3)*1.4;for(const q of[o.q,o.h]){q.x=w.x;q.y=w.y;q.z=w.z;q.bias=.35*this.s}o.q.s0=o.q.s1=.092*this.s*fl;o.q.r=o.s*-.30;o.q.a=al;o.h.s0=o.h.s1=.27*this.s*fl;o.h.a=al*.4}
-    /* arms: shoulder, elbow kept outside, wrist; the sleeve widens and frays */
-    const AA=this.arm.attributes.position.array,HA=this.hand.attributes.position.array;let ho=0;const w_=this.arm.nu+1,nv=this.arm.nv;for(let k=0;k<2;k++){const sd=k?-1:1,W=k?p.R:p.L;const sh=this.bend(a.set(sd*.345,1.47*H,.02),1.47).clone();const wr=c.set(sd*W.x,W.y*H+Math.sin(t*1.7+k*2)*.03,W.z+Math.cos(t*1.3+k)*.025).clone();const mid=sh.clone().lerp(wr,.5);const L=sh.distanceTo(wr);mid.x+=sd*(.16+.10*Math.max(0,.9-L));mid.y-=.20*Math.max(.3,1.1-L);mid.z-=.10;let o=k*w_*(nv+1)*3;
-      const cu=(u_,out)=>{const i=1-u_;return out.set(0,0,0).addScaledVector(sh,i*i).addScaledVector(mid,2*u_*i).addScaledVector(wr,u_*u_)};for(let j=0;j<=nv;j++){const v=1-j/nv/* the frayed end is row 0 */;cu(v*.94,q);cu(Math.min(1,v*.94+.04),d).sub(q).normalize();s.crossVectors(d,up);if(s.lengthSq()<1e-4)s.set(1,0,0);s.normalize();n.crossVectors(s,d);const r=lerp(.135,.085,Math.min(1,v*2))+Math.pow(v,2.6)*.155;for(let i=0;i<=20;i++){const an=i/20*TAU;const fo=1+.10*v*Math.cos(an*5+t+k)+.05*Math.cos(an*9);const hang=Math.sin(an)<0?1+v*v*.75:1;e.copy(q).addScaledVector(s,Math.cos(an)*r*fo).addScaledVector(n,Math.sin(an)*r*fo*hang);AA[o++]=e.x;AA[o++]=e.y;AA[o++]=e.z}}
-      cu(.93,d);const fd=wr.clone().sub(d).normalize();s.crossVectors(fd,up);if(s.lengthSq()<1e-4)s.set(1,0,0);s.normalize();n.crossVectors(s,fd).normalize();/* n points up from the back of the hand */
-      for(let f=0;f<5;f++){const th=f===4;const x=th?sd*-1:0;const off=th?(-.045*sd):(f-1.5)*.036;const fan=(th?-.62*sd:(f-1.5)*.13)*p.sp;const L_=(th?.20:[.34,.40,.385,.31][f]);q.copy(wr).addScaledVector(fd,th?-.02:.05).addScaledVector(s,off);u.copy(fd).addScaledVector(s,fan).normalize();const cb=(p.curl+.10*Math.sin(t*2.1+f*.9+k))*(th?.5:1);for(let j=0;j<=8;j++){const v=j/8;const r=lerp(.0255,.0015,Math.pow(v,1.35))*(1+.20*Math.sin(v*Math.PI*3)*(1-v));w.crossVectors(u,n).normalize();for(let i=0;i<=6;i++){const an=i/6*TAU;e.copy(q).addScaledVector(w,Math.cos(an)*r).addScaledVector(n,Math.sin(an)*r);HA[ho++]=e.x;HA[ho++]=e.y;HA[ho++]=e.z}q.addScaledVector(u,L_/8);const bn=-cb*(j%3===2?.42:.10);u.addScaledVector(n,bn).normalize();/* keep the back of the finger square to it */n.addScaledVector(u,-n.dot(u)).normalize()}n.crossVectors(s,fd).normalize()}}
-    weld(this.arm);weld(this.hand);
-    if(!this.dead&&Math.random()<.30*this.a){const an=rand(0,TAU),r=rand(.3,.75);const v=this.local(e.set(Math.cos(an)*r,rand(.02,.25),Math.sin(an)*r).clone());puff({t:T.PUFF,p:v,v:V(rand(-.2,.2),rand(.1,.45)*this.s,rand(-.2,.2)),s0:.45*this.s,s1:1.1*this.s,l:1.5,c:0x141022,c2:0x030206,a:.30*this.a,f0:20,f1:62,fi:.25})}}
-  burst(){if(this.dead)return;this.dead=1;const c=this.chest();sparks(c,40,{c:0xffe0b0,c2:0xff6a10,v:9*Math.sqrt(this.s),s:.06});embers(c,46,{r:.8*this.s,h:1.6*this.s});for(let i=0;i<18;i++){const an=rand(0,TAU);puff({t:T.PUFF,p:c,v:V(Math.cos(an)*rand(2,6),rand(0,3),Math.sin(an)*rand(2,6)),s0:.8*this.s,s1:2*this.s,l:1.4,c:0x1a1428,c2:0x040308,a:.6,dr:1.4,f0:10,f1:62})}const off=onTick(()=>{if(this.un.dis.value>=1){off();this.remove()}})}
-  remove(){if(this.gone)return;this.gone=1;this.off();for(const o of this.E){kill(o.q);kill(o.h)}scene.remove(this.g);for(const x of[this.body,this.cape,this.hood,this.arm,this.hand])x.dispose();for(const m of this.mats)m.dispose()}}
+  /* it lets go of one form and falls into the next */
+  turn(){this._sh=this.shape;this.m=0;if(this.a<.35||this.dead)return;if(G.t-(this.mS||-9)>.7){this.mS=G.t;sfx('crmorph',{v:Math.min(.75,.42+.08*this.s),p:this.pos,rate:this.s>4?.6:1})}for(const o of this.P){o.w=rand(.3,1)*(Math.random()<.5?-1:1)}const c=this.chest();for(let i=0;i<9;i++){const an=rand(0,TAU);puff({t:T.PUFF,p:c,v:V(Cc(an)*rand(1.5,4)*this.s,rand(-.3,1.8)*this.s,S(an)*rand(1.5,4)*this.s),s0:.5*this.s,s1:1.3*this.s,l:.8,dr:2.6,c:this.c1,c2:this.c2,a:.42*this.a,f0:16,f1:62,fi:.1})}for(const l of this.L)l.f=1.6}
+  tick(dt){this.t+=dt;const t=this.t,un=this.un,sz=this.s;if(this.shape!==this._sh)this.turn();this.m=Math.min(1,this.m+dt/.55);this.a=damp(this.a,this.aT,2.4,dt);un.hit.value=Math.max(0,un.hit.value-dt*4);const f=FORM[this.shape]||FORM.wraith,al=this.dead?0:this.a;
+    const h=Math.min(1,un.hit.value),bu=un.burn.value;this.c1.copy(this.c0).lerp(_h.setRGB(1.0,.62,.30),h*.55);this.cD.copy(this.cD0).lerp(_h,h*.35);
+    const mk=S(Math.min(1,this.m)*PI),c=Cc(this.face),s=S(this.face),kk=this.k/6.5;
+    for(const o of this.P){const q=o.q;if(this.dead){const e=Math.exp(-1.5*dt);o.vx*=e;o.vy=o.vy*e+dt*.4;o.vz*=e;q.x+=o.vx*dt;q.y+=o.vy*dt;q.z+=o.vz*dt;q.s0=q.s1=q.s1+dt*.9*sz*.6;q.a=Math.max(0,q.a-dt*.62);continue}
+      D.k=o.k;D.a=o.a;D.r=o.r;D.q=o.q2;D.p=o.p;f(D,t,v4);let x=v4.x+S(t*1.9+o.a*5)*.035,y=v4.y+S(t*2.3+o.a*9)*.035,z=v4.z+Cc(t*1.7+o.a*4)*.035;
+      if(mk>.001){/* in between it is only weather: everything turns round the axis and swells */const an=(o.w||.5)*mk*2.2,ca=Cc(an),sa=S(an),R=1+mk*.45;const x1=(x*ca-z*sa)*R,z1=(x*sa+z*ca)*R;x=x1;z=z1;y=y+(o.w||0)*mk*.35}
+      const X=this.pos.x+(x*c+z*s)*sz,Yy=this.pos.y+Math.max(.03,y)*sz,Z=this.pos.z+(-x*s+z*c)*sz;if(!o.init){o.init=1;q.x=X;q.y=Yy;q.z=Z}else if(dt>0){const e=1-Math.exp(-dt*(4.6+o.e*4.2)*kk);q.x+=(X-q.x)*e;q.y+=(Yy-q.y)*e;q.z+=(Z-q.z)*e}
+      const w=v4.w*(o.r>.72?1.42:1.12)*o.z*sz*(1+.10*S(t*2.1+o.a*3)+mk*.25);q.s0=q.s1=damp(q.s1,w,7,dt||.016);q.vr=.35*o.sp;q.a=al*(o.r>.72?.50:.86)}
+    /* the light inside */const G_=this.gl;G_.copy(this.eyeC).lerp(_h.setRGB(1,.42,.08),clamp01(bu*1.1+h));for(const l of this.L){l.t-=dt;l.f=Math.max(0,l.f-dt*5);if(l.t<0){l.t=rand(.15,.9);l.i=(Math.random()*this.P.length)|0;if(Math.random()<.45)l.f=rand(.6,1.5)}const o=this.P[l.i];if(!o)continue;l.q.x=o.q.x;l.q.y=o.q.y;l.q.z=o.q.z;l.q.s0=l.q.s1=(.42+.16*l.f)*sz;l.q.i=.05+l.f*.24+bu*.28+h*.9;l.q.a=al;l.q.bias=-.10*sz}
+    /* face and crown */const Fa=FACE[this.shape]||FACE.wraith,le=1-Math.exp(-8*dt);for(let i=0;i<7;i++)this.fa[i]+=(Fa[i]-this.fa[i])*le;const fa=this.fa;this.head_.set(0,fa[1],fa[2]);const nod=S(t*1.35)*.03;
+    for(const e of this.E){const w=this.local(a.set(fa[0]*e.s,fa[1]+nod,fa[2]));const fl=(.86+.14*S(t*15+e.s*2))*(1+this.talk*.5)*(1-mk*.55);const A=this.dead?0:Math.max(0,this.a-.3)*1.4;for(const q of[e.q,e.h]){q.x=w.x;q.y=w.y;q.z=w.z;q.bias=1.0*sz}e.q.s0=e.q.s1=.125*sz*fa[3]*fl;e.q.r=e.s*.40;e.q.a=A;e.h.s0=e.h.s1=.52*sz*fa[3]*fl;e.h.a=A*.26}
+    if(this.crown){const k=this.crown;const w=this.local(a.set(0,fa[4]+nod*1.4+mk*.18,fa[5]));k.position.copy(w);k.rotation.set(0,this.face,0);k.rotateX(fa[6]+S(t*1.1)*.05);k.rotateZ(.06+S(t*.8)*.05);k.rotateY(t*.25+mk*1.4);k.scale.setScalar(sz*1.42);k.visible=!this.dead&&this.a>.3}
+    {const mw=this.shape==='maw'||this.shape==='drake';this.tw=damp(this.tw||0,mw&&!this.dead?1:0,mw?5:14,dt);const w=this.local(a.set(0,this.shape==='drake'?1.32:1.42,this.shape==='drake'?1.0:.15)),q=this.th;q.x=w.x;q.y=w.y;q.z=w.z;q.s0=q.s1=sz*(1.5+.18*S(t*9))*this.tw;q.a=al*this.tw*(.75+.25*S(t*13));q.bias=.5*sz}
+    /* teeth come out of it when it has a use for them */const ff=FANG[this.shape];this.fw=damp(this.fw,ff&&!this.dead&&this.a>.4?1:0,ff?9:16,dt);if(ff)this.ff=ff;this.g.visible=this.fw>.02&&!!this.ff;if(this.g.visible){this.g.position.copy(this.pos);this.g.rotation.y=this.face;this.g.scale.setScalar(sz);for(let i=0;i<NF;i++){const r=this.ff(i,t);if(!r){m_.makeScale(0,0,0)}else{b.set(r[3],r[4],r[5]).normalize();q_.setFromUnitVectors(Y,b);const L=r[6]*this.fw;s_.set(L*1.5,L,L*1.5);m_.compose(a.set(r[0],r[1],r[2]),q_,s_)}this.F.setMatrixAt(i,m_)}this.F.instanceMatrix.needsUpdate=true}
+    if(!this.dead&&dt>0&&Math.random()<dt*26*this.a){const o=this.P[(Math.random()*this.P.length)|0];puff({t:T.PUFF,p:V(o.q.x,o.q.y,o.q.z),v:V(rand(-.5,.5)*sz,rand(.3,1.1)*sz,rand(-.5,.5)*sz),s0:.42*sz,s1:1.15*sz,l:1.3,c:this.cD,c2:this.c2,a:.34*this.a,f0:18,f1:62,fi:.2})}if(bu>.05&&Math.random()<bu*.5){const o=this.P[(Math.random()*this.P.length)|0];embers(V(o.q.x,o.q.y,o.q.z),1,{r:.2,h:.3})}}
+  burst(){if(this.dead)return;this.dead=1;this.un.dis.value=0;const c=this.chest();for(const o of this.P){const q=o.q,d=a.set(q.x-c.x,q.y-c.y+.3,q.z-c.z);const l=d.length()||1;const sp=rand(3,10)*Math.sqrt(this.s);o.vx=d.x/l*sp;o.vy=d.y/l*sp*.8;o.vz=d.z/l*sp}this.th.a=0;for(const l of this.L)l.q.a=0;sparks(c,50,{c:0xffe0b0,c2:0xff6a10,v:10*Math.sqrt(this.s),s:.06});embers(c,46,{r:.9*this.s,h:1.6*this.s});const off=onTick(()=>{if(this.P.every(o=>o.q.a<=0)){off();this.remove()}})}
+  remove(){if(this.gone)return;this.gone=1;this.off();for(const o of this.P)kill(o.q);for(const l of this.L)kill(l.q);kill(this.th);for(const o of this.E){kill(o.q);kill(o.h)}scene.remove(this.g);this.F.dispose();this.fm.dispose();if(this.crown)scene.remove(this.crown)}}
+const _h=new THREE.Color(),D={};
