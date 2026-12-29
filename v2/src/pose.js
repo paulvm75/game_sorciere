@@ -14,28 +14,28 @@ export const POSE={
   /* the point of it on her throat, the weight on the back foot, the other hand low and loose */
   garde:{hip:.89,hz:-.03,lean:.10,hy:.52,L:[-.15,.36],Rf:[.24,-.36],hR:[.34,1.16,.40],hL:[-.52,.94,.10],blade:[-.26,.34,1],bow:.06},
   /* the same two, on the arms only, while the legs are walking */
-  carry:{up:1,hR:[.44,.88,-.10],blade:[.42,-.36,-.82]},
+  carry:{up:1,hR:[.44,.90,.02],blade:[.44,-.52,.74]},
   gardu:{up:1,hR:[.34,1.16,.42],hL:[-.50,.96,.10],blade:[-.24,.32,1]},
   /* ten years on his knees, held up by the wrists */
   hang:{hip:.58,hz:-.06,lean:.40,L:[-.17,.38],kneeR:[.16,-.12],hR:[.92,1.34,.20],hL:[-.92,1.34,.20],bow:.62,br:.35},
   /* no blade: arms where arms hang */
   bare:{hip:.975,hz:0,lean:.0,hy:.24,L:[-.11,.13],Rf:[.17,-.10],hR:[.35,.86,.04],hL:[-.35,.87,.08],bow:.08},
   /* it has cost him: bent double, hands on his knees, the whole back heaving */
-  pant:{hip:.87,hz:-.13,lean:.86,L:[-.25,.17],Rf:[.25,-.05],hR:[.30,.60,.25],hL:[-.27,.58,.36],blade:[.60,-.26,-.76],bow:.55,br:1},
+  pant:{hip:.87,hz:-.13,lean:.86,L:[-.25,.17],Rf:[.25,-.05],hR:[.36,.62,.34],hL:[-.27,.58,.36],blade:[.46,-.34,.82],bow:.55,br:1},
   /* half up again, the back of a hand across the mouth */
-  wipe:{hip:.94,hz:-.03,lean:.24,hy:.22,L:[-.20,.18],Rf:[.23,-.12],hR:[.44,.88,-.06],hL:[-.10,1.45,.30],blade:[.46,-.46,-.66],bow:.18,br:.65},
+  wipe:{hip:.94,hz:-.03,lean:.24,hy:.22,L:[-.20,.18],Rf:[.23,-.12],hR:[.44,.90,.04],hL:[-.10,1.45,.30],blade:[.46,-.58,.66],bow:.18,br:.65},
   /* and there is nothing polite left: low, shoulders forward, arms off the body */
-  snarl:{hip:.88,hz:.02,lean:.44,hy:.12,L:[-.27,.24],Rf:[.28,-.20],hR:[.60,.88,.02],hL:[-.60,.92,.14],blade:[.55,-.36,-.74],bow:-.02,br:.8},
+  snarl:{hip:.88,hz:.02,lean:.44,hy:.12,L:[-.27,.24],Rf:[.28,-.20],hR:[.60,.90,.10],hL:[-.60,.92,.14],blade:[.62,-.42,.66],bow:-.02,br:.8},
   /* one knee down, one fist on the stones, the other hand on the wound */
-  broken:{hip:.58,hz:-.04,lean:.62,L:[-.17,.42],kneeR:[.16,-.12],hR:[.30,.07,.60],hL:[-.02,.74,.40],bow:.30},
+  broken:{hip:.58,hz:-.04,lean:.56,L:[-.17,.42],kneeR:[.16,-.12],hR:[.42,.34,.30],hL:[-.20,.62,.46],blade:[.50,-.20,.84],bow:.30},
   /* bent over somebody */
   mourn:{hip:.58,hz:-.02,lean:.52,L:[-.16,.40],kneeR:[.15,-.10],hR:[.18,.40,.70],hL:[-.12,.42,.70],bow:.55},
   /* something small and precious held against the heart */
   hold:{hip:.60,hz:-.04,lean:.20,L:[-.15,.40],kneeR:[.16,-.12],hR:[.07,.80,.42],hL:[-.07,.78,.42],bow:.24},
   /* low, wound up, the blade behind him */
-  iai:{hip:.80,hz:.02,lean:.46,L:[-.20,.56],Rf:[.24,-.56],hR:[.42,.78,-.10],hL:[-.20,.92,.52],blade:[.35,.10,-1],bow:-.20,yaw:.30},
+  iai:{hip:.80,hz:.02,lean:.46,L:[-.20,.56],Rf:[.24,-.56],hR:[.56,.82,-.02],hL:[-.20,.92,.52],blade:[.92,-.10,.38],bow:-.20,yaw:.30},
   /* thrown back, still standing: one hand on the ground, boots ploughing the stones */
-  skid:{hip:.66,hz:-.10,lean:.66,L:[-.30,.46],Rf:[.34,-.40],hR:[.62,.86,-.16],hL:[-.24,.08,.66],blade:[.55,.42,-.72],bow:-.10},
+  skid:{hip:.66,hz:-.10,lean:.66,L:[-.30,.46],Rf:[.34,-.40],hR:[.64,.88,-.06],hL:[-.24,.08,.66],blade:[.90,-.12,.42],bow:-.10},
   /* both feet planted, everything thrown forward into the arms */
   push:{hip:.86,hz:.04,lean:.30,L:[-.16,.42],Rf:[.20,-.50],hR:[.10,1.36,.70],hL:[-.06,1.30,.66],bow:-.06},
   /* the end of a cut that began behind his back: the whole body has followed the blade across */
@@ -57,6 +57,11 @@ export const POSE={
   perch:{hip:.46,hz:-.10,lean:.62,L:[-.34,.26],Rf:[.34,.22],hR:[.20,.10,.52],hL:[-.20,.10,.52],bow:-.20},
   /* as big as a house, and something small in its fist: held up to the light, swung round, let go */
   lift:{hip:.97,hz:0,lean:-.06,L:[-.24,.12],Rf:[.24,-.10],hR:[.34,2.02,.52],hL:[-.52,.98,.20],bow:-.45},
+  /* held round the waist: legs hanging, both hands pushing at the fingers */
+  caught:{hip:.985,hz:0,lean:.10,hy:0,L:[-.09,-.16],Rf:[.10,.12],hR:[.44,1.06,.40],hL:[-.44,1.06,.40],bow:-.22,br:.9},
+  reach:{hip:.74,hz:.12,lean:.62,L:[-.28,.52],Rf:[.28,-.46],hR:[.16,.62,1.02],hL:[-.66,.86,-.10],bow:-.30},
+  hoist:{hip:.96,hz:-.02,lean:-.10,L:[-.26,.16],Rf:[.26,-.14],hR:[.42,1.86,.62],hL:[-.62,1.02,.16],bow:-.35},
+  wind:{hip:.88,hz:-.10,lean:-.20,L:[-.26,.44],Rf:[.30,-.40],hR:[.86,1.74,-.44],hL:[-.46,1.36,.62],bow:-.20,yaw:.55},
   snatch:{hip:.84,hz:.10,lean:.34,L:[-.26,.46],Rf:[.28,-.40],hR:[.10,1.62,1.02],hL:[-.62,1.10,-.16],bow:-.30},
   swing:{hip:.90,hz:.04,lean:.10,L:[-.30,.16],Rf:[.30,-.14],hR:[1.02,1.62,.22],hL:[-.62,1.18,.10],bow:-.05,yaw:-.30},
   hurl:{hip:.92,hz:.10,lean:.26,L:[-.24,.50],Rf:[.24,-.44],hR:[.10,1.72,.86],hL:[-.60,1.02,-.20],bow:-.35},
@@ -78,6 +83,10 @@ function run(dt,A){under(dt,A);const P=A.ps;if(!P){if(!A.stance)A.poseF=null;if(
   const src=P.n;let n=P.to;if(P.fr){P.m=P.t?Math.min(1,P.m+dt/P.t):1;n=mixP(P.fr,P.to,ease(P.m))}P.now=n;solve(dt,A,src,n,ease(clamp01(P.k)),P.o);P.o.on&&P.o.on(dt,A)}
 /* he keeps a blade in his hand: from now on he also knows how to stand with it */
 export function stance(A,o){A.stance=A.stance||{};Object.assign(A.stance,o);A.poseF=run}
+/* a hand that holds something is not a ball joint. The forearm rolls until the thumb looks where the blade should go, as far as a forearm can; the wrist gives a little more; and what is still missing stays missing */
+const fw=V(),pa=V(),pw=V(),nx=V();function wrist(A,B,g,w,k){const h=B.RightHand,e=B.RightForeArm;wp(e,b);wp(h,fw).sub(b).normalize();a.set(...g.d).transformDirection(h.matrixWorld);pa.copy(a).addScaledVector(fw,-a.dot(fw));pw.copy(w).addScaledVector(fw,-w.dot(fw));
+  if(pa.lengthSq()>1e-5&&pw.lengthSq()>1e-5){pa.normalize();pw.normalize();let t=Math.atan2(nx.crossVectors(pa,pw).dot(fw),pa.dot(pw));t=Math.max(-1.45,Math.min(1.45,t))*k;/* the roll runs down the arm: part of it at the elbow, the rest at the hand */q0.setFromAxisAngle(fw,t*.55);turn(A,e,q0);q0.setFromAxisAngle(fw,t*.45);turn(A,h,q0);a.set(...g.d).transformDirection(h.matrixWorld)}
+  const an=a.angleTo(w);if(an>.001){q0.setFromUnitVectors(a,w);const m=Math.min(an,1.12)/an*k;q0.slerp(I_,1-m);turn(A,h,q0)}}
 function solve(dt,A,src,n,k,O){const B=A.bones;if(!B.Hips||!B.LeftUpLeg)return;A.g.updateMatrixWorld(true);A.g.getWorldQuaternion(q0);F.set(0,0,1).applyQuaternion(q0).setY(0).normalize();R.set(-F.z,0,F.x);
   const u=A._leg||(A._leg=(()=>{const h=wp(B.LeftUpLeg),e=wp(B.LeftLeg),f=wp(B.LeftFoot);return h.distanceTo(e)+e.distanceTo(f)})()/A.g.scale.y);const s=u*A.g.scale.y,ah=.075*s/.86*1.1;const o=A.pos;const at=(x,y,z)=>V(o.x,o.y+y*s,o.z).addScaledVector(R,x*s).addScaledVector(F,z*s);
   A.brP=(A.brP??(A.un?A.un.seed.value:0))+dt*(2.1+3.1*(n.br||0));const br=Math.sin(A.brP)*(.006+.017*(n.br||0));if(n.up){if(n.yawU)aim(A,'Spine01','Spine',dirv(0,1,.1),k*.3)}else{
@@ -88,5 +97,5 @@ function solve(dt,A,src,n,k,O){const B=A.bones;if(!B.Hips||!B.LeftUpLeg)return;A
   limb(A,'RightUpLeg','RightLeg','RightFoot',at(n.R[0],0,n.R[1]).setY(o.y+ah*n.Rh),dirv(...n.Rp),k);aim(A,'RightFoot','RightToeBase',dirv(...n.Rt),k);
   }/* arms */const hR=at(...n.hR),hL=n.hL?at(...n.hL):null;if(O.reach){hR.lerp(O.reach(1),O.rk??1);hL&&hL.lerp(O.reach(-1),O.rk??1)}
   limb(A,'RightArm','RightForeArm','RightHand',hR,dirv(.75,-.6,-.35),k);hL&&limb(A,'LeftArm','LeftForeArm','LeftHand',hL,dirv(-.75,-.6,-.35),k);
-  const g=A.meta&&A.meta.grip;if(g&&(src.blade||O.blade)){const h=B.RightHand;a.set(...g.d).transformDirection(h.matrixWorld);const w=O.blade?O.blade():dirv(...src.blade).normalize();q0.setFromUnitVectors(a,w).slerp(I_,1-k);turn(A,h,q0)}
+  const g=A.meta&&A.meta.grip;if(g&&(src.blade||O.blade)){const w=O.blade?O.blade():dirv(...src.blade).normalize();wrist(A,B,g,w,k)}
   if(A.kat)A.kat.plant=src.plant&&k>.35&&!A.noKat?{p:at(...src.plant),f:F.clone(),k:clamp01((k-.35)/.5)}:null}

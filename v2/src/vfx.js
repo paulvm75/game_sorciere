@@ -84,6 +84,6 @@ let iceG,iceM;export function lance(){if(!iceG){iceG=new THREE.CylinderGeometry(
 
 /* the blow that ends it: the picture turns inside out for a tenth of a second, everything points at the wound, and a blade of light goes through */
 import {impact,slowmo,after} from './core.js';
-export function coup(p,o={}){const s=o.s||1,c=o.c||0xffe0b0,c2=o.c2||0xff6a10;impact(p.clone(),{neg:.11,lines:.8,lt:.5,punch:.16,c:o.lc??0xffffff,...o.i});slowmo(o.slow??.10,o.st??.55);G.shake=Math.max(G.shake,1.25);const a=rand(-.6,.6);/* the light comes when the negative goes, or it would hide the one it is about */after(.11*(o.slow??.10),()=>{
-  puff({t:T.FLARE,p,s0:15*s,s1:9*s,l:.30,c:0xffffff,i:1.3,r:a,fi:.01,fo:.8});puff({t:T.FLARE,p,s0:8*s,s1:3*s,l:.26,c,i:2,r:a+1.25,fi:.01,fo:.8});puff({t:T.RING,p,s0:.4*s,s1:13*s,l:.5,c,i:1.4,fi:.01,fo:.9});puff({t:T.RING,p,s0:.2*s,s1:7*s,l:.75,c:0xffffff,i:.8,fi:.01,fo:.9});
+export function coup(p,o={}){const s=o.s||1,c=o.c||0xffe0b0,c2=o.c2||0xff6a10;impact(p.clone(),{neg:.11,hold:.85,blur:2.8,lt:.7,punch:.20,...o.i});slowmo(o.slow??.10,o.st??.55);G.shake=Math.max(G.shake,1.25);const a=rand(-.6,.6);/* the light comes when the negative goes, or it would hide the one it is about */after(.11*(o.slow??.10),()=>{
+  shock(p,.15,.8,1.5*s);after(.10,()=>shock(p,.08,.7,1.0*s));puff({t:T.GLOW,p,s0:3.2*s,s1:6*s,l:.35,c,c2:0xffffff,i:1.6});
   sparks(p,46,{c,c2,v:17*Math.sqrt(s),s:.06*Math.sqrt(s),g:5,l:1});sparks(p,16,{c:0xffffff,c2:c,v:26*Math.sqrt(s),s:.045,g:0,st:14,l:.4,bounce:0});for(let i=0;i<10;i++)puff({t:T.PUFF,p,v:sph(9*s),s0:.5*s,s1:2.2*s,l:rand(.5,1),c:c2,c2:0x060304,a:.42,dr:2.4,f0:8,f1:62});glow(p,c,38*s,.45,26)})}
