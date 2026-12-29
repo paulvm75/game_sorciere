@@ -71,7 +71,7 @@ let foot=0;onTick((dt,rd)=>{poll();U.hurt.value=damp(U.hurt.value,P.alive?(P.hp/
 export const gain=k=>{P.ult=Math.min(1,P.ult+(P.stop>0?0:k))};
 /* tap or hold. The bolt leaves at once and the charge begins behind it; the others wait to know how long the key is held */
 const plain={s1:()=>Sp.bolt(),s2:()=>Sp.fire(),s3:()=>Sp.ice(),s4:()=>Sp.poison(),s5:()=>thorns(),s7:()=>Sky.comet(0),s8:()=>Sky.rain(0)},BF={};
-function hands(dt){const r=Ch.tick(dt);if(r){if(r.lv)Ch.loose[r.k](r.lv);else if(r.k!=='s1')plain[r.k]()}
+function hands(dt){if(P.noCast){let h=0;for(const k in CD)if(k!=='blink'&&I.hit[k]){took(k);h=1}if(h&&G.t-(P.ncT||-9)>2.5){P.ncT=G.t;UI.small(P.noCast)}return}const r=Ch.tick(dt);if(r){if(r.lv)Ch.loose[r.k](r.lv);else if(r.k!=='s1')plain[r.k]()}
   if(Sky.ray(dt))return;for(const k of['s1','s2','s3','s4','s5','s6','s7','s8']){if(!I.hit[k]){BF[k]=0;continue}if(k==='s4'&&!P.know||k==='s5'&&!P.thorn||Sky.BOOK[k]&&!P[Sky.BOOK[k]]){took(k);continue}const ok=P.cd[k]<=0&&P.mp>=Ch.COST[k][0];if(!ok){BF[k]=(BF[k]||0)+dt;if(BF[k]>.35){took(k);if(k!=='s1')UI.spellNo(k,P.mp<Ch.COST[k][0])}continue}took(k);if(k==='s6'){Ch.stop();Sky.rayOn();return}if(k==='s1'){if(Ch.CH.k==='s1')Ch.stop();Sp.bolt();if(I.down.s1&&!Ch.CH.k)Ch.start('s1')}else if(I.down[k]&&!Ch.CH.k)Ch.start(k);else plain[k]()}}
 /* Whoever stands nearest is marked, always, and the spells go there by themselves. One key marks the next one, and whoever was picked stays picked until they fall.
    Another ties the eye to them, or lets go. Unasked, the eye only ever holds the master of a place, loosely, and never while she flies */
