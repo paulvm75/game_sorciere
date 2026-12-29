@@ -60,7 +60,7 @@ function buildPipe(){
   /* and it is in focus: what is next to a pixel is held against it, but never beyond what is there */
   const crisp=Fn(([c])=>{const px=vec2(1).div(screenSize);const n=col.sample(bent.add(vec2(0,px.y))).rgb,s=col.sample(bent.sub(vec2(0,px.y))).rgb,e=col.sample(bent.add(vec2(px.x,0))).rgb,w=col.sample(bent.sub(vec2(px.x,0))).rgb;const lo=min(min(min(n,s),min(e,w)),c),hi=max(max(max(n,s),max(e,w)),c);const av=n.add(s).add(e).add(w).mul(.25);return clamp(c.add(c.sub(av).mul(U.crisp)),lo.mul(.86),hi.mul(1.10))});
   const pic=G.q>=1?crisp(lens()):col.rgb;
-  let aoK=float(1);if(G.q>=2&&!Q.has('noao')){const aoN=ao(dep,null,camera);aoN.resolutionScale=.5;aoN.radius.value=.55;aoN.distanceExponent.value=1.5;aoN.thickness.value=1.2;aoK=mix(float(1),aoN.getTextureNode().r,U.ao)}
+  let aoK=float(1);if(G.q>=2&&!Q.has('noao')){const aoN=ao(dep,null,camera);aoN.resolutionScale=.5;aoN.radius.value=.55;aoN.distanceExponent.value=1.5;aoN.thickness.value=1.2;/* the raw thing is a grid of dots, five by five: averaged over exactly one cell of it, the dirt on the faces is gone and the shade stays */const aT=aoN.getTextureNode(),px=vec2(2).div(screenSize),u0=screenUV.div(px).floor().add(.5).mul(px);const clean=Fn(()=>{const s=float(0).toVar();for(const x of[-1.5,0,1.5])for(const y of[-1.5,0,1.5])s.addAssign(aT.sample(u0.add(vec2(x,y).mul(px))).r.mul((x?2:1)*(y?2:1)/25));return s});aoK=mix(float(1),clean(),U.ao)}
   let c=atmosphere(pic.mul(aoK));
   c=vec4(c,1);
   if(G.q>=2&&!Q.has('nodof')){G.dofOn=true}

@@ -40,6 +40,13 @@ export const POSE={
   give:{hip:.98,hz:.02,lean:.10,L:[-.12,.10],Rf:[.14,-.10],hR:[.10,1.36,.62],hL:[-.22,.98,.10],bow:.06},
   /* a gargoyle on its ledge */
   perch:{hip:.46,hz:-.10,lean:.62,L:[-.34,.26],Rf:[.34,.22],hR:[.20,.10,.52],hL:[-.20,.10,.52],bow:-.20},
+  /* as big as a house, and something small in its fist: held up to the light, swung round, let go */
+  lift:{hip:.97,hz:0,lean:-.06,L:[-.24,.12],Rf:[.24,-.10],hR:[.34,2.02,.52],hL:[-.52,.98,.20],bow:-.45},
+  swing:{hip:.90,hz:.04,lean:.10,L:[-.30,.16],Rf:[.30,-.14],hR:[1.02,1.62,.22],hL:[-.62,1.18,.10],bow:-.05,yaw:-.30},
+  hurl:{hip:.92,hz:.10,lean:.26,L:[-.24,.50],Rf:[.24,-.44],hR:[.10,1.72,.86],hL:[-.60,1.02,-.20],bow:-.35},
+  /* the knee drawn up to the chest; and then the whole leg */
+  cock:{lean:-.10,bow:.20,fl:{hip:.96,hz:-.04,lean:-.12,bow:.16,yaw:-.2,L:[-.10,-.10],R:[.10,.36],Rh:6.6,Rp:[.15,1,.6],Rt:[0,-.3,.9],hR:[.46,1.04,-.24],hL:[-.40,1.30,.26]}},
+  kick:{lean:-.34,bow:.05,fl:{hip:.98,hz:.10,lean:-.40,bow:.04,yaw:-.35,L:[-.10,-.34],R:[.02,1.02],Rh:10.8,Rp:[.2,1,.3],Rt:[0,.8,.5],hR:[.62,1.06,-.40],hL:[-.62,1.24,-.10]}},
   /* arms open, chest to the sky */
   open:{hip:.985,hz:0,lean:-.22,L:[-.13,.05],Rf:[.14,-.06],hR:[.74,1.20,.02],hL:[-.74,1.20,.02],bow:-.42}};
 /* a pose as plain numbers, so that one can turn into another: the back knee is a foot far behind with the joint pushed down */

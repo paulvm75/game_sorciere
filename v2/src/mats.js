@@ -17,7 +17,7 @@ export const staticLights=[];
 let LN=null;export const staticLN=()=>LN||(LN=lights(staticLights));
 /* the row of lamps nearest to a point: gives the baked light a direction, so the relief of stones and cobbles reads */
 const lampDir=Fn(([P])=>{const xa=round(P.x.add(90).div(18)).mul(18).sub(90),xb=round(P.x.add(81).div(18)).mul(18).sub(81);const a=vec3(xa,4.1,-9.35).sub(P),b=vec3(xb,4.1,6).sub(P);const wa=float(1).div(dot(a,a)),wb=float(1).div(dot(b,b));return normalize(a.mul(wa).add(b.mul(wb)))});
-const packed=(n,uvn)=>{const t=texture(n,uvn);const xy=t.rg.mul(2).sub(1);return{n:vec3(t.rg,sqrt(max(float(1).sub(dot(xy,xy)),0)).mul(.5).add(.5)),ao:t.b}};
+export const packed=(n,uvn)=>{const t=texture(n,uvn);const xy=t.rg.mul(2).sub(1);return{n:vec3(t.rg,sqrt(max(float(1).sub(dot(xy,xy)),0)).mul(.5).add(.5)),ao:t.b}};
 export function stat(o){const m=new THREE.MeshStandardNodeMaterial();m.name=o.name||'';const uvn=o.uv||uv();let col=o.map?texture(tex(o.map),uvn).rgb:vec3(...(o.color||[1,1,1]));if(o.tint)col=col.mul(vec3(...o.tint));
   if(o.vary){const n=texture(noiseTex(),positionWorld.xz.add(positionWorld.y).mul(o.vary)).r;col=col.mul(n.mul(.55).add(.72))}
   let AO=float(1);if(o.nrm){const p=packed(tex(o.nrm,false),uvn);m.normalNode=normalMap(p.n,vec2(o.relief||1));AO=p.ao}
