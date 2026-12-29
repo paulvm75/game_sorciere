@@ -13,6 +13,7 @@ const eatD=()=>{const p=positionWorld;const n=texture(noiseTex(),p.xz.mul(.045).
 const snowK=(up=normalWorldGeometry.y)=>{const n=texture(noiseTex(),positionWorld.xz.mul(.13)).r;return smoothstep(.45,.85,up.add(n.sub(.5).mul(.7))).mul(L.snow)};
 const SNOW=vec3(.52,.62,.78);
 export const staticLights=[];
+/* how much of the real city stands behind the painted one, and the grain it comes through */export const appU=uniform(0);export const grain=()=>fract(fract(dot(floor(screenCoordinate.xy),vec2(.06711056,.00583715))).mul(52.9829189));export const painted=m=>{m.maskNode=appU.lessThan(grain().mul(.98).add(.01));return m};
 let LN=null;export const staticLN=()=>LN||(LN=lights(staticLights));
 /* the row of lamps nearest to a point: gives the baked light a direction, so the relief of stones and cobbles reads */
 const lampDir=Fn(([P])=>{const xa=round(P.x.add(90).div(18)).mul(18).sub(90),xb=round(P.x.add(81).div(18)).mul(18).sub(81);const a=vec3(xa,4.1,-9.35).sub(P),b=vec3(xb,4.1,6).sub(P);const wa=float(1).div(dot(a,a)),wb=float(1).div(dot(b,b));return normalize(a.mul(wa).add(b.mul(wb)))});

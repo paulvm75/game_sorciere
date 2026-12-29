@@ -45,7 +45,7 @@ export function open(){if(!IT)build();Land.on=1;place()}
 export function close(){Land.on=0;for(const s of LT)s.f&&s.f.remove();place()}
 export function reset(){W.off=0;close()}
 let chk=0;onTick((dt,r)=>{if(!P.A)return;if(W.zone||W.inside){for(const s of LT)if(s.f)s.f.remove();return}const M=P.A;if(Land.on&&IT){for(const i of IT)if(i.o&&i.vis)i.o.tick&&i.o.tick(dt,Math.abs(loc(i.u)-M.pos.x)<48,loc(i.u),i.z);
-    if(P.on&&!P.arena&&Math.abs(M.pos.x)>BL/2+6){const s=-BL*Math.sign(M.pos.x);shift(s);turned+=Math.sign(M.pos.x+s-M.pos.x)}
+    if(P.on&&!P.arena&&!W.hold()&&Math.abs(M.pos.x)>BL/2+6){const s=-BL*Math.sign(M.pos.x);shift(s);turned+=Math.sign(M.pos.x+s-M.pos.x)}
     chk-=r;if(chk<=0){chk=.5;place();for(const s of LT){const on=!(lbits()>>s.i&1)&&!P.arena&&Math.abs(loc(s.u)-M.pos.x)<78;if(on&&!s.f){s.f=new Shard(s);place()}else if(!on&&s.f)s.f.remove()}}}
   /* the violet walls keep their distance: nobody ever reaches them */if(W.prison&&W.prison.visible){const[a,b]=W.prison.children;if(P.on){a.position.x=Math.min(a.position.x,M.pos.x-118);b.position.x=Math.max(b.position.x,M.pos.x+118)}}});
 /* once around, and she knows */

@@ -17,11 +17,17 @@ const TM=[];export function after(s,f){const o={t:s,f};TM.push(o);return o}expor
 export const wait=s=>new Promise(r=>after(s,r));
 export function slowmo(k,s){G.slow=k;G.slowT=s}
 /* ---------- picture settings, all live ---------- */
-export const U={exposure:uniform(.92),bloom:uniform(.55),fog:uniform(.012),fogCol:uniform(new THREE.Color(0x16263f)),fogH:uniform(.12),lampFog:uniform(1),sat:uniform(1.12),contrast:uniform(1.06),lift:uniform(new THREE.Color(0,0,0)),
-  shadowTint:uniform(new THREE.Color(.90,1.0,1.12)),highTint:uniform(new THREE.Color(1.07,1.0,.92)),vig:uniform(.55),grain:uniform(.028),ca:uniform(.0),flash:uniform(new THREE.Color(0,0,0)),flashA:uniform(0),sepia:uniform(0),blur:uniform(0),hurt:uniform(0),focus:uniform(8),aperture:uniform(0),purple:uniform(0),black:uniform(0),ao:uniform(1),
+export const U={exposure:uniform(.92),bloom:uniform(.55),fog:uniform(.012),fogK:uniform(1),fogCol:uniform(new THREE.Color(0x16263f)),fogH:uniform(.12),lampFog:uniform(1),sat:uniform(1.12),contrast:uniform(1.06),lift:uniform(new THREE.Color(0,0,0)),
+  shadowTint:uniform(new THREE.Color(.90,1.0,1.12)),highTint:uniform(new THREE.Color(1.07,1.0,.92)),vig:uniform(.55),grain:uniform(.028),ca:uniform(.0075),crisp:uniform(.55),flash:uniform(new THREE.Color(0,0,0)),flashA:uniform(0),sepia:uniform(0),blur:uniform(0),hurt:uniform(0),focus:uniform(8),aperture:uniform(0),purple:uniform(0),black:uniform(0),ao:uniform(1),
   /* the drawn frame: ink on paper, its negative, and the lines that run to where the blow lands */ink:uniform(0),inkA:uniform(new THREE.Color(0,0,0)),inkB:uniform(new THREE.Color(1,1,1)),inkT:uniform(.3),neg:uniform(0),negC:uniform(new THREE.Color(1,1,1)),kin:uniform(0),kinC:uniform(new THREE.Vector2(.5,.5)),kinS:uniform(0),kinR:uniform(.2),kinCol:uniform(new THREE.Color(1,1,1))};
 /* the lamps that glow in the mist: xyz + strength, colour */
 export const FOGL=8,fogLamp=uniformArray(Array.from({length:FOGL},()=>new THREE.Vector4(0,-999,0,0)),'vec4'),fogLampC=uniformArray(Array.from({length:FOGL},()=>new THREE.Color(1,.6,.3)),'color');
+/* the air itself: rings that run out from a blow and bend what is behind them, and places where heat makes the picture swim. x, y, radius on the screen (height = 1), strength */
+const WN=4,HN_=3,wv=uniformArray(Array.from({length:WN},()=>new THREE.Vector4(0,0,0,0)),'vec4'),hv=uniformArray(Array.from({length:HN_},()=>new THREE.Vector4(0,0,.1,0)),'vec4');const WL=[],HL=[];const _w=V();
+const onScr=(p,o)=>{_w.copy(p).project(camera);o.z=_w.z<1&&Math.abs(_w.x)<1.6&&Math.abs(_w.y)<1.6?1:0;o.x=_w.x*.5+.5;o.y=.5-_w.y*.5;return o};
+export const shock=(p,k=.08,l=.5,s=1)=>{if(WL.length>=WN)WL.shift();WL.push({p:p.clone(),k,l,s,t:0})};export const haze=(p,r=2,l=1,k=1)=>{if(HL.length>=HN_)HL.shift();const o={p:p.isVector3?p.clone():p,r,l,k,t:0};HL.push(o);return o};
+G.ticks.push(dt=>{const pt=q=>typeof q==='function'?q():q;for(let i=0;i<WN;i++){const o=WL[i],v=wv.array[i];v.w=0;if(!o)continue;o.t+=dt;const e=o.t/o.l;if(e>=1){WL.splice(i,1);continue}const s=onScr(o.p,{});if(!s.z)continue;const D=Math.max(2,camera.position.distanceTo(o.p)),R=(1-(1-e)**2.2)*7.5*o.s/D/(2*Math.tan(camera.fov*Math.PI/360));v.set(s.x,s.y,R,o.k*(1-e)**1.4*Math.min(1,9/D))}
+  for(let i=0;i<HN_;i++){const o=HL[i],v=hv.array[i];v.w=0;if(!o)continue;o.t+=dt;if(o.t>o.l){HL.splice(i,1);continue}const p=pt(o.p),s=onScr(p,{});if(!s.z)continue;const D=Math.max(2,camera.position.distanceTo(p));v.set(s.x,s.y,Math.min(.6,o.r/D/(2*Math.tan(camera.fov*Math.PI/360))),.0042*o.k*Math.min(1,(o.l-o.t)/.4)*Math.min(1,o.t/.1))}});
 export let renderer,pipe,scenePass,isGPU=false;
 export async function initRenderer(){
   const canvas=document.getElementById('c');const force=Q.has('webgl')||!navigator.gpu;
@@ -44,11 +50,18 @@ function buildPipe(){
     const z=dep.sample(screenUV).r;const vp=getViewPosition(screenUV,z,cameraProjectionMatrixInverse);const wp=cameraWorldMatrix.mul(vec4(vp,1)).xyz;const ro=cameraPosition;const d=wp.sub(ro).toVar();const L=min(length(d),420).toVar();const rd=normalize(d).toVar();
     const hy=max(ro.y,0);const k=U.fogH;const f=rd.y.abs().max(.0008).mul(rd.y.lessThan(0).select(-1,1));const hf=exp(hy.negate().mul(k)).mul(float(1).sub(exp(L.negate().mul(f).mul(k)))).div(f.mul(k));
     const mid=ro.add(rd.mul(min(L,40).mul(.55)));const n=texture(NT,mid.xz.mul(.012).add(vec2(tslTime.mul(.004),tslTime.mul(.0016)))).r.mul(1.3).add(.35);
-    const fog=float(1).sub(exp(hf.mul(U.fog).mul(n).negate())).toVar();const c=src.mul(float(1).sub(fog)).add(U.fogCol.mul(fog)).toVar();
+    const fog=float(1).sub(exp(hf.mul(U.fog).mul(U.fogK).mul(n).negate())).toVar();const c=src.mul(float(1).sub(fog)).add(U.fogCol.mul(fog)).toVar();
     const s=vec3(0).toVar();Loop(FOGL,({i})=>{const l=fogLamp.element(i);const q=ro.sub(l.xyz);const b=dot(rd,q);const h=sqrt(max(dot(q,q).sub(b.mul(b)),.05));const a=atan(b.add(L),h).sub(atan(b,h)).div(h);s.addAssign(fogLampC.element(i).mul(a.max(0)).mul(l.w))});
     return c.add(s.mul(U.lampFog).mul(.075).mul(n))});
-  let c=atmosphere(col.rgb);
-  if(G.q>=3){const aoN=ao(dep,null,camera);aoN.resolutionScale=.5;aoN.radius.value=.5;aoN.distanceExponent.value=1.4;c=atmosphere(col.rgb.mul(mix(float(1),aoN.getTextureNode().r,U.ao)))}
+  const bent=Fn(()=>{const a=screenSize.x.div(screenSize.y);const o=vec2(0).toVar();for(let i=0;i<WN;i++){const w=wv.element(i),q=screenUV.sub(w.xy).mul(vec2(a,1)),d=length(q).max(1e-4);const x=d.sub(w.z).div(w.z.mul(.22).add(.014));o.subAssign(q.div(d).mul(exp(x.mul(x).negate())).mul(w.w))}
+    const n=texture(NT,screenUV.mul(vec2(2.6,1.7)).add(vec2(0,tslTime.mul(.9)))).rg.sub(.5);for(let i=0;i<HN_;i++){const w=hv.element(i),q=screenUV.sub(w.xy).mul(vec2(a,1)),d=length(q).div(w.z);o.addAssign(n.mul(exp(d.mul(d).mul(-1.6))).mul(w.w).mul(2))}return screenUV.add(o.div(vec2(a,1)))})().toVar();
+  /* a lens: the colours part a little towards the corners, and where the air is bent */
+  const lens=Fn(()=>{const p=screenUV.sub(.5),k=dot(p,p).mul(U.ca).add(length(bent.sub(screenUV)).mul(.10));const d=p.mul(k);return vec3(col.sample(bent.add(d)).r,col.sample(bent).g,col.sample(bent.sub(d)).b)});
+  /* and it is in focus: what is next to a pixel is held against it, but never beyond what is there */
+  const crisp=Fn(([c])=>{const px=vec2(1).div(screenSize);const n=col.sample(bent.add(vec2(0,px.y))).rgb,s=col.sample(bent.sub(vec2(0,px.y))).rgb,e=col.sample(bent.add(vec2(px.x,0))).rgb,w=col.sample(bent.sub(vec2(px.x,0))).rgb;const lo=min(min(min(n,s),min(e,w)),c),hi=max(max(max(n,s),max(e,w)),c);const av=n.add(s).add(e).add(w).mul(.25);return clamp(c.add(c.sub(av).mul(U.crisp)),lo.mul(.86),hi.mul(1.10))});
+  const pic=G.q>=1?crisp(lens()):col.rgb;
+  let aoK=float(1);if(G.q>=2&&!Q.has('noao')){const aoN=ao(dep,null,camera);aoN.resolutionScale=.5;aoN.radius.value=.55;aoN.distanceExponent.value=1.5;aoN.thickness.value=1.2;aoK=mix(float(1),aoN.getTextureNode().r,U.ao)}
+  let c=atmosphere(pic.mul(aoK));
   c=vec4(c,1);
   if(G.q>=2&&!Q.has('nodof')){G.dofOn=true}
   const b=bloom(c,1,.75,.85);b.strength=U.bloom;b.smoothWidth.value=.6;
