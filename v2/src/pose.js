@@ -9,8 +9,23 @@ const dirv=(x,y,z,o=V())=>o.set(0,0,0).addScaledVector(R,x).addScaledVector(Y,y)
 function limb(A,n0,n1,n2,t,pole,k){const s=wp(A.bones[n0]),e=wp(A.bones[n1]),h=wp(A.bones[n2]);const l1=s.distanceTo(e),l2=e.distanceTo(h);const D=t.clone().sub(s);const L=Math.max(Math.abs(l1-l2)+.02,Math.min(D.length(),(l1+l2)*.992));D.normalize();const x=(l1*l1-l2*l2+L*L)/(2*L),r=Math.sqrt(Math.max(0,l1*l1-x*x));const p=pole.clone().addScaledVector(D,-pole.dot(D)).normalize();const el=s.clone().addScaledVector(D,x).addScaledVector(p,r);aim(A,n0,n1,el.clone().sub(s),k);const s2=wp(A.bones[n1]);aim(A,n1,n2,s.clone().addScaledVector(D,L).sub(k<1?s2:el),k)}
 /* lengths are told in legs: 1 is the distance from hip to ankle. x to her right, z ahead */
 export const POSE={
-  /* one knee down, both hands heavy on the hilt */
-  sword:{hip:.60,hz:-.05,lean:.34,L:[-.15,.40],kneeR:[.16,-.12],hR:[.045,.92,.45],hL:[-.045,.86,.44],bow:.16,plant:[0,1.0,.52]},
+  /* KAEN. Nobody told him to wait: tall, side on, the blade hanging from an open hand, its point just off the stones */
+  loom:{hip:.97,hz:0,lean:-.02,hy:.34,L:[-.10,.17],Rf:[.19,-.13],hR:[.43,.90,.04],hL:[-.36,.88,.06],blade:[.46,-.50,.60],bow:.10},
+  /* the point of it on her throat, the weight on the back foot, the other hand low and loose */
+  garde:{hip:.89,hz:-.03,lean:.10,hy:.52,L:[-.15,.36],Rf:[.24,-.36],hR:[.34,1.16,.40],hL:[-.52,.94,.10],blade:[-.26,.34,1],bow:.06},
+  /* the same two, on the arms only, while the legs are walking */
+  carry:{up:1,hR:[.44,.88,-.10],blade:[.42,-.36,-.82]},
+  gardu:{up:1,hR:[.34,1.16,.42],hL:[-.50,.96,.10],blade:[-.24,.32,1]},
+  /* ten years on his knees, held up by the wrists */
+  hang:{hip:.58,hz:-.06,lean:.40,L:[-.17,.38],kneeR:[.16,-.12],hR:[.92,1.34,.20],hL:[-.92,1.34,.20],bow:.62,br:.35},
+  /* no blade: arms where arms hang */
+  bare:{hip:.975,hz:0,lean:.0,hy:.24,L:[-.11,.13],Rf:[.17,-.10],hR:[.35,.86,.04],hL:[-.35,.87,.08],bow:.08},
+  /* it has cost him: bent double, hands on his knees, the whole back heaving */
+  pant:{hip:.87,hz:-.13,lean:.86,L:[-.25,.17],Rf:[.25,-.05],hR:[.30,.60,.25],hL:[-.27,.58,.36],blade:[.60,-.26,-.76],bow:.55,br:1},
+  /* half up again, the back of a hand across the mouth */
+  wipe:{hip:.94,hz:-.03,lean:.24,hy:.22,L:[-.20,.18],Rf:[.23,-.12],hR:[.44,.88,-.06],hL:[-.10,1.45,.30],blade:[.46,-.46,-.66],bow:.18,br:.65},
+  /* and there is nothing polite left: low, shoulders forward, arms off the body */
+  snarl:{hip:.88,hz:.02,lean:.44,hy:.12,L:[-.27,.24],Rf:[.28,-.20],hR:[.60,.88,.02],hL:[-.60,.92,.14],blade:[.55,-.36,-.74],bow:-.02,br:.8},
   /* one knee down, one fist on the stones, the other hand on the wound */
   broken:{hip:.58,hz:-.04,lean:.62,L:[-.17,.42],kneeR:[.16,-.12],hR:[.30,.07,.60],hL:[-.02,.74,.40],bow:.30},
   /* bent over somebody */
@@ -50,22 +65,27 @@ export const POSE={
   /* arms open, chest to the sky */
   open:{hip:.985,hz:0,lean:-.22,L:[-.13,.05],Rf:[.14,-.06],hR:[.74,1.20,.02],hL:[-.74,1.20,.02],bow:-.42}};
 /* a pose as plain numbers, so that one can turn into another: the back knee is a foot far behind with the joint pushed down */
-const flat=n=>n.fl||(n.fl={hip:n.hip,hz:n.hz,lean:n.lean,bow:n.bow,yaw:n.yaw||0,L:n.L,R:n.Rf||[n.kneeR[0]+.04,n.kneeR[1]-.50],Rh:n.Rf?1:1.35,Rp:n.Rf?[n.Rf[0]*.5,.25,1]:[.12,-1,.42],Rt:n.Rf?[n.Rf[0]*.35,-.42,.9]:[0,-.86,-.2],hR:n.hR,hL:n.hL});
-const mixN=(a,b,k)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*k):a+(b-a)*k;const mixP=(a,b,k)=>{const o={};for(const q in b)o[q]=mixN(a[q],b[q],k);return o};
+const flat=n=>n.fl||(n.fl={up:n.up,br:n.br||0,hy:n.hy||0,hip:n.hip,hz:n.hz,lean:n.lean,bow:n.bow,yaw:n.yaw||0,L:n.L,R:n.Rf||(n.kneeR?[n.kneeR[0]+.04,n.kneeR[1]-.50]:[0,0]),Rh:n.Rf?1:1.35,Rp:n.Rf?[n.Rf[0]*.5,.25,1]:[.12,-1,.42],Rt:n.Rf?[n.Rf[0]*.35,-.42,.9]:[0,-.86,-.2],hR:n.hR,hL:n.hL});
+const mixN=(a,b,k)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*k):a+(b-a)*k;const mixP=(a,b,k)=>{const o={};for(const q in b)o[q]=a[q]==null||b[q]==null?b[q]:mixN(a[q],b[q],k);return o};
 export function pose(A,n,o={}){if(!n){if(A.ps)A.ps.out=o.t||.25;return}const pv=A.ps&&!A.ps.out&&A.ps.k>.5?A.ps.now:null;A.ps={n:POSE[n],to:flat(POSE[n]),fr:pv,k:pv?1:0,m:0,t:o.t??.45,o};if(o.t===0)A.ps.k=1;A.poseF=run;if(A.kat)A.kat.plant=null;return A.ps}
 /* set down on one knee: the clip underneath only breathes */
-export function kneel(A,t=.5,n){A.free();A.play(A.lay.Idle_Loop?'Idle_Loop':'Zombie_Idle_Loop',{force:true,fade:Math.max(.05,t*.6)});A.base='Idle_Loop';return pose(A,n||(A.kat&&!A.noKat?'sword':'broken'),{t})}
-function run(dt,A){const P=A.ps;if(!P){A.poseF=null;if(A.kat)A.kat.plant=null;return}if(P.out){P.k-=dt/P.out;if(P.k<=0){A.ps=null;A.poseF=null;if(A.kat)A.kat.plant=null;return}}else P.k=P.t?Math.min(1,P.k+dt/P.t):1;
-  const src=P.n;let n=P.to;if(P.fr){P.m=P.t?Math.min(1,P.m+dt/P.t):1;n=mixP(P.fr,P.to,ease(P.m))}P.now=n;const k=ease(clamp01(P.k)),B=A.bones;if(!B.Hips||!B.LeftUpLeg)return;A.g.updateMatrixWorld(true);A.g.getWorldQuaternion(q0);F.set(0,0,1).applyQuaternion(q0).setY(0).normalize();R.set(-F.z,0,F.x);
+export function kneel(A,t=.5,n){A.free();A.play(A.lay.Idle_Loop?'Idle_Loop':'Zombie_Idle_Loop',{force:true,fade:Math.max(.05,t*.6)});A.base='Idle_Loop';return pose(A,n||'broken',{t})}
+/* what the body does when nobody has told it anything: A.stance={idle,walk}. Under every pose, over the clips that only stand or walk */
+const STEP=/^(Walk|Jog)/;function under(dt,A){const S=A.stance;if(!S||!A.cur.lo||!A.cur.up)return;const l=A.cur.lo.n,u=A.cur.up.n;const g=f=>typeof f==='function'?f():f;const w=u!==l?null:l==='Idle_Loop'?g(S.idle):STEP.test(l)?g(S.walk):null;const nm=w&&A.noKat&&(w==='loom'||w==='garde')?'bare':w&&A.noKat?null:w;S.k=S.k??(nm?1:0);if(nm&&nm!==S.n){if(S.n&&S.k>.05&&!POSE[nm].up===!POSE[S.n].up){S.fr=S.now;S.m=0}else S.fr=null;if(!S.n||!POSE[nm].up===!POSE[S.n].up||S.k<.05)S.n=nm}const on=nm&&nm===S.n;S.k=Math.max(0,Math.min(1,S.k+(on?dt/.30:-dt/.16)));if(S.k<=0||!S.n){S.n=nm;return}if(A.ps&&!A.ps.out&&A.ps.k>=1)return;const src=POSE[S.n];let n=flat(src);if(S.fr){S.m=Math.min(1,S.m+dt/.35);n=mixP(S.fr,n,ease(S.m));if(S.m>=1)S.fr=null}S.now=n;solve(dt,A,src,n,ease(S.k),EO)}
+const EO={};
+function run(dt,A){under(dt,A);const P=A.ps;if(!P){if(!A.stance)A.poseF=null;if(A.kat)A.kat.plant=null;return}if(P.out){P.k-=dt/P.out;if(P.k<=0){A.ps=null;if(!A.stance)A.poseF=null;if(A.kat)A.kat.plant=null;return}}else P.k=P.t?Math.min(1,P.k+dt/P.t):1;
+  const src=P.n;let n=P.to;if(P.fr){P.m=P.t?Math.min(1,P.m+dt/P.t):1;n=mixP(P.fr,P.to,ease(P.m))}P.now=n;solve(dt,A,src,n,ease(clamp01(P.k)),P.o);P.o.on&&P.o.on(dt,A)}
+/* he keeps a blade in his hand: from now on he also knows how to stand with it */
+export function stance(A,o){A.stance=A.stance||{};Object.assign(A.stance,o);A.poseF=run}
+function solve(dt,A,src,n,k,O){const B=A.bones;if(!B.Hips||!B.LeftUpLeg)return;A.g.updateMatrixWorld(true);A.g.getWorldQuaternion(q0);F.set(0,0,1).applyQuaternion(q0).setY(0).normalize();R.set(-F.z,0,F.x);
   const u=A._leg||(A._leg=(()=>{const h=wp(B.LeftUpLeg),e=wp(B.LeftLeg),f=wp(B.LeftFoot);return h.distanceTo(e)+e.distanceTo(f)})()/A.g.scale.y);const s=u*A.g.scale.y,ah=.075*s/.86*1.1;const o=A.pos;const at=(x,y,z)=>V(o.x,o.y+y*s,o.z).addScaledVector(R,x*s).addScaledVector(F,z*s);
-  const br=Math.sin(G.t*2.1+(A.un?A.un.seed.value:0))*.006;
-  /* the hips come down first */const H=B.Hips,h0=wp(H),t=at(0,n.hip+br,n.hz);A.pp=A.pp||H.position.clone();const hw=h0.lerp(t,k);H.parent.worldToLocal(hw);H.position.copy(hw);H.updateMatrixWorld(true);
-  /* the back bends over them */const L=n.lean+br*2,yw=n.yaw||0;const d=(l,o_)=>dirv(Math.sin(yw)*.3,Math.cos(l),Math.sin(l),o_);aim(A,'Hips','Spine02',d(L*.45),k);aim(A,'Spine02','Spine01',d(L*.8),k);aim(A,'Spine01','Spine',d(L),k);aim(A,'Spine','neck',d(L*1.05),k);aim(A,'neck','Head',d(L*.75+Math.max(-.3,n.bow*.5)),k);
+  A.brP=(A.brP??(A.un?A.un.seed.value:0))+dt*(2.1+3.1*(n.br||0));const br=Math.sin(A.brP)*(.006+.017*(n.br||0));if(n.up){if(n.yawU)aim(A,'Spine01','Spine',dirv(0,1,.1),k*.3)}else{
+  /* the hips come down first */const H=B.Hips,h0=wp(H),t=at(0,n.hip+br,n.hz);A.pp=A.pp||H.position.clone();const hw=h0.lerp(t,k);H.parent.worldToLocal(hw);H.position.copy(hw);H.updateMatrixWorld(true);const hy=(n.hy||0)*k;if(hy){q0.setFromAxisAngle(Y,-hy);turn(A,H,q0)}
+  /* the back bends over them */const L=n.lean+br*2,yw=n.yaw||0;const d=(l,o_)=>dirv(Math.sin(yw)*.3,Math.cos(l),Math.sin(l),o_);aim(A,'Hips','Spine02',d(L*.45),k);aim(A,'Spine02','Spine01',d(L*.8),k);aim(A,'Spine01','Spine',d(L),k);aim(A,'Spine','neck',d(L*1.05),k);aim(A,'neck','Head',d(L*.75+Math.max(-.3,n.bow*.5)),k);if(hy&&B.neck&&B.Head){q0.setFromAxisAngle(Y,hy*.45);turn(A,B.neck,q0);q0.setFromAxisAngle(Y,hy*.55);turn(A,B.Head,q0)}
   const hd=B.Head;if(hd){/* the face: up with bow<0, down with bow>0, unless somebody is being looked at */const lk=A.lookP?.25:1;q0.setFromAxisAngle(R,-0);hd.getWorldQuaternion(q0);b.set(0,0,1).applyQuaternion(q0);const el=Math.atan2(b.y,Math.hypot(b.x,b.z));const want=-(n.bow*lk);q0.setFromAxisAngle(a.crossVectors(F,Y).normalize(),want-el);q0.slerp(I_,1-k*(A.lookP?.55:.9));turn(A,hd,q0)}
   /* legs */const foot=(sd,x,z)=>{limb(A,sd+'UpLeg',sd+'Leg',sd+'Foot',at(x,0,z).setY(o.y+ah),dirv(x*.5,.25,1),k);aim(A,sd+'Foot',sd+'ToeBase',dirv(x*.35,-.42,.9),k)};foot('Left',...n.L);
   limb(A,'RightUpLeg','RightLeg','RightFoot',at(n.R[0],0,n.R[1]).setY(o.y+ah*n.Rh),dirv(...n.Rp),k);aim(A,'RightFoot','RightToeBase',dirv(...n.Rt),k);
-  /* arms */const hR=at(...n.hR),hL=at(...n.hL);if(P.o.reach){hR.lerp(P.o.reach(1),P.o.rk??1);hL.lerp(P.o.reach(-1),P.o.rk??1)}
-  limb(A,'RightArm','RightForeArm','RightHand',hR,dirv(.75,-.6,-.35),k);limb(A,'LeftArm','LeftForeArm','LeftHand',hL,dirv(-.75,-.6,-.35),k);
-  const g=A.meta&&A.meta.grip;if(g&&(src.blade||P.o.blade)){const h=B.RightHand;a.set(...g.d).transformDirection(h.matrixWorld);const w=P.o.blade?P.o.blade():dirv(...src.blade).normalize();q0.setFromUnitVectors(a,w).slerp(I_,1-k);turn(A,h,q0)}
-  if(A.kat)A.kat.plant=src.plant&&k>.35&&!A.noKat?{p:at(...src.plant),f:F.clone(),k:clamp01((k-.35)/.5)}:null;
-  P.o.on&&P.o.on(dt,A)}
+  }/* arms */const hR=at(...n.hR),hL=n.hL?at(...n.hL):null;if(O.reach){hR.lerp(O.reach(1),O.rk??1);hL&&hL.lerp(O.reach(-1),O.rk??1)}
+  limb(A,'RightArm','RightForeArm','RightHand',hR,dirv(.75,-.6,-.35),k);hL&&limb(A,'LeftArm','LeftForeArm','LeftHand',hL,dirv(-.75,-.6,-.35),k);
+  const g=A.meta&&A.meta.grip;if(g&&(src.blade||O.blade)){const h=B.RightHand;a.set(...g.d).transformDirection(h.matrixWorld);const w=O.blade?O.blade():dirv(...src.blade).normalize();q0.setFromUnitVectors(a,w).slerp(I_,1-k);turn(A,h,q0)}
+  if(A.kat)A.kat.plant=src.plant&&k>.35&&!A.noKat?{p:at(...src.plant),f:F.clone(),k:clamp01((k-.35)/.5)}:null}
