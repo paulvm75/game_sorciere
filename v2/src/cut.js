@@ -5,7 +5,7 @@ const never=()=>new Promise(()=>{});
 /* resolves when the test turns true; dies with its chapter */
 export function until(f){const k=ST.tok;return new Promise(r=>{const off=onTick(dt=>{if(ST.tok!==k){off();return}const v=f(dt);if(v){off();r(v)}})})}
 export const pause=s=>{const k=ST.tok;return new Promise(r=>after(s,()=>{if(ST.tok===k)r()}))};
-export async function cutscene(fn,o={}){const k=ST.tok;const s={skip:false,pend:new Set(),line:null};G.hands&&G.hands();word(++lvN);ST.cut=s;
+export async function cutscene(fn,o={}){const k=ST.tok;const s={skip:false,pend:new Set(),line:null};G.hands&&G.hands();word(++lvN);AUD.mute=0;ST.cut=s;
   s.wait=t=>{if(ST.tok!==k)return never();if(s.skip)return Promise.resolve();return new Promise(r=>{const o={go(){cancel(o.h);s.pend.delete(o);if(ST.tok===k)r()}};o.h=after(t,()=>o.go());s.pend.add(o)})};
   s.at=(t,f)=>{if(s.skip){f();return}const o={go(){cancel(o.h);s.pend.delete(o);f()}};o.h=after(t,()=>o.go());s.pend.add(o)};
   s.go=(t,f,done)=>{if(s.skip){f(1);done&&done();return Promise.resolve()}return new Promise(r=>{let fin=0;const end=()=>{if(fin)return;fin=1;s.pend.delete(o);done&&done();if(ST.tok===k)r()};const off=tween(t,f,end);const o={go(){if(fin)return;off();f(1);end()}};s.pend.add(o)})};

@@ -31,7 +31,7 @@ export function film(name){const f=UI.$('#film'),v=f.firstChild,msg=f.children[1
 /* fetched while the scene before it plays, so that it opens without a stop */
 export const preFilm=(name='intro')=>{const v=UI.$('#film video');if(v.src||G.manual)return;v.preload='auto';v.src=OLD+FILMS[name][0];v.load()};
 /* a film inside the story, with its own way out */
-export async function showFilm(name){const tk=ST.tok;if(G.manual&&!G.film)return;music(null,{fade:.35});hush();hushSfx(.35);AUD.film=1;const sk={skip:false,pend:new Set(),wait(){}};ST.cut=sk;UI.hud(false);UI.$('#skip').classList.add('on');sk.onSkip=()=>film.skip&&film.skip();seen[name]=1;await film(name);AUD.film=0;if(ST.tok!==tk)return new Promise(()=>{});if(ST.cut===sk)ST.cut=null;UI.$('#skip').classList.remove('on')}
+export async function showFilm(name){const tk=ST.tok;if(G.manual&&!G.film)return;music(null,{fade:.35});hush();hushSfx(.35);AUD.film=1;const sk={skip:false,pend:new Set(),wait(){}};ST.cut=sk;UI.hud(false);UI.$('#skip').classList.add('on');sk.onSkip=()=>film.skip&&film.skip();seen[name]=1;await film(name);AUD.film=0;/* passing the film silences the film, never the scene that follows */AUD.mute=0;if(ST.tok!==tk)return new Promise(()=>{});if(ST.cut===sk)ST.cut=null;UI.$('#skip').classList.remove('on')}
 /* from the menu */
 export async function filmNight(l){for(const n of l){music(null,{fade:.5});UI.black(true,0);await showFilm(n)}G.onEnd&&G.onEnd()}
 /* =====================================================  PROLOGUE  ===================================================== */
