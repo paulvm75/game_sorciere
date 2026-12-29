@@ -57,6 +57,7 @@ export const POSE={
   perch:{hip:.46,hz:-.10,lean:.62,L:[-.34,.26],Rf:[.34,.22],hR:[.20,.10,.52],hL:[-.20,.10,.52],bow:-.20},
   /* as big as a house, and something small in its fist: held up to the light, swung round, let go */
   lift:{hip:.97,hz:0,lean:-.06,L:[-.24,.12],Rf:[.24,-.10],hR:[.34,2.02,.52],hL:[-.52,.98,.20],bow:-.45},
+  snatch:{hip:.84,hz:.10,lean:.34,L:[-.26,.46],Rf:[.28,-.40],hR:[.10,1.62,1.02],hL:[-.62,1.10,-.16],bow:-.30},
   swing:{hip:.90,hz:.04,lean:.10,L:[-.30,.16],Rf:[.30,-.14],hR:[1.02,1.62,.22],hL:[-.62,1.18,.10],bow:-.05,yaw:-.30},
   hurl:{hip:.92,hz:.10,lean:.26,L:[-.24,.50],Rf:[.24,-.44],hR:[.10,1.72,.86],hL:[-.60,1.02,-.20],bow:-.35},
   /* the knee drawn up to the chest; and then the whole leg */
