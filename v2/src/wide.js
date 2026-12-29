@@ -1,19 +1,24 @@
 /* Above the roofs the street is only a street again: the whole city lies around it, and she flies out over it without a cut.
    Down between the houses the painted skyline does the work; as she climbs, the real one comes through it, grain by grain. */
 import {THREE,V,G,U,lerp,damp,clamp01,scene,camera,onTick} from './core.js';
-import {W,groundY,skyU,inSquare} from './world.js';import {P} from './play.js';import {Land} from './land.js';import {cityG,skU,cityP,bound,floorAt,pace} from './sky.js';import {I} from './input.js';
+import {W,groundY,skyU,inSquare} from './world.js';import {P} from './play.js';import {Land} from './land.js';import {cityG,skU,cityP,bound,floorAt,topAt,overRiver,GY,pace} from './sky.js';import {I} from './input.js';
 import {T,sparks,embers} from './vfx.js';import {SPOTS,watchMesh,RN,air} from './flight.js';import {sfx} from './audio.js';import * as UI from './ui.js';import {flash} from './core.js';
 W.hold=()=>WD.on||WD.out;export const WD={k:0,on:0,out:0};const QX=271,ROOF=22.9;
 /* the strip of the story: cobbles, square, pavement, up to the river wall */
 const street=(x,z)=>Math.abs(x)<QX&&z<8.4&&(z>-12.75||z>-27.6&&inSquare(x,z));
 /* what is under her: stones, tiles, or the water */
-const under=(x,z)=>{if(!WD.on)return groundY(x,z);if(street(x,z))return groundY(x,z);if(Math.abs(x)<QX&&z>=8.4&&z<82)return z<10.4?1.45:-5.5;/* along the river she may skim the water, and dive into the wide streets */return floorAt(x,z)};
+const under=(x,z)=>{if(!WD.on)return groundY(x,z);if(street(x,z))return groundY(x,z);if(Math.abs(x)<QX&&z>=8.4&&z<82)return z<10.4?1.45:-5.5;/* along the river she may skim the water, and dive into the wide streets */return!P.fly||I.down.sink?walkAt(x,z):floorAt(x,z)};
+/* roofs and streets are ground to stand on */
+const walkAt=(x,z)=>{const h=topAt(x,z);return overRiver(x,z)?(h>9?h:-4):Math.max(h,GY(x,z))};
 W.under=(x,z)=>W.zone?W.zone.y(x,z):under(x,z);
-const free=()=>P.fly&&P.flyFree&&!P.arena&&!W.zone&&!W.inside&&Land.on&&!!cityG();
+const free=()=>!P.arena&&!W.zone&&!W.inside&&Land.on&&!!cityG()&&(P.fly?!!P.flyFree:!!P.A&&WD.on&&!street(P.A.pos.x,P.A.pos.z));
 W.fly={
+  out:()=>WD.out,
+  /* on foot over the roofs: what is higher than a step is a wall. Returns true when she has fallen in the river */
+  foot(p,ox,oz){if(P.fly||!free())return false;const up=(x,z)=>under(x,z)-p.y>.8;if(up(p.x,p.z)){if(!up(p.x,oz))p.z=oz;else if(!up(ox,p.z))p.x=ox;else{p.x=ox;p.z=oz}}return under(p.x,p.z)<-3&&p.y<-3.2},
   /* true: the houses of the quay do not hold her here */
   solve(p,r){if(!free())return false;if(p.y<ROOF-.4&&p.z>-26&&p.z<8.4&&Math.abs(p.x)<QX)return false;bound(p);return true},
-  cam(c,t){if(!WD.on||!free())return false;if(street(t.x,t.z)&&t.y<ROOF-1)return false;c.y=Math.max(c.y,under(c.x,c.z)+1.1);return true},
+  cam(c,t){if(!WD.on||!free())return false;if(street(t.x,t.z)&&t.y<ROOF-1)return false;if(!P.fly){const x=t.x,y=t.y+1.5,z=t.z,dx=c.x-x,dy=c.y-y,dz=c.z-z;let k=1;for(let i=1;i<=10;i++){const q=i/10;if(under(x+dx*q,z+dz*q)+.3>y+dy*q){k=Math.max(.1,q-.12);break}}c.set(x+dx*k,Math.max(y+dy*k,under(x+dx*k,z+dz*k)+.3),z+dz*k);return true}c.y=Math.max(c.y,under(c.x,c.z)+1.1);return true},
   lift(p,vx,vz){if(!WD.on)return-99;let h=-99;for(const t of[0,.16,.36,.62,.95]){const x=p.x+vx*t,z=p.z+vz*t;if(p.y<ROOF-2&&street(p.x,p.z)&&!street(x,z)&&z<0)continue;/* a facade is a wall, not a hill */h=Math.max(h,under(x,z)-t*3)}return h},
   top:()=>WD.on?400:null};
 /* ---------- in and out ---------- */
@@ -23,8 +28,8 @@ export function drop(){WD.k=0;if(WD.on)show(0);if(!W.zone||W.zone.n!=='sky'){skU
 onTick((dt,r)=>{if(W.zone||W.inside||!cityG()){if(WD.on||WD.k)drop();return}const A=P.A;const f=A&&free();if(!f&&!WD.on)return;
   const p=A.pos,here=street(p.x,p.z);WD.out=f&&!here?1:0;const want=f&&(P.on||WD.on)&&(p.y>11.5||WD.out)?1:0;if(want&&!WD.on)show(1);if(!WD.on)return;
   WD.k=clamp01(WD.k+(want?1:-1)*r/(want?1.0:.8));skU.app.value=WD.k;skyU.line.value=1-WD.k;U.fogK.value=1-.82*WD.k;if(WD.k<=0){drop();return}
-  /* over roofs and water there is nowhere to stand, and the broom does not tire. Higher up it runs */
-  P.noLand=WD.out;if(P.fly)P.flyK=damp(P.flyK,WD.out?pace(p.x,p.y,p.z):lerp(1,2.2,clamp01((p.y-ROOF)/24)),1.6,dt)});
+  /* she may come down on any roof and in any street, but not on the water. Higher up it runs */
+  P.noLand=WD.out&&P.fly&&under(p.x,p.z)<-3?2:0;if(P.fly)P.flyK=damp(P.flyK,WD.out?pace(p.x,p.y,p.z):lerp(1,2.2,clamp01((p.y-ROOF)/24)),1.6,dt)});
 /* ---------- the twelve lost hours hang over the city, for whoever goes up to look ---------- */
 const HK='sorc2hrs';const count=()=>{let m=+(localStorage[HK]||0),n=0;for(;m;m>>=1)n+=m&1;return n};let H=null,off=null;
 function hours(on){if(!on){off&&off();off=null;if(H)for(const q of H)scene.remove(q.o);H=null;return}const m=+(localStorage[HK]||0);H=SPOTS().map((s,i)=>{if(m>>i&1)return null;const o=watchMesh(i);o.position.copy(cityP(...s));o.traverse(q=>q.layers.set(5));scene.add(o);return{o,i}}).filter(Boolean);

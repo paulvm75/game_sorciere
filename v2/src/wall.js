@@ -1,8 +1,8 @@
 /* Where a fight ends, and why. A curtain stands on the border: low when she is far, tall and bright where she comes close. No rings, no signs: fire, mist or frost. */
 import {THREE,V,G,rand,damp,clamp01,scene,camera,onTick,noiseTex} from './core.js';
-import {texture,uniform,uv,vec2,vec3,vec4,float,mix,smoothstep,exp,length,positionWorld,cameraPosition,time,Fn,max} from 'three/tsl';
+import {texture,uniform,uv,vec2,vec3,vec4,float,mix,smoothstep,exp,length,positionWorld,cameraPosition,time,Fn,max,abs,floor} from 'three/tsl';
 import {W,groundY,BX} from './world.js';import {puff,T,sparks,embers} from './vfx.js';import {sfx} from './audio.js';import * as UI from './ui.js';import {P} from './play.js';import {ICE} from './zones.js';
-const H=3.6;const KIND={
+const H=5.4;const KIND={
   fire:{a:[2.5,1.15,.34],b:[1.25,.16,.02],i:1,p:[0xffa040,0xe02a06],why:'A wall of fire closes the square until the fight is over'},
   mist:{a:[.62,.40,1.35],b:[.17,.06,.60],i:.55,p:[0xa080ff,0x2a0a80],why:'The mist closes the street until the fight is over'},
   frost:{a:[.8,1.25,1.7],b:[.09,.28,.65],i:1.0,p:[0xe0f2ff,0x6ab8ff],why:'A curtain of frost closes the ice until the fight is over'},
@@ -12,21 +12,23 @@ const outline=R=>{if(R.lines)return R.lines.map(l=>line(l,false));if(R.r){const 
 function curtain(R,far=1){const K=KIND[R.k]||KIND.mist;const ps=[],us=[],ix=[];for(const L of outline(R)){let s=0;const o=ps.length/3;L.forEach((q,i)=>{if(i)s+=Math.hypot(q[0]-L[i-1][0],q[1]-L[i-1][1]);const y=R.y??groundY(q[0],q[1]);ps.push(q[0],y-.15,q[1],q[0],y+H,q[1]);us.push(s,0,s,1);if(i)ix.push(o+i*2-2,o+i*2,o+i*2-1,o+i*2-1,o+i*2,o+i*2+1)})}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(ps,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(us,2));g.setIndex(ix);
   const un={up:uniform(0),cd:uniform(5),p:uniform(new THREE.Vector3()),g:uniform(0),far:uniform(far)};const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});m.blending=THREE.CustomBlending;m.blendSrc=THREE.OneFactor;m.blendDst=THREE.OneMinusSrcAlphaFactor;m.blendSrcAlpha=THREE.OneFactor;m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor;
-  m.fragmentNode=Fn(()=>{const k=uv(),NT=noiseTex();const y=k.y.mul(H+.15);const d=length(positionWorld.xz.sub(un.p.xz));const nr=max(smoothstep(8.5,1.2,d),un.up).toVar();/* never a screen between the eye and her */const ce=length(positionWorld.sub(cameraPosition));const see=smoothstep(un.cd.mul(.95),un.cd.mul(1.35).add(.8),ce).mul(.94).add(.06);const s=max(nr,un.far.mul(.58)).mul(un.g).mul(see).toVar();
+  m.fragmentNode=Fn(()=>{const k=uv(),NT=noiseTex();const y=k.y.mul(H+.15);const d=length(positionWorld.xz.sub(un.p.xz));const nr=max(smoothstep(8.5,1.2,d),un.up).toVar();/* never a screen between the eye and her */const ce=length(positionWorld.sub(cameraPosition));const see=smoothstep(un.cd.mul(.95),un.cd.mul(1.35).add(.8),ce).mul(.94).add(.06);const s=max(nr,un.far.mul(.86)).mul(un.g).mul(see).toVar();
     const n1=texture(NT,vec2(k.x.mul(.052),y.mul(.085).sub(time.mul(.17)))).r,n2=texture(NT,vec2(k.x.mul(.17).add(time.mul(.015)),y.mul(.20).sub(time.mul(.46)))).g;const n=n1.mul(.62).add(n2.mul(.50));
-    const top=mix(float(1.5),float(H*.92),nr.mul(nr)).mul(un.g).add(.05);const f=smoothstep(0,.42,n.add(.10).sub(y.div(top).mul(.86)));const hot=smoothstep(.35,1.0,f.mul(n.add(.45)));
-    const foot=exp(y.mul(-5.5)).mul(n2.mul(.8).add(.5));const c=mix(vec3(...K.b),vec3(...K.a),hot).mul(f).add(vec3(...K.a).mul(foot).mul(.55)).mul(K.i);const e=smoothstep(1,.86,k.y);return vec4(c.mul(s).mul(e),f.mul(.34).mul(s).mul(e))})();
+    const top=mix(float(3.1),float(H*.95),nr.mul(nr)).mul(un.g).add(.05);const f=smoothstep(0,.42,n.add(.10).sub(y.div(top).mul(.86)));const hot=smoothstep(.35,1.0,f.mul(n.add(.45)));
+    const foot=exp(y.mul(-4.2)).mul(n2.mul(.9).add(.75)).add(exp(abs(y.sub(.16)).mul(-26)).mul(1.4));/* threads of lightning that run along it */const z1=texture(NT,vec2(k.x.mul(.035).add(floor(time.mul(9)).mul(.37)),float(.31))).r,z2=texture(NT,vec2(k.x.mul(.21).sub(floor(time.mul(9)).mul(.19)),float(.73))).g;const zy=z1.mul(3.4).add(z2.mul(1.1)).sub(.5);const zap=smoothstep(.055,.0,abs(y.sub(zy))).mul(smoothstep(.50,.62,texture(NT,vec2(k.x.mul(.018).add(time.mul(.11)),float(.5))).r));const c=mix(vec3(...K.b),vec3(...K.a),hot).mul(f).add(vec3(...K.a).mul(foot).mul(.75)).mul(K.i).add(vec3(...K.a).mul(.6).add(vec3(1.1,1.1,1.3)).mul(zap).mul(1.5));const e=smoothstep(1,.86,k.y);return vec4(c.mul(s).mul(e),f.mul(.46).mul(s).mul(e))})();
   const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=12;scene.add(o);return{o,un,R,K,g:0,to:1,drop(){this.to=0},kill(){scene.remove(o);g.dispose();m.dispose()}}}
 let cur=null,old=[],edge=null,ek='',hitT=0,told=new WeakSet();export const Wall={force:0,cur:()=>cur};
 export function wallAt(R){if(cur){cur.drop();old.push(cur);cur=null}if(R){cur=curtain(R)}}
+export const wallC=R=>((R&&KIND[R.k])||KIND.mist).p;
 /* she has just leaned on it */
 export function lean(x,z,R){const K=(R&&KIND[R.k])||KIND.mist;const t=G.t;const y=(R&&R.y)??groundY(x,z);if(Math.random()<.5)puff({t:K===KIND.fire?T.FLAME:T.PUFF,p:V(x+rand(-.5,.5),y+rand(.3,1.7),z+rand(-.5,.5)),v:V(0,.8,0),s0:.6,s1:1.1,l:.5,c:K.p[0],c2:K.p[1],a:.8,f0:rand(0,20),f1:62,fi:.1});
-  if(t-hitT>2.4){hitT=t;sfx(K===KIND.fire?'hkfire':K===KIND.frost?'g_frost':'osmoke',{v:.35,p:V(x,y+1,z)});sparks(V(x,y+1.1,z),12,{c:K.p[0],c2:K.p[1],v:4,s:.035,g:2});UI.note(R&&R.why||K.why,2.6)}}
+  if(t-hitT>2.4){hitT=t;sfx(K===KIND.fire?'hkfire':K===KIND.frost?'g_frost':'osmoke',{v:.35,p:V(x,y+1,z)});sparks(V(x,y+1.1,z),12,{c:K.p[0],c2:K.p[1],v:4,s:.035,g:2})}}
 onTick((dt,r)=>{const A=P.A;const R=P.arena;if((cur?cur.R:null)!==R){wallAt(R);if(cur&&R.mv)cur.b0={x:R.x,z:R.z,rx:R.rx,rz:R.rz}}
   if(cur&&cur.b0){const b=cur.b0,o=cur.o;o.scale.set(R.rx/b.rx,1,R.rz/b.rz);o.position.set(R.x-b.x*o.scale.x,0,R.z-b.z*o.scale.z)}
   /* said once, and not over a title */if(R&&!told.has(R)&&P.on&&!UI.busy()){told.add(R);if(R.say!==0)UI.note(R.why||(KIND[R.k]||KIND.mist).why,3.8)}
   if(A)for(const c of cur?[cur,...old]:old){c.g=damp(c.g,c.to*(P.on||Wall.force||!c.to?1:.0),c.to?2.6:3.5,r);c.un.g.value=c.g;c.un.up.value=damp(c.un.up.value,Wall.force?.9:0,1.6,r);c.un.p.value.copy(A.pos);c.un.cd.value=Math.min(14,camera.position.distanceTo(A.pos));c.o.visible=c.g>.01}
   for(let i=old.length-1;i>=0;i--)if(old[i].g<.015){old[i].kill();old.splice(i,1)}
+  /* tongues of its own colour stand on the line, wherever the eye is */if(cur&&cur.g>.3&&A&&P.on){const p=cur.o.geometry.attributes.position,c=cur.K.p;for(let q=0;q<2;q++)if(Math.random()<dt*26){const i=(Math.random()*p.count/2|0)*2,o=cur.o;const x=p.getX(i)*o.scale.x+o.position.x,z=p.getZ(i)*o.scale.z+o.position.z;const d=Math.hypot(x-camera.position.x,z-camera.position.z);if(d>4.5&&d<46)puff({t:T.FLAME,p:V(x,p.getY(i)+rand(.5,.9),z),v:V(0,rand(.5,1.1),0),s0:rand(1.3,2.1),s1:.6,l:rand(.6,1.1),c:c[0],c2:c[1],i:1.05,a:.8,f0:rand(0,20),f1:62,fi:.15})}}
   if(cur&&cur.K===KIND.fire&&cur.g>.3&&A&&Math.random()<dt*16){const p=cur.o.geometry.attributes.position,i=(Math.random()*p.count/2|0)*2;embers(V(p.getX(i),p.getY(i)+.2,p.getZ(i)),1,{r:.6,h:1})}
   /* the ends of the open street, only when she walks up to them */
   const z=W.zone?W.zone.n:W.inside?'in':'q';if(z!==ek){ek=z;if(edge){edge.kill();edge=null}const why='The Crown has closed Paris here. There is nothing beyond';if(z==='ice')edge=curtain({k:'frost',x:ICE.x,z:ICE.z,r:ICE.r},0);if(edge)edge.why=why}

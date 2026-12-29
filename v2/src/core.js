@@ -1,6 +1,6 @@
 /* Renderer, clock, camera, picture. One scene, WebGPU first, WebGL2 when the browser has no WebGPU. */
 import * as THREE from 'three/webgpu';
-import {pass,uniform,uniformArray,vec2,vec3,vec4,float,Fn,Loop,screenUV,mix,smoothstep,saturate,max,min,abs,pow,exp,dot,length,normalize,atan,sin,cos,fract,texture,renderOutput,getViewPosition,cameraProjectionMatrixInverse,cameraWorldMatrix,cameraPosition,clamp,sqrt,floor,mx_noise_float,select,time as tslTime,screenSize,positionWorld} from 'three/tsl';
+import {If,pass,uniform,uniformArray,vec2,vec3,vec4,float,Fn,Loop,screenUV,mix,smoothstep,saturate,max,min,abs,pow,exp,dot,length,normalize,atan,sin,cos,fract,texture,renderOutput,getViewPosition,cameraProjectionMatrixInverse,cameraWorldMatrix,cameraPosition,clamp,sqrt,floor,mx_noise_float,select,time as tslTime,screenSize,positionWorld} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {ao} from 'three/addons/tsl/display/GTAONode.js';
 import {fxaa} from 'three/addons/tsl/display/FXAANode.js';
@@ -19,7 +19,7 @@ export function slowmo(k,s){G.slow=k;G.slowT=s}
 /* ---------- picture settings, all live ---------- */
 export const U={exposure:uniform(.92),bloom:uniform(.55),fog:uniform(.012),fogK:uniform(1),fogCol:uniform(new THREE.Color(0x16263f)),fogH:uniform(.12),lampFog:uniform(1),sat:uniform(1.12),contrast:uniform(1.06),lift:uniform(new THREE.Color(0,0,0)),
   shadowTint:uniform(new THREE.Color(.90,1.0,1.12)),highTint:uniform(new THREE.Color(1.07,1.0,.92)),vig:uniform(.55),grain:uniform(.028),ca:uniform(.0075),crisp:uniform(.55),flash:uniform(new THREE.Color(0,0,0)),flashA:uniform(0),sepia:uniform(0),blur:uniform(0),hurt:uniform(0),focus:uniform(8),aperture:uniform(0),purple:uniform(0),black:uniform(0),ao:uniform(1),
-  /* the drawn frame: ink on paper, its negative, and the lines that run to where the blow lands */ink:uniform(0),inkA:uniform(new THREE.Color(0,0,0)),inkB:uniform(new THREE.Color(1,1,1)),inkT:uniform(.3),neg:uniform(0),negC:uniform(new THREE.Color(1,1,1)),kin:uniform(0),kinC:uniform(new THREE.Vector2(.5,.5)),kinS:uniform(0),kinR:uniform(.2),kinCol:uniform(new THREE.Color(1,1,1))};
+  /* the drawn frame: ink on paper, its negative, and the lines that run to where the blow lands */ink:uniform(0),inkA:uniform(new THREE.Color(0,0,0)),inkB:uniform(new THREE.Color(1,1,1)),inkT:uniform(.3),neg:uniform(0),negC:uniform(new THREE.Color(1,1,1)),rush:uniform(0),kin:uniform(0),kinC:uniform(new THREE.Vector2(.5,.5)),kinS:uniform(0),kinR:uniform(.2),kinCol:uniform(new THREE.Color(1,1,1))};
 /* the lamps that glow in the mist: xyz + strength, colour */
 export const FOGL=8,fogLamp=uniformArray(Array.from({length:FOGL},()=>new THREE.Vector4(0,-999,0,0)),'vec4'),fogLampC=uniformArray(Array.from({length:FOGL},()=>new THREE.Color(1,.6,.3)),'color');
 /* the air itself: rings that run out from a blow and bend what is behind them, and places where heat makes the picture swim. x, y, radius on the screen (height = 1), strength */
@@ -56,7 +56,7 @@ function buildPipe(){
   const bent=Fn(()=>{const a=screenSize.x.div(screenSize.y);const o=vec2(0).toVar();for(let i=0;i<WN;i++){const w=wv.element(i),q=screenUV.sub(w.xy).mul(vec2(a,1)),d=length(q).max(1e-4);const x=d.sub(w.z).div(w.z.mul(.22).add(.014));o.subAssign(q.div(d).mul(exp(x.mul(x).negate())).mul(w.w))}
     const n=texture(NT,screenUV.mul(vec2(2.6,1.7)).add(vec2(0,tslTime.mul(.9)))).rg.sub(.5);for(let i=0;i<HN_;i++){const w=hv.element(i),q=screenUV.sub(w.xy).mul(vec2(a,1)),d=length(q).div(w.z);o.addAssign(n.mul(exp(d.mul(d).mul(-1.6))).mul(w.w).mul(2))}return screenUV.add(o.div(vec2(a,1)))})().toVar();
   /* a lens: the colours part a little towards the corners, and where the air is bent */
-  const lens=Fn(()=>{const p=screenUV.sub(.5),k=dot(p,p).mul(U.ca).add(length(bent.sub(screenUV)).mul(.10));const d=p.mul(k);return vec3(col.sample(bent.add(d)).r,col.sample(bent).g,col.sample(bent.sub(d)).b)});
+  const lens=Fn(()=>{const p=screenUV.sub(.5),k=dot(p,p).mul(U.ca).add(length(bent.sub(screenUV)).mul(.10));const d=p.mul(k);const q=vec3(col.sample(bent.add(d)).r,col.sample(bent).g,col.sample(bent.sub(d)).b).toVar();/* and when she flies flat out, the edges run */If(U.rush.greaterThan(.004),()=>{const m=p.mul(smoothstep(.015,.34,dot(p,p)).mul(U.rush).mul(.022));const s=q.toVar();for(let i=1;i<=7;i++)s.addAssign(col.sample(bent.sub(m.mul(i))).rgb);q.assign(s.div(8))});return q});
   /* and it is in focus: what is next to a pixel is held against it, but never beyond what is there */
   const crisp=Fn(([c])=>{const px=vec2(1).div(screenSize);const n=col.sample(bent.add(vec2(0,px.y))).rgb,s=col.sample(bent.sub(vec2(0,px.y))).rgb,e=col.sample(bent.add(vec2(px.x,0))).rgb,w=col.sample(bent.sub(vec2(px.x,0))).rgb;const lo=min(min(min(n,s),min(e,w)),c),hi=max(max(max(n,s),max(e,w)),c);const av=n.add(s).add(e).add(w).mul(.25);return clamp(c.add(c.sub(av).mul(U.crisp)),lo.mul(.86),hi.mul(1.10))});
   const pic=G.q>=1?crisp(lens()):col.rgb;
@@ -94,7 +94,7 @@ export function flash(hex,a=.8,s=.4){U.flash.value.set(hex);U.flashA.value=a;con
 let impOff=null;const _ip=V();export function impact(p,o={}){impOff&&impOff();const soft=+(localStorage.sorc2fl??1)===0;const N=soft?0:o.neg??.10,K=soft?0:o.ink??0,Ln=(o.lines??.75)*(soft?.6:1),lt=o.lt??.42;let t=0,sd=0;const col=new THREE.Color(o.c??0xffffff);U.negC.value.set(o.nc??0xffffff);U.inkA.value.set(o.a??0x000000);U.inkB.value.set(o.b??0xffffff);U.inkT.value=o.th??.26;U.kinR.value=o.r??.16;U.kinS.value=rand(0,99);
   const off=onTick((dt,r)=>{if(p){_ip.copy(p.isVector3?p:p()).project(camera);if(_ip.z<1)U.kinC.value.set(Math.max(.1,Math.min(.9,_ip.x*.5+.5)),Math.max(.1,Math.min(.9,.5-_ip.y*.5)))}else U.kinC.value.set(.5,.5);
     const inN=t<N,inK=!inN&&t<N+K;U.neg.value=inN?1:0;U.ink.value=inK?1:0;const e=Math.max(0,(t-N-K)/lt);U.kin.value=Math.max(0,1-e)**1.4*(inN?.9:inK?1:Ln);/* on paper the lines are ink */U.kinCol.value.copy(inN?_k0:inK?U.inkA.value:col);sd+=r;if(sd>.05){sd=0;U.kinS.value=rand(0,99)}U.punch=(o.punch??.12)*Math.max(0,1-t/(N+K+lt*.8))**2;t+=r;if(e>=1)impOff()});
-  impOff=()=>{off();impOff=null;U.neg.value=U.ink.value=U.kin.value=0;U.punch=0}}const _k0=new THREE.Color(.02,.01,.05);export const noImpact=()=>impOff&&impOff();
+  impOff=()=>{off();impOff=null;U.neg.value=U.ink.value=U.kin.value=0;U.punch=0}}const _k0=new THREE.Color(.02,.01,.05);export const noImpact=()=>impOff&&impOff();export const impacting=()=>!!impOff;
 const TW=new Set();export const clearClock=()=>{noImpact();TM.length=0;for(const o of TW)o();TW.clear();G.slow=1;G.slowT=0};
 export function tween(s,f,done,realTime){let k=0;const off0=onTick((dt,r)=>{k=Math.min(1,k+(realTime?r:dt)/s);f(k);if(k>=1){off();done&&done()}});const off=()=>{off0();TW.delete(off)};TW.add(off);return off}
 export const tweenP=(s,f,rt)=>new Promise(r=>tween(s,f,r,rt));

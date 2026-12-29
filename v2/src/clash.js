@@ -31,7 +31,7 @@ export async function clash(o){const M=o.M||P.A,A=o.A,tk=ST.tok,kid=M.key==='kid
   let hold=0,su=1.4,sk=0,pu=-1,pf=-1,n=0,idle=0,helped=0;const dr=(o.drift||.17)*Math.sqrt(DIFF.k||1),TT=o.T||9;
   const win=await new Promise(res=>{const off=onTick((dt0)=>{if(dead()){off();bye();return}if(G.paused)return;const dt=Math.min(.05,dt0);T_+=dt;
     /* her: every press counts, and a held key counts a little */
-    let hit=0;for(const k of['jump','s1','s2','s3','s4','s5','ok','blink','ult'])if(took(k))hit=1;if(I.touch&&took('go'))hit=1;took('go');hold+=dt;if(!hit&&(I.down.jump||I.down.s1||I.down.ok)&&hold>.22)hit=.8;if(hit){hold=0;idle=0;n++;K+=.050*hit;pu=0;UI.clash(2);G.shake=Math.max(G.shake,.34);const p=my();puff({t:T.FLARE,p,s0:1.5,s1:.2,l:.18,c:gc[0],i:2.4,r:0,fi:.02});if(n%3===0)sfx('g_bolt',{v:.22,rate:.75+K*.5})}else idle+=dt;
+    let hit=0;for(const k of['jump','s1','s2','s3','s4','s5','s6','s7','s8','ok','blink','ult'])if(took(k))hit=1;if(I.touch&&took('go'))hit=1;took('go');hold+=dt;if(!hit&&(I.down.jump||I.down.s1||I.down.ok)&&hold>.22)hit=.8;if(hit){hold=0;idle=0;n++;K+=.050*hit;pu=0;UI.clash(2);G.shake=Math.max(G.shake,.34);const p=my();puff({t:T.FLARE,p,s0:1.5,s1:.2,l:.18,c:gc[0],i:2.4,r:0,fi:.02});if(n%3===0)sfx('g_bolt',{v:.22,rate:.75+K*.5})}else idle+=dt;
     /* him: a steady weight, and every two seconds a shove */
     su-=dt;if(su<=0){su=rand(1.7,2.5);sk=.34;pf=0;sfx('kswing',{v:.35,p:A.pos,rate:.7});puff({t:T.FLARE,p:his(),s0:3,s1:.3,l:.3,c:fc[0],i:3,r:0,fi:.02})}const late=clamp01((T_-TT*.62)/(TT*.38));K-=dt*dr*(1-.95*late)*(T_<.7?.3:1)*(idle>1.2?1.7:1);if(sk>0){sk-=dt;K-=dt*.30*(o.drift?o.drift/.17:1)}
     if(o.floor!=null&&K<o.floor){K=o.floor;if(!helped){helped=1;o.help&&o.help()}}if(o.floor!=null&&helped&&T_>4)K+=dt*.10;

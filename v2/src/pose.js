@@ -30,6 +30,10 @@ export const POSE={
   /* folded round the wound */
   gut:{hip:.90,hz:-.06,lean:.52,L:[-.16,.22],Rf:[.18,-.16],hR:[.02,1.05,.20],hL:[-.05,.98,.21],bow:.30},
   gutk:{hip:.58,hz:-.04,lean:.50,L:[-.17,.42],kneeR:[.16,-.12],hR:[.02,.72,.25],hL:[-.06,.66,.26],bow:.22},
+  /* fists low, feet dug in: something is coming up through her */
+  brace:{hip:.90,hz:0,lean:.20,L:[-.25,.18],Rf:[.25,-.18],hR:[.44,.90,.20],hL:[-.44,.90,.20],bow:.30},
+  /* and it is let out: chest up, fists thrown back and down */
+  roar:{hip:.92,hz:.03,lean:-.14,L:[-.30,.14],Rf:[.30,-.16],hR:[.58,.98,-.16],hL:[-.58,.98,-.16],bow:-.40},
   /* a book held open in front of the heart */
   read:{hip:.985,hz:0,lean:.03,L:[-.13,.05],Rf:[.14,-.05],hR:[.13,1.22,.42],hL:[-.13,1.22,.42],bow:.42},
   /* something small held out to somebody */

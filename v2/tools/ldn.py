@@ -253,8 +253,160 @@ def cab():
     m.box(0,1.78,.5,.5,.16,.22,(1.0,.62,.12,1.0));m.win(0,1.1,1.05,1.3,.55,0,1,(.12,.13,.15,.2));return m
 def bhut():
     m=M();m.box(0,0,0,2.2,.3,2.6,(.30,.24,.18,.1));return m
+# ---------- what sails between the two shores ----------
+def hull(m,L,B,D,H,col,boot,band,n=40,sheer=1.6,flare=.34,stern=.55,rail=.9):
+    """a real hull: a sharp stem that leans forward, a full body, a counter that tucks under. returns deck(t): x, half beam, height"""
+    def half(t):return B/2*min(1,(1-t)*2.9+.0)**.62*min(1,t*3.2+stern)**.8
+    def sect(t):
+        w=half(t);h=H+sheer*((t-.42)*1.72)**2*(1.35 if t>.42 else .8);x=-L/2+L*t;bow=max(0,(t-.80)/.20);st=max(0,(.10-t)/.10);r=[]
+        for k in range(8):
+            u=k/7;y=-D+(h+D)*u;f=(u**.32)*(1-flare*bow*(1-u))*(1-.62*st*(1-u)**1.4);r.append((x+bow*bow*(u-.35)*L*.045-st*(1-u)*(-L*.045),y,w*f))
+        return r
+    S=[sect(i/n) for i in range(n+1)]
+    for i in range(n):
+        for k in range(7):
+            u=(k+.5)/7;c=boot if S[i][k][1]<.25 and S[i][k+1][1]<1.6 else (band if k==6 else col)
+            for q in(-1,1):
+                a,b,cc,d=[(p[0],p[1],p[2]*q) for p in(S[i][k],S[i+1][k],S[i+1][k+1],S[i][k+1])];m.quad(a,b,cc,d,c)
+        a,b=S[i][7],S[i+1][7];m.quad((a[0],a[1]-.25,-a[2]),(a[0],a[1]-.25,a[2]),(b[0],b[1]-.25,b[2]),(b[0],b[1]-.25,-b[2]),(.30,.21,.13,.34))
+        if rail:
+            for q in(-1,1):m.beam((a[0],a[1]+rail,a[2]*q),(b[0],b[1]+rail,b[2]*q),.12,(.80,.76,.68,.5))
+    for q in(0,n):
+        for k in range(7):a,b=S[q][k],S[q][k+1];m.quad((a[0],a[1],-a[2]),(a[0],a[1],a[2]),(b[0],b[1],b[2]),(b[0],b[1],-b[2]),col)
+    def at(t):p=sect(t)[7];return p
+    return at,sect
+def lights(m,a,b,sag,n,s=.42):
+    pr=None
+    for i in range(n+1):
+        t=i/n;p=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t)
+        if pr:m.beam(pr,p,.07,DK)
+        if 0<i<n:m.box(p[0],p[1]-s,p[2],s,s,s,(1.0,.80,.42,1.0))
+        pr=p
+def liner():
+    """the night boat: black hull, cream decks one on the other, two raked funnels, every lamp lit"""
+    m=M();N=(.035,.045,.075,.16);RD=(.42,.045,.035,.26);G_=(.86,.62,.22,.6);W=(.80,.74,.62,.52);W2=(.70,.64,.53,.40);TK=(.34,.22,.12,.34);L=132
+    at,sec=hull(m,L,19,5,8.2,N,RD,G_,n=52,sheer=2.0)
+    for i in range(48):                                        # two rows of portholes
+        t=.07+i*.0172;p=sec(t);
+        for k,fr in((4,.45),(5,.55)):
+            a,b=p[k],p[k+1];y=a[1]+(b[1]-a[1])*fr;z=a[2]+(b[2]-a[2])*fr
+            for q in(-1,1):
+                if R(0,1)<.84:m.win(a[0],y,q*(z-.02),.72,.66,0,q,(1.0,.74,.36,1.0),.3)
+    def deck(x0,x1,y,h,b,col,win,step=2.5,wh=1.5,ww=1.35,gal=0):
+        """a house with a round front, windows all along, and a gallery on slender posts"""
+        xs=[x0]+[x1-7*(1-sin(k/6*pi/2)) for k in range(0,7)];hs=[b/2]+[b/2*cos(k/6*pi/2*.86) for k in range(7)];pts=list(zip(xs,hs))
+        for (xa,za),(xb,zb) in zip(pts,pts[1:]):
+            for q in(-1,1):m.quad((xa,y,za*q),(xb,y,zb*q),(xb,y+h,zb*q),(xa,y+h,za*q),col)
+            m.quad((xa,y+h,-za),(xa,y+h,za),(xb,y+h,zb),(xb,y+h,-zb),W2)
+        xe,ze=pts[-1];m.quad((xe,y,-ze),(xe,y,ze),(xe,y+h,ze),(xe,y+h,-ze),col);m.quad((x0,y,-b/2),(x0,y,b/2),(x0,y+h,b/2),(x0,y+h,-b/2),col)
+        for i in range(int((x1-7-x0-2)/step)):
+            x=x0+2+i*step
+            for q in(-1,1):m.win(x,y+.75,q*b/2,ww,wh,0,q,win if R(0,1)<.88 else (.08,.10,.14,.2),.35)
+        for (xa,za),(xb,zb) in list(zip(pts,pts[1:]))[1:]:
+            d=math.hypot(xb-xa,zb-za);nx,nz=(zb-za)/-d,(xb-xa)/d
+            for q in(-1,1):m.win((xa+xb)/2,y+.8,q*(za+zb)/2,d*.55,wh,nx,nz*q,win)
+        for q in(-1,1):m.win(xe,y+.8,q*ze*.45,1.5,wh,1,0,win)
+        if gal:
+            g=b/2+gal
+            for q in(-1,1):
+                m.quad((x0-3,y+h,q*b/2),(x1-6,y+h,q*b/2),(x1-6,y+h,q*g),(x0-3,y+h,q*g),W);m.quad((x0-3,y+h-.02,q*g),(x1-6,y+h-.02,q*g),(x1-6,y+h+.42,q*g),(x0-3,y+h+.42,q*g),W)
+                for i in range(int((x1-x0-4)/5)+1):x=x0-2.6+i*5;m.beam((x,y,q*(g-.12)),(x,y+h,q*(g-.12)),.17,W);m.box(x,y+h-.6,q*(g-.7),.34,.34,.34,(1.0,.82,.46,1.0))
+                m.beam((x0-3,y+1,q*(g-.1)),(x1-6,y+1,q*(g-.1)),.10,W)
+    Wn=(1.0,.70,.32,1.0);deck(-47,41,8.0,3.3,14.0,W,Wn,gal=2.0);deck(-42,35,11.3,3.2,12.6,W,Wn,gal=1.7);deck(-34,28,14.5,3.0,10.6,W,Wn,gal=1.2);deck(13,26,17.5,3.0,9.4,W,(1.0,.80,.46,.95),1.5,1.4,1.15)
+    for q in(-1,1):m.box(20.5,17.5,q*7.0,2.4,1.1,5.0,W);m.box(20.5,18.6,q*8.9,2.2,1.8,1.4,W);m.win(20.5,19.0,q*9.6,1.2,.9,0,q,(1.0,.80,.46,.9));m.box(20.5,20.5,q*8.9,.5,.5,.5,(1.0,.10,.05,1.0) if q<0 else (.10,1.0,.30,1.0))
+    m.box(20,20.5,0,8,.3,9.8,W2)
+    # the great saloon has a roof of glass
+    for i in range(9):a,b=i/9*pi,(i+1)/9*pi;m.quad((-10,17.5+2.6*sin(a),4*cos(a)),(6,17.5+2.6*sin(a),4*cos(a)),(6,17.5+2.6*sin(b),4*cos(b)),(-10,17.5+2.6*sin(b),4*cos(b)),(1.0,.76,.40,.86) if i%2 else (.92,.62,.30,.74))
+    for x in range(-10,8,4):
+        for i in range(9):a,b=i/9*pi,(i+1)/9*pi;m.beam((x,17.5+2.7*sin(a),4.1*cos(a)),(x,17.5+2.7*sin(b),4.1*cos(b)),.18,DK)
+    def funnel(x,h=15):                                        # raked, oval, a gold band
+        n=22;rk=.20;row=[]
+        for u,c in((0,RD),(.62,RD),(.63,G_),(.72,G_),(.73,RD),(.86,RD),(.87,(.02,.02,.025,.05)),(1,(.02,.02,.025,.05))):
+            y=17.4+h*u;row.append([((x-rk*h*u+3.0*cos(k/n*tau)*(1.03 if u>.99 else 1),y,2.1*sin(k/n*tau)),c) for k in range(n)])
+        for a,b in zip(row,row[1:]):
+            for k in range(n):j=(k+1)%n;m.quad(a[k][0],a[j][0],b[j][0],b[k][0],b[k][1])
+        t=row[-1];i=m.v((x-rk*h,17.4+h-.8,0),(.01,.01,.01,0));l=[m.v(p[0],(.01,.01,.01,0)) for p in t]
+        for k in range(n):m.F.append((i,l[(k+1)%n],l[k]))
+        for q in(-1,1):m.beam((x-rk*h*.8,17.4+h*.8,q*2),(x-9,17.6,q*4.6),.09,DK);m.beam((x-rk*h*.8,17.4+h*.8,q*2),(x+7,17.6,q*4.6),.09,DK)
+        m.beam((x+3.2-rk*h*.15,17.4+h*.1,0),(x+3.2-rk*h*.95,17.4+h*.95,0),.34,G_)
+    funnel(6.5);funnel(-19)
+    for i in range(6):                                         # boats under their davits
+        x=-33+i*9.4
+        for q in(-1,1):
+            z=q*7.2;y=18.4
+            for j in range(8):
+                a,b=-1+j/4,-1+(j+1)/4;wa,wb=1.05*max(0,1-a*a)**.5,1.05*max(0,1-b*b)**.5;za,zb=x+a*3.2,x+b*3.2
+                for s in(-1,1):m.quad((za,y+.25*a*a,z+s*wa),(zb,y+.25*b*b,z+s*wb),(zb,y-1.0+.5*b*b,z+s*wb*.25),(za,y-1.0+.5*a*a,z+s*wa*.25),W)
+                m.quad((za,y+.25*a*a,z-wa),(za,y+.25*a*a+.3,z),(zb,y+.25*b*b+.3,z),(zb,y+.25*b*b,z-wb),TK);m.quad((za,y+.25*a*a+.3,z),(za,y+.25*a*a,z+wa),(zb,y+.25*b*b,z+wb),(zb,y+.25*b*b+.3,z),TK)
+            for s in(-2.5,2.5):m.beam((x+s,17.4,z-q*1.6),(x+s,20.4,z-q*1.1),.2,W);m.beam((x+s,20.4,z-q*1.1),(x+s,20.7,z),.2,W);m.beam((x+s,20.7,z),(x+s,18.5,z),.06,DK)
+    for x in(-41,-28,-6,9.5):                                  # the horns that drink the wind
+        for q in(-1,1):
+            z=q*3.6;m.lathe(x,17.4 if x>-34 else 14.4,z,[(.42,0),(.42,1.9),(.75,2.4)],9,W);y=(17.4 if x>-34 else 14.4)+2.6;m.lathe(x+.2,y-.5,z,[(.85,0),(.75,.7),(.1,1.0)],9,W)
+    fm=(45,8,0);ft=(41,41,0);bm=(-45,11,0);bt=(-49,40,0)
+    for a,b in((fm,ft),(bm,bt)):m.beam(a,b,.62,TK);m.beam((b[0],b[1],0),(b[0]-.4,b[1]+4,0),.22,TK)
+    m.box(42.0,31,0,1.5,1.9,1.5,W);m.win(42.1,32,0,1.1,.8,1,0,(1.0,.80,.46,.9));m.box(41,42.2,0,.6,.6,.6,(1.0,.92,.72,1.0));m.box(-49,41.2,0,.6,.6,.6,(1.0,.92,.72,1.0))
+    for a,b in((ft,bt),):
+        for q in(-.8,.8):m.beam((a[0],a[1],q),(b[0],b[1],q),.07,DK)
+    p0,p1=at(.985),at(.012);lights(m,(p0[0],p0[1]+1,0),ft,1.2,13);lights(m,ft,(4,34,0),1.6,12);lights(m,(-22,34,0),bt,1.4,9);lights(m,bt,(p1[0]+1,p1[1]+1.5,0),1.2,12)
+    for q in(-1,1):
+        for k in(-4,0,4):m.beam((ft[0],36,0),(45+k,9.6,q*6),.07,DK);m.beam((bt[0],35,0),(-46+k,11,q*6.4),.07,DK)
+    for i in range(7):a=i*.9;b=(i+1)*.9;z=lambda t:.35*t**.5*sin(t*1.4);m.quad((p1[0]-a,p1[1]+3.0-.06*a*a,z(a)),(p1[0]-b,p1[1]+3.0-.06*b*b,z(b)),(p1[0]-b,p1[1]+5.6-.06*b*b,z(b)),(p1[0]-a,p1[1]+5.6-.06*a*a,z(a)),(.06,.10,.36,.5) if i<2 else (.82,.80,.74,.6) if i<5 else (.70,.05,.05,.5))
+    m.beam((p1[0],p1[1],0),(p1[0]-.6,p1[1]+6.2,0),.2,TK);m.win(p1[0]+.6,3.6,0,7,1.0,-1,0,G_);return m
+def clipper():
+    """three masts and all her canvas: nobody has seen her for a hundred years, and she is on time"""
+    m=M();N=(.06,.035,.022,.14);G_=(.86,.62,.22,.6);TK=(.30,.19,.10,.26);SA=(.74,.62,.46,.44);SB=(.62,.48,.34,.32);L=62
+    at,sec=hull(m,L,11,3.4,5.6,N,(.10,.20,.16,.2),G_,n=34,sheer=2.6,flare=.45)
+    for i in range(17):
+        p=sec(.10+i*.043);a,b=p[5],p[6];
+        for q in(-1,1):m.win((a[0]+b[0])/2,(a[1]+b[1])/2-.35,q*((a[2]+b[2])/2),.8,.7,0,q,(1.0,.66,.28,1.0) if i%3 else (.05,.04,.04,.05))
+    p=at(.02);m.box(p[0]+7,p[1]-.4,0,12,2.5,7.4,TK,top=.96)
+    for z in(-2.4,-.8,.8,2.4):m.win(p[0]+1,p[1]+.3,z,1.1,1.2,-1,0,(1.0,.70,.32,1.0),.4)
+    for x,q in((p[0]+.4,-3.4),(p[0]+.4,3.4)):m.beam((x,p[1],q),(x,p[1]+3.1,q),.2,G_);m.box(x,p[1]+3.0,q,.8,1.1,.8,(1.0,.72,.30,1.0),top=.7)
+    b=at(.99);sp=(b[0]+15,b[1]+5.2,0);m.beam((b[0]-3,b[1]-.2,0),sp,.55,TK)
+    M_=[(16,39),(-1,43),(-18,35)]
+    def sail(x,y0,y1,w0,w1,c,bel):                          # square canvas with the wind in it
+        n=8;k_=5;g=lambda u,v:(x+bel*sin(pi*(v*.86+.10))*(1-.55*(2*u-1)**2),y0+(y1-y0)*v+.55*(1-v)*sin(pi*u),(u-.5)*(w0+(w1-w0)*v))
+        for i in range(n):
+            for k in range(k_):q=[g(i/n,k/k_),g((i+1)/n,k/k_),g((i+1)/n,(k+1)/k_),g(i/n,(k+1)/k_)];m.quad(*q,c)
+    for j,(x,h) in enumerate(M_):
+        y=5.4;m.beam((x,y,0),(x-1.2,y+h,0),.62,TK);W=[19,17,14.5,11.5,8.5][: 5 if j<2 else 4];hs=[7.6,7.2,6.2,5.2,4.4];yy=y+5.0
+        for k,w in enumerate(W):
+            hh=hs[k];sail(x+.6,yy,yy+hh*.93,w,w*.88,SA if (k+j)%2 else SB,2.5-.25*k);m.beam((x+.4,yy+hh*.95,-w*.5),(x+.4,yy+hh*.95,w*.5),.3,TK);yy+=hh
+        for q in(-1,1):
+            for d in(-2.4,0,2.4):m.beam((x-.6,y+h*.62,0),(x-1+d,6.0,q*4.9),.08,DK)
+            for r in range(9):t=r/10;m.beam((x-3.2+2.4*t,6+(h*.55)*t,q*4.8*(1-t)),(x+1.2-1.6*t,6+(h*.55)*t,q*4.8*(1-t)),.05,DK)
+        m.box(x-1.2,y+h,0,.5,.7,.5,(1.0,.80,.42,1.0));
+        for i in range(6):a=i*.8;c=(i+1)*.8;f=lambda t:(x-1.2-t,y+h+1.4+.25*sin(t*1.7),.4*sin(t*1.2));A,C=f(a),f(c);m.quad(A,C,(C[0],C[1]+1.0-.14*c,C[2]),(A[0],A[1]+1.0-.14*a,A[2]),(.56,.05,.05,.45))
+    for j,(yy,x0) in enumerate(((9,24),(14,21),(20,18.5))):     # the jibs
+        A=(sp[0]-1.5-j*4,sp[1]+.2-j*1.4,0);B_=(15.6,yy+18,0);C_=(x0-6,yy-1,2.6);n=6
+        for i in range(n):
+            u,v=i/n,(i+1)/n;P=lambda s,o:tuple((A[k]+(B_[k]-A[k])*s)*(1-o)+(C_[k]*(1-s)+B_[k]*s)*o+(1.2*sin(pi*s)*sin(pi*o) if k==2 else 0) for k in range(3))
+            for o in(0,.5):m.quad(P(u,o),P(v,o),P(v,o+.5),P(u,o+.5),SA)
+        m.beam(A,B_,.07,DK)
+    x,h=M_[2];n=6;A,B_,C_,D_=(x-1,8,0),(x-1.4,27,0),(x-11,30,1.6),(x-16,8.6,2.2)      # the spanker
+    for i in range(n):
+        for k in range(4):P=lambda u,v:tuple((A[q]*(1-u)+D_[q]*u)*(1-v)+(B_[q]*(1-u)+C_[q]*u)*v+(1.5*sin(pi*u)*sin(pi*v) if q==2 else 0) for q in range(3));m.quad(P(i/n,k/4),P((i+1)/n,k/4),P((i+1)/n,(k+1)/4),P(i/n,(k+1)/4),SB)
+    m.beam(A,D_,.3,TK);m.beam(B_,C_,.26,TK);lights(m,(M_[0][0]-1.2,44,0),(M_[1][0]-1.2,48,0),1.4,8,.34);lights(m,(M_[1][0]-1.2,48,0),(M_[2][0]-1.2,40,0),1.4,8,.34);return m
+def trawler():
+    """a small one from Boulogne: a red sail, a wheelhouse, one lamp for the nets"""
+    m=M();c=R(0,1);N=(.05,.14,.20,.24);TK=(.30,.19,.10,.26);RS=(.52,.13,.06,.36);L=17
+    at,sec=hull(m,L,5.6,1.7,1.9,N,(.36,.06,.04,.2),(.82,.76,.62,.5),n=18,sheer=1.5,flare=.4,rail=.5)
+    m.box(-3.6,1.8,0,3.4,2.5,2.9,(.78,.72,.60,.5),top=.95);m.box(-3.6,4.3,0,4.0,.25,3.4,TK)
+    for q in(-1,1):m.win(-3.6,2.9,q*1.42,2.2,.95,0,q,(1.0,.74,.36,1.0));m.box(-3.6,4.6,q*1.2,.34,.34,.34,(1.0,.10,.05,1.0) if q<0 else (.10,1.0,.30,1.0))
+    m.win(-1.9,2.9,0,1.9,.95,1,0,(1.0,.74,.36,1.0));m.beam((1.6,1.5,0),(1.2,13,0),.3,TK);m.beam((1.4,3.2,0),(-7.6,4.2,.8),.2,TK);m.beam((1.3,9.4,0),(-5.4,12.6,.6),.18,TK)
+    A,D_,C_,B_=(1.3,3.5,0),(-7.4,4.6,.8),(-5.2,12.3,.6),(1.2,9.4,0);n=5;P=lambda u,v:tuple((A[q]*(1-u)+D_[q]*u)*(1-v)+(B_[q]*(1-u)+C_[q]*u)*v+(.9*sin(pi*u)*sin(pi*v) if q==2 else 0) for q in range(3))
+    for i in range(n):
+        for k in range(3):m.quad(P(i/n,k/3),P((i+1)/n,k/3),P((i+1)/n,(k+1)/3),P(i/n,(k+1)/3),RS)
+    b=at(.99);m.beam((1.25,12.4,0),(b[0]+2.4,b[1]+.5,0),.05,DK);m.beam((b[0]-.6,b[1],0),(b[0]+2.6,b[1]+.6,0),.2,TK)
+    for i in range(4):
+        u,v=i/4,(i+1)/4;a=lambda t:(1.4+(b[0]+2-1.4)*t,11.6+(b[1]+.6-11.6)*t,0);k=lambda t:(1.7+(b[0]+1.6-1.7)*t,3.4+(b[1]+.6-3.4)*t,.7*sin(pi*t));m.quad(a(u),a(v),k(v),k(u),RS)
+    m.box(1.2,13,0,.6,.7,.6,(1.0,.84,.50,1.0));m.box(-5.9,5.0,0,.55,.7,.55,(1.0,.80,.42,1.0))
+    for i in range(5):m.box(3.2+R(-.8,.8),1.9,R(-1.2,1.2),.8,.5,.6,(.46,.33,.18,.3),ang=R(0,3))
+    return m
 if __name__=='__main__':
+    ONLY=sys.argv[1:]
     import bpy
-    for name,f in dict(bigben=bigben,westb=westbridge,towerb=towerbridge,tower=tower,stpaul=stpauls,eye=eye,shard=shard,gherkin=gherkin,light=lighthouse,castle=castle,ferry=ferry,wreck=wreck,telbox=telbox,bus=bus,cab=cab).items():
+    for name,f in dict(bigben=bigben,westb=westbridge,towerb=towerbridge,tower=tower,stpaul=stpauls,eye=eye,shard=shard,gherkin=gherkin,light=lighthouse,castle=castle,ferry=ferry,wreck=wreck,telbox=telbox,bus=bus,cab=cab,liner=liner,clipper=clipper,trawler=trawler).items():
+        if ONLY and name not in ONLY:continue
         m=f();bpy.ops.wm.read_factory_settings(use_empty=True);me=bpy.data.meshes.new(name);me.from_pydata([(p[0],-p[2],p[1]) for p in m.V],[],m.F);me.update();ca=me.color_attributes.new('COL','FLOAT_COLOR','POINT');ca.data.foreach_set('color',np.array([[max(0,min(1,q)) for q in c] for c in m.C],'f4').ravel());ob=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(ob);bpy.context.view_layer.objects.active=ob;ob.select_set(True);mt=bpy.data.materials.new(name.upper());mt.use_nodes=True;me.materials.append(mt);nt=mt.node_tree;at=nt.nodes.new('ShaderNodeVertexColor');at.layer_name='COL';bs=[n for n in nt.nodes if n.type=='BSDF_PRINCIPLED'][0];nt.links.new(at.outputs[0],bs.inputs['Base Color']);nt.links.new(at.outputs[1],bs.inputs['Alpha'])
         bpy.ops.export_scene.gltf(filepath='/home/claude/art/m/ld_%s_r.glb'%name,export_format='GLB',export_yup=True,export_animations=False,export_vertex_color='ACTIVE',export_all_vertex_colors=False);print('LM',name,len(m.V),sum(len(q)-2 for q in m.F))
