@@ -1,9 +1,9 @@
 /* His night: clouds that light up from inside, shapes as tall as towers standing in them, and lightning that comes down where he walks. */
 import {THREE,V,G,TAU,rand,lerp,damp,clamp01,scene,camera,onTick,after,tween} from './core.js';
 import {W,groundY,glow,skyU} from './world.js';import {puff,T,sparks,smoke,mark,sph,kill} from './vfx.js';import {L} from './mats.js';import {sfx} from './audio.js';import {P} from './play.js';
-import {attribute,uv,smoothstep} from 'three/tsl';
+import {attribute,uv,smoothstep,mix,vec3} from 'three/tsl';
 /* ---------- a stroke of lightning: one path that breaks, and branches that miss the ground ---------- */
-let BM=null;const bm=()=>{if(BM)return BM;BM=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});const c=attribute('color','vec4'),e=uv().y.sub(.5).abs().mul(2);/* a white core in a coloured sheath */BM.colorNode=c.rgb.mul(smoothstep(1,.0,e).pow(2.4)).mul(c.a).add(smoothstep(.30,.08,e).mul(c.a).mul(1.6));return BM};
+let BM=null;const bm=()=>{if(BM)return BM;BM=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});const c=attribute('color','vec4'),e=uv().y.sub(.5).abs().mul(2);/* a white core in a coloured sheath */BM.colorNode=c.rgb.mul(smoothstep(1,.0,e).pow(2.4)).mul(c.a).add(mix(vec3(1),c.rgb,.72).mul(smoothstep(.26,.06,e)).mul(c.a).mul(.95));return BM};
 const crook=(a,b,j,n)=>{let p=[a.clone(),b.clone()];for(let k=0;k<n;k++){const q=[p[0]];for(let i=1;i<p.length;i++){const m=p[i-1].clone().lerp(p[i],rand(.4,.6)).add(sph(p[i-1].distanceTo(p[i])*j));q.push(m,p[i])}p=q}return p};
 /* a, b: from, to. w how wide, j how crooked, br how many branches, life, c its colour, i how bright */
 export function arc(a,b,o={}){const n=o.n||5,L_=a.distanceTo(b),main=crook(a,b,o.j??.17,n),paths=[[main,o.w??.5]];for(let i=0;i<(o.br??4);i++){const k=(rand(.12,.8)*(main.length-1))|0,s=main[k],d=b.clone().sub(a).normalize().add(sph(.75)).setLength(L_*rand(.12,.34)*(1-k/main.length*.5));paths.push([crook(s,s.clone().add(d),.2,Math.max(2,n-2)),(o.w??.5)*rand(.3,.5)])}
