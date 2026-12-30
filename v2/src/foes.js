@@ -1,7 +1,7 @@
 /* What hunts her: demons out of the smoke, and the fox. */
 import {THREE,V,G,U,TAU,rand,lerp,damp,clamp01,lerpAng,ease,scene,camera,onTick,after,slowmo,flash,tween} from './core.js';
 import {W,groundY,solve,glow,inSquare} from './world.js';import {make,tails,foxfire} from './actors.js';import {puff,T,boom,smoke,sparks,embers,ribbon,orb,mark,sph,kill} from './vfx.js';
-import {P,E,hurt,gain,shoot,eDt,warmth} from './play.js';import {sfx,voice} from './audio.js';import * as UI from './ui.js';
+import {P,E,critical,hurt,gain,shoot,eDt,warmth} from './play.js';import {sfx,voice} from './audio.js';import * as UI from './ui.js';
 const a=V(),b=V(),C0=new THREE.Color();const dxz=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 export const DIFF={k:+(localStorage.sorc2diff||1)};
 export class Foe{constructor(A,o){Object.assign(this,{A,pos:A.pos,r:.5,h:1.8,hp:60,max:60,alive:true,ice:0,frz:0,burn:0,st:'idle',t:0,cd:rand(.5,1.5),poise:0},o);E.push(this);this.off=onTick(dt=>{if(this.gone)return;const k=eDt(dt);this.A.ts=this.frz>0?0:P.stop>0?.12:1;this.base(k,dt)})}
@@ -11,8 +11,8 @@ export class Foe{constructor(A,o){Object.assign(this,{A,pos:A.pos,r:.5,h:1.8,hp:
     if(kind==='ice'){c='ice';if(this.frz<=0){this.ice++;this.A.un.aura.value.setRGB(.05*this.ice,.14*this.ice,.30*this.ice);if(this.boss&&this.noFrz>G.t)this.ice=Math.min(this.ice,2);else if(this.ice>=(this.boss?7:3)){this.ice=0;this.freeze()}}}
     if(kind==='frost'){c='ice';if(this.boss&&this.frz<=0){this.ice=Math.min(6,this.ice+2);this.A.un.aura.value.setRGB(.05*this.ice,.14*this.ice,.30*this.ice)}}
     if(kind==='fire'){this.burn=this.boss?1.5:2.6;if(this.frz>0){d*=this.boss?1.6:2.1;c='big';this.steam()}else if(this.ice>=1){d*=1.5;c='big';this.steam(.7)}}
-    if(kind==='arc'&&this.frz>0)d*=1.35;if(this.broken>0){d*=1.5;c=c||'big'}if(d>40)c=c||'big';
-    this.hp-=d;this.hitT=G.t;gain(d/(this.boss?900:460));this.A.un.hit.value=this.boss||this.guard?(this.parts||this.h>4?.10:.3):1.2;UI.dmg(ap,Math.round(d),c);P.calm=0;if(this.hp<=0)return this.die(from);this.hurt(d,kind,from)}
+    if(kind==='arc'&&this.frz>0)d*=1.35;if(this.broken>0){d*=1.5;c=c||'big'}if(d>40)c=c||'big';const cr=critical(this,d,kind);if(cr)d*=1.75;
+    this.hp-=d;this.hitT=G.t;gain(d/(this.boss?900:460));this.A.un.hit.value=this.boss||this.guard?(this.parts||this.h>4?.10:.3):1.2;if(cr){UI.crit(ap,Math.round(d));sfx('hitarc',{v:.6,p:ap,rate:1.5});sfx('impact',{v:.5,rate:1.3,p:ap});puff({t:T.FLARE,p:ap,s0:3.4,s1:.5,l:.18,c:0xffd890,i:2.6,r:rand(-.6,.6),fi:.01});sparks(ap,22,{c:0xfff2d0,c2:0xff8a20,v:10,s:.045,l:.45});slowmo(.25,.05);G.shake=Math.max(G.shake,.4)}else UI.dmg(ap,Math.round(d),c);P.calm=0;if(this.hp<=0)return this.die(from);this.hurt(d,kind,from)}
   freeze(){this.noFrz=G.t+14;this.frz=this.boss?1.8:3.4;this.striking=false;this.A.un.aura.value.setRGB(.14,.42,.85);UI.dmg(a.set(this.pos.x,this.pos.y+this.h+.2,this.pos.z).clone(),'Frozen','ice');sfx('g_frost',{v:.6,p:this.pos});mark('frost',this.pos,1.6,5);for(let i=0;i<16;i++)puff({t:T.ICE,p:V(this.pos.x+rand(-.5,.5),this.pos.y+rand(.1,this.h),this.pos.z+rand(-.5,.5)),v:sph(.4),s0:rand(.15,.34),s1:.1,l:rand(1.4,this.boss?1.6:3.2),c:0xf4fbff,c2:0x70bcff,i:1.5,fi:.05,fo:.2});smoke(this.pos,6,.6,{c:0xcfe8ff,c2:0x6a90ba,a:.35})}
   thaw(){this.frz=0;this.ice=0;this.A.un.aura.value.setRGB(0,0,0)}
   steam(k=1){const p=V(this.pos.x,this.pos.y+1,this.pos.z);this.thaw();smoke(p,14*k|0,1.2,{c:0xe8f0ff,c2:0x8090a8,a:.7,out:4,up:1.6,l:1.2});puff({t:T.RING,p,s0:.5,s1:8,l:.4,c:0xe0f0ff,i:1.4,fi:.01});sfx('g_shatter',{v:.6,p});sfx('g_hiss',{v:.5,p});UI.call('Steam burst');G.shake=Math.max(G.shake,.6);slowmo(.25,.12);for(const e of E.slice())if(e!==this&&e.alive&&dxz(e.pos,p)<4.2)e.hit(26*k,'steam',p)}

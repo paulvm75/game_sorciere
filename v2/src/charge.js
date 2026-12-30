@@ -10,8 +10,8 @@ export function start(k){if(CH.k)return;CH.k=k;CH.t=0;CH.lv=0;UI.charge(k,0,0)}
 export function stop(){if(!CH.k)return;CH.k=null;CH.t=0;CH.lv=0;if(L){L.off=1;L=null}if(snd){snd.stop&&snd.stop(.15);snd=null}UI.charge(null);C.chz=1;P.chK=1;if(P.A)P.A.casting=0}
 /* returns what to cast: null while held, 0 for a plain spell, 1 or 2 when it was gathered */
 export function tick(dt){const k=CH.k;if(!k)return null;const c=LOOK[k];CH.t+=dt*(P.gold?1.7:1);const t=CH.t;
-  if(!I.down[k]){const lv=CH.lv;stop();return{k,lv}}
-  if(t<.16)return null;const p=tip(),g=clamp01((t-.16)/(T2-.16)),z=p.distanceTo(q)||0;q.copy(p);P.A.casting=1;P.chK=lerp(P.chK??1,.58,1-Math.exp(-8*dt));C.chz=lerp(C.chz||1,.86,1-Math.exp(-5*dt));
+  if(!I.down[k]){const lv=CH.lv,t_=t;stop();return{k,lv,t:t_}}
+  if(t<.16){/* the wand answers the finger, not the end of the wait */const p=tip();P.A.casting=1;puff({t:T.GLOW,p,s0:.34+t,s1:.2,l:.07,c:c[0],c2:c[1],i:2.2,fi:.01});return null}const p=tip(),g=clamp01((t-.16)/(T2-.16)),z=p.distanceTo(q)||0;q.copy(p);P.A.casting=1;P.chK=lerp(P.chK??1,.58,1-Math.exp(-8*dt));C.chz=lerp(C.chz||1,.86,1-Math.exp(-5*dt));
   if(!L){L=glow(p.clone(),c[2],0,0,9);snd=sfx('g_charge',{v:.32,rate:k==='s2'?.8:k==='s3'?1.35:1.1})}L.pos.copy(p);L.power=(4+18*g)*(.85+.15*Math.sin(t*38));
   puff({t:T.GLOW,p,s0:.30+.75*g+(CH.lv===2?.12*Math.sin(t*30):0),s1:.15+.4*g,l:.07,c:c[0],c2:c[1],i:1.6+2*g,fi:.01});
   /* the air is drawn into the wand */
