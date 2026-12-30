@@ -44,6 +44,10 @@ export const POSE={
   push:{hip:.86,hz:.04,lean:.30,L:[-.16,.42],Rf:[.20,-.50],hR:[.10,1.36,.70],hL:[-.06,1.30,.66],bow:-.06},
   /* the end of a cut that began behind his back: the whole body has followed the blade across */
   cut:{hip:.82,hz:.10,lean:.28,hy:-.18,tw:-.38,L:[-.18,.62],Rf:[.22,-.52],hR:[-.30,1.02,.62],hL:[-.52,.86,.30],blade:[-.86,.06,.50],bow:-.10,yaw:-.45},
+  /* and back the other way, on the other foot: one cut is the beginning of the next */
+  cutb:{hip:.84,hz:.09,lean:.24,hy:.20,tw:.38,L:[-.22,-.50],Rf:[.19,.60],hR:[.72,1.20,.36],hL:[-.50,1.00,-.10],blade:[.90,.18,.38],bow:-.10,yaw:.34},
+  /* from the stones to the sky */
+  rise:{hip:.98,hz:.06,lean:-.04,hy:.18,tw:.24,L:[-.14,.34],Rf:[.20,-.48],hR:[.42,1.90,.36],hL:[-.50,1.12,-.10],blade:[.28,.94,.12],bow:-.24,yaw:.10},
   /* in the way: arms wide, chest first */
   shield:{hip:.955,hz:.05,lean:-.06,L:[-.22,.20],Rf:[.22,-.18],hR:[.82,1.26,.16],hL:[-.82,1.26,.16],bow:-.10},
   /* straight through: both hands on the hilt, the whole of him behind the point */
@@ -84,7 +88,7 @@ export const POSE={
   /* arms open, chest to the sky */
   open:{hip:.985,hz:0,lean:-.22,L:[-.13,.05],Rf:[.14,-.06],hR:[.74,1.20,.02],hL:[-.74,1.20,.02],bow:-.42}};
 /* the hips of somebody who stands straight are 1.16 legs up, not 1: everybody here had been standing with bent knees */
-for(const n of['loom','garde','carry','gardu','bare','pant','wipe','spent','snarl','iai','skid','push','cut','stab','shield','gut','brace','roar','cry','read','give','open','cock','kick']){const p=POSE[n],f=p.fl||p,h=f.hip??.97,d=h>.93?.150:h>.85?.128:h>.75?.095:.06;if(f.hip)f.hip+=d;for(const q of['hR','hL'])if(f[q]&&f[q][1]>.4)f[q]=[f[q][0],f[q][1]+d,f[q][2]]}
+for(const n of['loom','garde','carry','gardu','bare','pant','wipe','spent','snarl','iai','skid','push','cut','cutb','rise','stab','shield','gut','brace','roar','cry','read','give','open','cock','kick']){const p=POSE[n],f=p.fl||p,h=f.hip??.97,d=h>.93?.150:h>.85?.128:h>.75?.095:.06;if(f.hip)f.hip+=d;for(const q of['hR','hL'])if(f[q]&&f[q][1]>.4)f[q]=[f[q][0],f[q][1]+d,f[q][2]]}
 /* a pose as plain numbers, so that one can turn into another: the back knee is a foot far behind with the joint pushed down */
 const flat=n=>n.fl||(n.fl={up:n.up,br:n.br||0,hy:n.hy||0,hip:n.hip,hz:n.hz,lean:n.lean,bow:n.bow,yaw:n.yaw||0,hx:n.hx||0,sd:n.sd||0,tw:n.tw||0,L:n.L,R:n.Rf||(n.kneeR?[n.kneeR[0]+.04,n.kneeR[1]-.50]:[0,0]),Rh:n.Rf?1:1.35,Rp:n.Rf?[n.Rf[0]*.5,.25,1]:[.12,-1,.42],Rt:n.Rf?[n.Rf[0]*.35,-.535,.9]:[0,-.86,-.2],hR:n.hR,hL:n.hL});
 const mixN=(a,b,k)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*k):a+(b-a)*k;const mixP=(a,b,k)=>{const o={};for(const q in b)o[q]=a[q]==null||b[q]==null?b[q]:mixN(a[q],b[q],k);return o};

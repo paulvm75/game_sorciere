@@ -154,9 +154,20 @@ export class Actor{
   /* where an eye is, now, in the world */eyeAt(sd,v=V()){const E=EYES[this.key],k=this.mesh&&this.mesh.skeleton;if(!E||!k)return this.head(v);const h=this.hi??(this.hi=k.bones.findIndex(b=>b.name==='Head'));v.set(E[0]+sd*E[1],E[2],E[6]+.012);if(h<0)return this.mesh.localToWorld(v);k.bones[h].updateWorldMatrix(true,false);return v.applyMatrix4(this.mesh.bindMatrix).applyMatrix4(k.boneInverses[h]).applyMatrix4(k.bones[h].matrixWorld)}
   /* which way the chin falls in this pose, told in the space the skin is drawn in */
   skull(){const k=this.mesh.skeleton,h=this.hi??(this.hi=k?k.bones.findIndex(b=>b.name==='Head'):-1);if(h<0)return;this.mesh.updateWorldMatrix(true,false);k.bones[h].updateWorldMatrix(true,false);_m4.copy(this.mesh.matrixWorld).invert().multiply(k.bones[h].matrixWorld).multiply(k.boneInverses[h]).multiply(this.mesh.bindMatrix);const e=_m4.elements;/* with its true length: some of them were drawn in other units */this.un.jd.value.set(-e[4],-e[5],-e[6]);this.un.jb.value.set(-e[8],-e[9],-e[10])}
-  remove(){scene.remove(this.g);const i=ACTORS.indexOf(this);if(i>=0)ACTORS.splice(i,1);this.gone=1}}
+  remove(){if(this.gone)return;scene.remove(this.g);const i=ACTORS.indexOf(this);if(i>=0)ACTORS.splice(i,1);this.gone=1;rest(this)}}
 const _m4=new THREE.Matrix4(),_a=V(),_b=V(),_u=V(),_q=new THREE.Quaternion(),_r=new THREE.Quaternion(),_r2=new THREE.Quaternion();
-export async function make(key){return new Actor(await loadChar(key),key)}
+export async function make(key){const g=await loadChar(key);return reborn(key)||born(new Actor(g,key),key)}
+/* ---------- the demons of this city are always the same few ----------
+   to dress a new one costs a dozen shaders, and the open quay sends them in packs: each pack was a stumble. So whoever has fallen waits behind the curtain and comes back as somebody else, exactly as he was on his first day */
+const PLL={},KEEP=/^(demon|giant|pig|spider|cat|slug)(@|$)/;const plain=v=>v===null||typeof v!=='object'&&typeof v!=='function';
+function born(A,id){if(!KEEP.test(id))return A;const b=A.b0={id,k:new Set(Object.keys(A)),v:{},u:{},m:A.model,s:A.model.scale.clone(),p:A.model.position.clone(),geo:A.mesh&&A.mesh.geometry,mat:A.mesh&&A.mesh.material,B:Object.values(A.bones).map(q=>[q,q.position.clone(),q.quaternion.clone(),q.scale.clone()])};b.k.add('b0');for(const k of b.k)if(k!=='b0'&&plain(A[k]))b.v[k]=A[k];for(const k in A.un){const v=A.un[k].value;b.u[k]=v&&v.clone?v.clone():v}return A}
+function rest(A){if(!A.b0||A.b0.in)return;A.b0.in=1;(PLL[A.b0.id]||(PLL[A.b0.id]=[])).push({A,t:performance.now()})}
+function reborn(id,now){const l=PLL[id];if(!l)return null;const i=l.findIndex(q=>now||performance.now()-q.t>2600);if(i<0)return null;const A=l.splice(i,1)[0].A,b=A.b0;b.in=0;if(A.mix)A.mix.stopAllAction();for(const k of Object.keys(A))if(!b.k.has(k))delete A[k];Object.assign(A,b.v);for(const k in b.u){const v=b.u[k];if(v&&v.clone)A.un[k].value=v.clone();else A.un[k].value=v}if(A.un.seed)A.un.seed.value=rand(0,9);
+  for(const c of A.g.children.slice())if(c!==b.m)A.g.remove(c);A.g.position.set(0,0,0);A.g.scale.set(1,1,1);A.g.rotation.order='XYZ';A.g.rotation.set(0,0,0);A.g.visible=true;b.m.visible=true;b.m.scale.copy(b.s);b.m.position.copy(b.p);b.m.quaternion.identity();if(A.mesh){A.mesh.geometry=b.geo;A.mesh.material=b.mat;A.mesh.visible=true;A.mesh.castShadow=true}for(const[q,p,r,s]of b.B){q.position.copy(p);q.quaternion.copy(r);q.scale.copy(s)}
+  A.t=rand(0,9);A.face=0;A.gone=0;if(A.cur)A.cur={lo:null,up:null};if(A.p)A.p={};if(A.rot)A.rot={};scene.add(A.g);ACTORS.push(A);if(A.lay)A.play(A.lay.Idle_Loop?'Idle_Loop':'Zombie_Idle_Loop',{fade:0});return A}
+/* a few of them, dressed before anybody needs them. They have to be drawn once before they are sent away */
+export async function stock(id,n){const g=await loadChar(id),have=(PLL[id]||[]).length;const l=[];for(let i=have;i<n;i++)l.push(born(new Actor(g,id),id));return l}
+export const shelve=l=>{for(const A of l){A.remove();const q=(PLL[A.key]||[]).find(q=>q.A===A);if(q)q.t=-1e9}};
 /* what somebody wears or carries leaves the stage with them */
 const bare=a=>{if(a.tailG)a.tailG.visible=false;if(a.wand)a.wand.g.visible=false;if(a.fires)for(const q of a.fires)q.a=0};
 G.late.push(dt=>{for(const a of ACTORS.slice())try{if(!a.g.visible)bare(a);a.tick(dt)}catch(e){if(!a._e){a._e=1;console.error('actor',a.key,e)}}});
@@ -198,7 +209,7 @@ export class Creature{constructor(g,key,o={}){this.key=key;this.g=new THREE.Grou
   /* r(name,x,y,z): turn, eased towards the target so that poses always melt into each other */
   r(n,x=0,y=0,z=0,l=12){const b=this.bones[n];if(!b)return;const q=this.rot[n]||(this.rot[n]=[0,0,0]);const k=1-Math.exp(-l*(this._dt||.016));q[0]+=(x-q[0])*k;q[1]+=(y-q[1])*k;q[2]+=(z-q[2])*k;_r.setFromEuler(_e.set(q[0],q[1],q[2],'YXZ'));b.quaternion.copy(b.r0).multiply(b.q0i).multiply(_r).multiply(b.q0)}
   tick(dt){if(!this.g.visible&&!this.always)return;dt*=this.ts;this._dt=dt;this.t+=dt;this.g.rotation.y=this.face;this.un.hit.value=Math.max(0,this.un.hit.value-dt*4);if(dt>0)this.pose&&this.pose(dt);this.onTick&&this.onTick(dt)}
-  remove(){scene.remove(this.g);const i=ACTORS.indexOf(this);if(i>=0)ACTORS.splice(i,1);this.gone=1}}
+  remove(){if(this.gone)return;scene.remove(this.g);const i=ACTORS.indexOf(this);if(i>=0)ACTORS.splice(i,1);this.gone=1;rest(this)}}
 const _e=new THREE.Euler();
 /* four legs: diagonal pairs at a trot, front and hind pairs at a gallop. A.p holds what the brain asks for:
    rear (0..1) up on the hind legs, crouch, howl, bite, swipe (-1..1), look (yaw), roll, down (0..1) collapsed */
@@ -215,7 +226,7 @@ function trotter(A,dt){const p=A.p,t=A.t;A.ph+=dt*A.sp*3.4/A.S;const ph=A.ph,w=c
 function eightLegs(A,dt){const p=A.p,t=A.t;A.ph+=dt*A.sp*3.6/A.S;const ph=A.ph,w=clamp01(A.sp/.8);const b=A.bones.root;b.position.copy(b.p0);b.position.y+=Math.sin(t*2.3)*.015-(p.down||0)*.34-(p.crouch||0)*.14;A.r('body',-(p.rear||0)*.6,0,0);A.r('ab',Math.sin(t*2)*.06-(p.rear||0)*.2,Math.sin(ph)*.06*w,0);for(let s=0;s<2;s++)for(let k=0;k<4;k++){const q=ph+((k+s)%2?Math.PI:0),sg=s?1:-1,lf=Math.max(0,Math.cos(q))*w,sw=Math.sin(q)*w;const n='leg'+s+k;const rr=(p.rear||0)*(k===0?1:0);A.r(n+'a',0,sg*sw*.34*-1,sg*(lf*.35+rr*.9+(p.down||0)*.9),24);A.r(n+'b',0,0,-sg*(lf*.25+(p.down||0)*1.5),24);A.r(n+'c',0,0,-sg*((p.down||0)*.6-lf*.1),24)}}
 export const CRE={beast:{s:4.1,up:.593,pose:quad,ny:-.12},cat:{s:3.3,up:.705,pose:quad,ny:-.62},slug:{s:5.6,up:.512,pose:crawl},pig:{s:1.15,up:0,pose:trotter},spider:{s:1.15,up:0,pose:eightLegs}};
 export const loadCre=k=>CA[k]||(CA[k]=load('a/'+k+'.glb').then(g=>{g.scene.traverse(o=>{if(o.isMesh)soften(o.geometry)});return g}));
-export async function creature(k,s=1){const c=CRE[k];const A=new Creature(await loadCre(k),k,{...c,s:c.s*s});A.pose=dt=>c.pose(A,dt);return A}
+export async function creature(k,s=1){const c=CRE[k],g=await loadCre(k),id=k+'@'+s;const q=reborn(id);if(q)return q;const A=new Creature(g,k,{...c,s:c.s*s});A.pose=dt=>c.pose(A,dt);return born(A,id)}
 /* ---------- Kaen's katana ---------- */
 export function katana(A){const L0=.98,g=new THREE.Group();const N=40,pos=[],ix=[];for(let i=0;i<=N;i++){const t=i/N,cv=.062*t*t*L0,w=lerp(.030,.022,t),k=Math.max(0,(t-.93)/.07),sp=w*.5,ed=-w*.5+w*Math.pow(k,1.6),rg=w*.12+(sp-w*.12)*k*k,th=.0068*(1-.35*t)*(1-k*k*k);const x=-.128-t*L0;for(const[y,z]of[[ed,0],[rg,th*.5],[sp,th*.36],[sp,-th*.36],[rg,-th*.5]])pos.push(x,y+cv,z)}for(let i=0;i<N;i++)for(let j=0;j<5;j++){const a=i*5+j,b=i*5+(j+1)%5;ix.push(a,a+5,b,b,a+5,b+5)}let bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setIndex(ix);bg=bg.toNonIndexed();bg.computeVertexNormals();
   const bl=new THREE.MeshStandardNodeMaterial({side:THREE.DoubleSide});bl.colorNode=vec3(.72,.74,.86);bl.metalnessNode=float(.75);bl.roughnessNode=float(.2);const eg=uniform(.35);bl.emissiveNode=vec3(.55,.22,1.5).mul(smoothstep(.0,-.016,positionLocal.y.sub(positionLocal.x.add(.128).mul(positionLocal.x.add(.128)).mul(.0645)))).mul(eg).add(vec3(.05,.05,.08));g.add(new THREE.Mesh(bg,bl));
