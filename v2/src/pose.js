@@ -46,12 +46,15 @@ export const POSE={
   cut:{hip:.82,hz:.10,lean:.28,hy:-.18,tw:-.38,L:[-.18,.62],Rf:[.22,-.52],hR:[-.30,1.02,.62],hL:[-.52,.86,.30],blade:[-.86,.06,.50],bow:-.10,yaw:-.45},
   /* in the way: arms wide, chest first */
   shield:{hip:.955,hz:.05,lean:-.06,L:[-.22,.20],Rf:[.22,-.18],hR:[.82,1.26,.16],hL:[-.82,1.26,.16],bow:-.10},
+  /* straight through: both hands on the hilt, the whole of him behind the point */
+  stab:{hip:.84,hz:.10,lean:.30,hy:-.10,tw:-.22,L:[-.18,.60],Rf:[.22,-.52],hR:[.10,1.06,.70],hL:[.0,.98,.55],two:1,blade:[0,.05,1],bow:-.06},
   /* folded round the wound */
-  gut:{hip:.90,hz:-.06,lean:.52,L:[-.16,.22],Rf:[.18,-.16],hR:[.02,1.05,.20],hL:[-.05,.98,.21],bow:.30},
+  gut:{hip:.90,hz:-.06,lean:.40,L:[-.16,.22],Rf:[.18,-.16],hR:[.13,1.06,.30],hL:[-.13,1.00,.30],bow:.34},
   gutk:{hip:.58,hz:-.04,lean:.50,L:[-.17,.42],kneeR:[.16,-.12],hR:[.02,.72,.25],hL:[-.06,.66,.26],bow:.22},
   /* fists low, feet dug in: something is coming up through her */
   brace:{hip:.90,hz:0,lean:.20,hy:.12,tw:-.10,L:[-.25,.18],Rf:[.25,-.18],hR:[.44,.90,.20],hL:[-.44,.90,.20],bow:.30},
   /* and it is let out: chest up, fists thrown back and down */
+  cry:{hip:.92,hz:.03,lean:.10,L:[-.30,.14],Rf:[.30,-.16],hR:[.52,.94,-.10],hL:[-.52,.94,-.10],bow:-.16},
   roar:{hip:.92,hz:.03,lean:-.14,L:[-.30,.14],Rf:[.30,-.16],hR:[.58,.98,-.16],hL:[-.58,.98,-.16],bow:-.40},
   /* a book held open in front of the heart */
   read:{hip:.985,hz:0,lean:.03,L:[-.13,.05],Rf:[.14,-.05],hR:[.228,1.12,.36],hL:[-.228,1.12,.36],bow:.42},
@@ -81,7 +84,7 @@ export const POSE={
   /* arms open, chest to the sky */
   open:{hip:.985,hz:0,lean:-.22,L:[-.13,.05],Rf:[.14,-.06],hR:[.74,1.20,.02],hL:[-.74,1.20,.02],bow:-.42}};
 /* the hips of somebody who stands straight are 1.16 legs up, not 1: everybody here had been standing with bent knees */
-for(const n of['loom','garde','carry','gardu','bare','pant','wipe','spent','snarl','iai','skid','push','cut','shield','gut','brace','roar','read','give','open','cock','kick']){const p=POSE[n],f=p.fl||p,h=f.hip??.97,d=h>.93?.150:h>.85?.128:h>.75?.095:.06;if(f.hip)f.hip+=d;for(const q of['hR','hL'])if(f[q]&&f[q][1]>.4)f[q]=[f[q][0],f[q][1]+d,f[q][2]]}
+for(const n of['loom','garde','carry','gardu','bare','pant','wipe','spent','snarl','iai','skid','push','cut','stab','shield','gut','brace','roar','cry','read','give','open','cock','kick']){const p=POSE[n],f=p.fl||p,h=f.hip??.97,d=h>.93?.150:h>.85?.128:h>.75?.095:.06;if(f.hip)f.hip+=d;for(const q of['hR','hL'])if(f[q]&&f[q][1]>.4)f[q]=[f[q][0],f[q][1]+d,f[q][2]]}
 /* a pose as plain numbers, so that one can turn into another: the back knee is a foot far behind with the joint pushed down */
 const flat=n=>n.fl||(n.fl={up:n.up,br:n.br||0,hy:n.hy||0,hip:n.hip,hz:n.hz,lean:n.lean,bow:n.bow,yaw:n.yaw||0,hx:n.hx||0,sd:n.sd||0,tw:n.tw||0,L:n.L,R:n.Rf||(n.kneeR?[n.kneeR[0]+.04,n.kneeR[1]-.50]:[0,0]),Rh:n.Rf?1:1.35,Rp:n.Rf?[n.Rf[0]*.5,.25,1]:[.12,-1,.42],Rt:n.Rf?[n.Rf[0]*.35,-.535,.9]:[0,-.86,-.2],hR:n.hR,hL:n.hL});
 const mixN=(a,b,k)=>Array.isArray(a)?a.map((x,i)=>x+(b[i]-x)*k):a+(b-a)*k;const mixP=(a,b,k)=>{const o={};for(const q in b)o[q]=a[q]==null||b[q]==null?b[q]:mixN(a[q],b[q],k);return o};
