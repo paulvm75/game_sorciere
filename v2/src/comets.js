@@ -7,7 +7,7 @@ export const BOOK={s6:'sky6',s7:'sky7',s8:'sky8'};
 /* n: the chapter she stands in. A new page is announced once, when her hands are free */
 let due=[],cur=0;export function pages(n){const w={s6:3,s7:5,s8:6};due=[];cur=n;P.shieldLv=n>=8?2:n>=7?1:0;for(const[k,c]of[['shield',7],['shield2',8]])if(n===c&&!localStorage['sorc2new_'+k])due.push(k);for(const k in w){const on=n>=w[k];P[BOOK[k]]=on?1:0;if(on&&!localStorage['sorc2new_'+k])due.push(k)}UI.arsenal(P.sky6,P.sky7,P.sky8,P.shieldLv)}
 /* the pages other people give her, when they give them */const gift=(k,c,on)=>{if(on&&cur===c&&!localStorage['sorc2new_'+k]&&!due.includes(k)){due.push(k);due.t=0;due.w=3}};
-onTick(dt=>{gift('s4',6,P.know);gift('s5',0,P.thorn);if(!due.length||!P.on||P.mode!=='fight')return;due.t=(due.t||0)+dt;if(due.t<(due.w||2.5)||UI.busy())return;const k=due.shift();due.t=0;due.w=7.5;localStorage['sorc2new_'+k]=1;UI.learned(k)});
+onTick(dt=>{gift('s4',6,P.know);gift('s5',0,P.thorn);if(!due.length||!P.on||P.fly||P.mode!=='fight')return;due.t=(due.t||0)+dt;if(due.t<(due.w||2.5)||UI.busy())return;const k=due.shift();due.t=0;due.w=7.5;localStorage['sorc2new_'+k]=1;UI.learned(k)});
 const col=()=>P.gold?[0xfff0c0,0xffa820,0xfff8e0]:[0xffa040,0xe02a06,0xffe0a8];
 const under=(x,z)=>P.fly&&W.under?W.under(x,z):groundY(x,z);
 /* ---------- the ray: as long as the key is held ---------- */
