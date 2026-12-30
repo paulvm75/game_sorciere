@@ -62,6 +62,7 @@ function selfCam(A,r){const idle=G.t-I.lookT;const L=C.lock;C.lz=damp(C.lz||1,1,
   if(C.recenter>0){C.recenter-=r;const to=C.recT!=null?C.recT:A.face;C.yaw=lerpAng(C.yaw,to,1-Math.exp(-9*r));C.pitch=damp(C.pitch,.13,6,r);return}
   if(idle<(I.scheme==='mouse'?2.2:.6))return;const m=Math.hypot(I.mx,I.my);if(C.guide){const w=C.guide();if(w){const e0=wrap(Math.atan2(w.x-A.pos.x,w.z-A.pos.z)-C.yaw),gz=.16,e=Math.abs(e0)<gz?0:e0-Math.sign(e0)*gz;C.yaw+=e*(1-Math.exp(-2.6*r));const el=Math.atan2(w.y-A.pos.y-1,Math.hypot(w.x-A.pos.x,w.z-A.pos.z));C.pitch=damp(C.pitch,Math.max(-.4,Math.min(.6,.12-el*.7)),2,r);return}}
   if(I.locked)return;
+  if(C.tank){C.trn=C.latT=C.latS=0;if(m>.1)C.pitch=damp(C.pitch,.20,C.war?.5:.9,r);return}
   /* sideways or back, on foot and in peace: she runs straight where the key said, and the eye walks round until it is behind her again */
   if(m>.1&&C.lat&&!C.fly){C.trn=0;C.latT=(C.latT||0)+r;const e=wrap(C.hd-C.yaw);if(Math.abs(e)>2.9&&!C.latS)C.latS=I.mx<0?-1:1;const e1=C.latS&&Math.abs(e)>2.2?C.latS*Math.abs(e):e;if(Math.abs(e)<1.5)C.latS=0;if(C.latT>.10)turn(e1,2.7,3.1*clamp01((C.latT-.10)/.35));C.pitch=damp(C.pitch,.22,1.2,r);return}C.latT=0;C.latS=0;
   /* forwards and sideways: a bend, and the eye takes it with her. In a fight a step aside is only a step aside: the picture stands still */

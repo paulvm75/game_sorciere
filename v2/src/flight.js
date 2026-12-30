@@ -5,7 +5,7 @@ import * as UI from './ui.js';import {sfx,voice,music} from './audio.js';import 
 const gone=tk=>ST.tok!==tk;
 /* put her in the air over the city */
 export function aloft(p,yaw,o={}){const M=CAST.M;M.show(true);M.free();M.pos.copy(p);M.face=yaw;P.dirA=yaw;W.focus=M.pos;setPlayer(M);C.hy=1.55;C.want=o.want||6.2;C.max=13;C.pf=60;C.sh=.0;P.arena=null;P.flyFree=1;P.noLand=1;P.flyK=o.k||2.3;P.cruise=o.cruise||0;P.fe=1;startPlay({yaw,pitch:.12});P.sp=16;P.ground=false;P.vy=0;Fly.mount();P.fvx=Math.sin(yaw)*18;P.fvz=Math.cos(yaw)*18;P.vy=0}
-export function grounded(){P.glide=null;P.reach=0;P.flyFree=0;P.noLand=0;P.flyK=1;P.cruise=0;C.guide=null;C.pf=56;C.sh=.45;C.hy=1.45;C.want=4.3;C.max=11}
+export function grounded(){P.glide=null;P.reach=0;P.flyFree=0;P.noLand=0;P.flyK=1;P.cruise=0;C.guide=null;C.pf=56;C.sh=.45;C.hy=1.45;C.want=4.6;C.max=12}
 /* rags of cloud, and the wind */
 export function air(){const w=sfx('wind',{v:.30,loop:true,rate:1.15});const off=onTick(dt=>{if(!P.fly||!P.on)return;if(Math.random()<dt*1.6){const M=P.A,sp=Math.max(8,P.sp),f=V(P.fvx,0,P.fvz).normalize();const p=M.pos.clone().addScaledVector(f,sp*2.6+30).add(V(rand(-46,46),rand(-6,22),rand(-46,46)));if(p.y>topAt(p.x,p.z)+12)puff({t:T.PUFF,p,v:V(-f.x*3,0,-f.z*3),s0:rand(14,24),s1:rand(62,92),l:4.2,c:0x6a86b8,c2:0x141c30,a:.10,f0:6,f1:60,fi:.35,fo:.45})}});return{remove(){w.stop&&w.stop(.5);off()}}}
 /* =====================  the little thief  ===================== */

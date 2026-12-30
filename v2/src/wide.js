@@ -24,6 +24,7 @@ W.fly={
 /* ---------- in and out ---------- */
 let far0=null,wind=null;
 function show(on){WD.on=on;const g=cityG();g.visible=!!on;skU.low.value=on?1.5:0;if(on){far0={n:camera.near,f:camera.far};camera.near=.3;camera.far=9000;hours(1);wind=air()}else{if(far0){camera.near=far0.n;camera.far=far0.f;far0=null}hours(0);wind&&wind.remove();wind=null;P.noLand=0;P.flyK=1}camera.updateProjectionMatrix()}
+/* she is already up there: all of it at once, nothing to fade */export function whole(){if(!WD.on)show(1);WD.k=1;WD.out=1;skU.app.value=1;skyU.line.value=0;U.fogK.value=.18}
 export function drop(){WD.k=0;if(WD.on)show(0);if(!W.zone||W.zone.n!=='sky'){skU.app.value=0;skyU.line.value=1}U.fogK.value=1;WD.out=0}
 onTick((dt,r)=>{if(W.zone||W.inside||!cityG()){if(WD.on||WD.k)drop();return}const A=P.A;const f=A&&free();if(!f&&!WD.on)return;
   const p=A.pos,here=street(p.x,p.z);WD.out=f&&!here?1:0;const want=f&&(P.on||WD.on)&&(p.y>11.5||WD.out)?1:0;if(want&&!WD.on)show(1);if(!WD.on)return;
@@ -33,5 +34,5 @@ onTick((dt,r)=>{if(W.zone||W.inside||!cityG()){if(WD.on||WD.k)drop();return}cons
 /* ---------- the twelve lost hours hang over the city, for whoever goes up to look ---------- */
 const HK='sorc2hrs';const count=()=>{let m=+(localStorage[HK]||0),n=0;for(;m;m>>=1)n+=m&1;return n};let H=null,off=null;
 function hours(on){if(!on){off&&off();off=null;if(H)for(const q of H)scene.remove(q.o);H=null;return}const m=+(localStorage[HK]||0);H=SPOTS().map((s,i)=>{if(m>>i&1)return null;const o=watchMesh(i);o.position.copy(cityP(...s));o.traverse(q=>q.layers.set(5));scene.add(o);return{o,i}}).filter(Boolean);
-  off=onTick(dt=>{if(!H)return;for(let j=H.length-1;j>=0;j--){const q=H[j],p=q.o.position;q.o.visible=WD.k>.6;q.o.w.rotation.y+=dt*1.1;const d=camera.position.distanceTo(p);q.o.b.scale.x=q.o.b.scale.z=1+Math.max(0,d-120)*.012;if(d<500&&Math.random()<dt*4)embers(p,1,{r:2.4,h:3,s:5,c:0xffb040,c2:0xfff0c0,i:4});
+  off=onTick(dt=>{if(!H)return;for(let j=H.length-1;j>=0;j--){const q=H[j],p=q.o.position;q.o.visible=WD.k>.6;q.o.w.rotation.y+=dt*1.1;const d=camera.position.distanceTo(p);/* a column to be found by from afar; close by, only the dial itself */q.o.b.scale.x=q.o.b.scale.z=(1+Math.max(0,d-120)*.012)*Math.max(.001,Math.min(1,(d-70)/110));if(d<500&&Math.random()<dt*4)embers(p,1,{r:2.4,h:3,s:5,c:0xffb040,c2:0xfff0c0,i:4});
     if(Math.hypot(p.x-P.A.pos.x,p.y-P.A.pos.y-1,p.z-P.A.pos.z)<8){localStorage[HK]=+(localStorage[HK]||0)|1<<q.i;scene.remove(q.o);H.splice(j,1);const n=count();UI.call(RN[q.i]);sfx('toll',{v:.6});sfx('g_sparkle',{v:.6});flash(0xffd890,.18,.5);sparks(p,40,{c:0xfff0c0,c2:0xff9020,v:16,s:.12,l:1.2});UI.note(`Lost hours ${n} of 12`+(n%3===0?'. One more vial to carry':''),3)}}})}
